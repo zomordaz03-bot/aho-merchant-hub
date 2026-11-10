@@ -11,3 +11,16 @@ describe("merchant auth identifiers", () => {
     expect(isPhone("0123")).toBe(false);
   });
 });
+
+import { messageFor, CODE_MESSAGES } from "@/lib/auth";
+describe("login error messages", () => {
+  it("wrong password → clear Arabic message", () => {
+    expect(messageFor(401, { code: "INVALID_CREDENTIALS" })).toBe(CODE_MESSAGES["INVALID_CREDENTIALS"]);
+  });
+  it("server down → server message", () => {
+    expect(messageFor(503, {})).toContain("السيرفر");
+  });
+  it("password not set → points to forgot password", () => {
+    expect(messageFor(409, { code: "PASSWORD_NOT_SET" })).toContain("نسيت كلمة المرور");
+  });
+});
