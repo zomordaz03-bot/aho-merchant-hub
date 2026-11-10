@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 
 /** Shared blue header with the AHO logo on a clean white tile, used by sign-in screens. */
-export function AuthShell({ title, desc, back, children }: { title: string; desc?: string; back?: boolean; children: ReactNode }) {
+export function AuthShell({ title, desc, back, children }: { title: string; desc?: string | undefined; back?: boolean; children: ReactNode }) {
   const { lang, setLang, t } = useI18n();
   return (
     <main className="flex min-h-dvh flex-col bg-background">
