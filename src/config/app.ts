@@ -10,6 +10,7 @@ export const APP_CONFIG = {
     products: "/dashboard/store/products",
     login: "/login?next=%2Fdashboard%2Fstore",
   },
+  privacyPolicy: "/privacy/merchant",
   website: "https://www.aho-eg.com",
   supportEmail: "support@aho-eg.com",
   supportWhatsapp: "",
