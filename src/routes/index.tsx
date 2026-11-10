@@ -29,8 +29,8 @@ function Splash() {
   return (
     <main className="bg-brand flex min-h-screen flex-col items-center justify-center gap-6 p-8 text-center">
       <div className="animate-pop rounded-[2rem] bg-card p-5 shadow-2xl"><img src={logo} alt="AHO" className="size-28" /></div>
-      <h1 className="text-3xl font-extrabold text-secondary-foreground">أهو للتجار</h1>
-      <p className="text-secondary-foreground/80">{t("tagline")}</p>
+      <h1 className="text-3xl font-extrabold text-brand-foreground">أهو للتجار</h1>
+      <p className="text-brand-foreground/80">{t("tagline")}</p>
     </main>
   );
 }

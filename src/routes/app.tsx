@@ -24,7 +24,7 @@ function AppLayout() {
   if (locked) return (
     <main className="bg-brand flex h-dvh flex-col items-center justify-center gap-6 p-8 text-center">
       <Fingerprint className="size-20 text-primary" />
-      <p className="text-lg text-secondary-foreground">{t("unlockDesc")}</p>
+      <p className="text-lg text-brand-foreground">{t("unlockDesc")}</p>
       <Button size="lg" className="h-14 px-10 font-bold" onClick={async () => { if (await biometricVerify(t("unlockDesc"))) setLocked(false); }}>{t("unlock")}</Button>
     </main>
   );
