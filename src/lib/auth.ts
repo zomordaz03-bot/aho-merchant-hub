@@ -30,10 +30,10 @@ export const CODE_MESSAGES: Record<string, string> = {
 export function messageFor(status: number, json: { code?: string; message?: string; error?: { code?: string; message?: string } }) {
   const code = json?.code || json?.error?.code;
   if (code && CODE_MESSAGES[code]) return CODE_MESSAGES[code];
-  if (status === 401) return CODE_MESSAGES.INVALID_CREDENTIALS;
-  if (status === 403) return CODE_MESSAGES.ACCOUNT_DISABLED;
-  if (status === 404) return CODE_MESSAGES.USER_NOT_FOUND;
-  if (status === 429) return CODE_MESSAGES.TOO_MANY_REQUESTS;
+  if (status === 401) return CODE_MESSAGES["INVALID_CREDENTIALS"];
+  if (status === 403) return CODE_MESSAGES["ACCOUNT_DISABLED"];
+  if (status === 404) return CODE_MESSAGES["USER_NOT_FOUND"];
+  if (status === 429) return CODE_MESSAGES["TOO_MANY_REQUESTS"];
   if (status >= 500) return "السيرفر عنده مشكلة دلوقتي. حاول تاني بعد شوية.";
   return json?.message || json?.error?.message || "حصل خطأ غير متوقع. حاول تاني.";
 }

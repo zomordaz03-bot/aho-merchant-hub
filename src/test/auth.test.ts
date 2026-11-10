@@ -15,7 +15,7 @@ describe("merchant auth identifiers", () => {
 import { messageFor, CODE_MESSAGES } from "@/lib/auth";
 describe("login error messages", () => {
   it("wrong password → clear Arabic message", () => {
-    expect(messageFor(401, { code: "INVALID_CREDENTIALS" })).toBe(CODE_MESSAGES.INVALID_CREDENTIALS);
+    expect(messageFor(401, { code: "INVALID_CREDENTIALS" })).toBe(CODE_MESSAGES["INVALID_CREDENTIALS"]);
   });
   it("server down → server message", () => {
     expect(messageFor(503, {})).toContain("السيرفر");
