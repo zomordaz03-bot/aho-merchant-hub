@@ -12,9 +12,11 @@ export const APP_CONFIG = {
   },
   privacyPolicy: "/privacy/merchant",
   website: "https://www.aho-eg.com",
+  // Shared Aho backend (same server as the customer and rider apps).
+  apiBase: "https://aho-psi.vercel.app/api",
   supportEmail: "support@aho-eg.com",
   supportWhatsapp: "",
   // Backend endpoint that stores device push tokens (POST {token, platform}).
-  pushRegisterEndpoint: "https://www.aho-eg.com/api/store/device-tokens",
+  pushRegisterEndpoint: "https://aho-psi.vercel.app/api/store/device-tokens",
 };
 export const portalUrl = (path: string) => APP_CONFIG.portalOrigin + path;
