@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: "أهو للتجار",
   webDir: "dist/client",
   // The app loads its screens from your published Lovable URL (update after publishing / custom domain).
-  server: { url: "https://YOUR-APP.lovable.app", androidScheme: "https", allowNavigation: ["www.aho-eg.com", "aho-eg.com", "*.lovable.app"] },
+  server: { url: "https://aho-merchant-hub.lovable.app", androidScheme: "https", allowNavigation: ["www.aho-eg.com", "aho-eg.com", "*.lovable.app", "aho-psi.vercel.app"] },
   plugins: {
     SplashScreen: { launchShowDuration: 1500, backgroundColor: "#1D4ED8", showSpinner: false },
     PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
