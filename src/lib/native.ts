@@ -46,7 +46,7 @@ export async function initPush(onOpenOrder: (orderId: string) => void) {
   });
   const add = async (n: { id?: string; title?: string; body?: string; data?: Record<string, string> }) => {
     const items = await getInbox();
-    items.unshift({ id: n.id || String(Date.now()), title: n.title || "", body: n.body || "", date: new Date().toISOString(), read: false, orderId: n.data?.orderId });
+    items.unshift({ id: n.id || String(Date.now()), title: n.title || "", body: n.body || "", date: new Date().toISOString(), read: false, ...(n.data?.["orderId"] ? { orderId: String(n.data["orderId"]) } : {}) });
     await saveInbox(items);
   };
   await PushNotifications.addListener("pushNotificationReceived", (n) => { void add(n); void tap(); });

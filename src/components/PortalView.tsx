@@ -52,8 +52,8 @@ export function PortalView({ path, title, showScan }: { path: string; title: str
       </header>
       <div
         className="relative flex-1 overflow-hidden"
-        onTouchStart={(e) => { startY.current = e.touches[0].clientY; }}
-        onTouchMove={(e) => { if (startY.current !== null) setPull(Math.max(0, Math.min(90, e.touches[0].clientY - startY.current))); }}
+        onTouchStart={(e) => { startY.current = (e.touches[0]?.clientY ?? 0); }}
+        onTouchMove={(e) => { if (startY.current !== null) setPull(Math.max(0, Math.min(90, (e.touches[0]?.clientY ?? 0) - startY.current))); }}
         onTouchEnd={() => { if (pull > 70) reload(); setPull(0); startY.current = null; }}
       >
         {pull > 0 && (
