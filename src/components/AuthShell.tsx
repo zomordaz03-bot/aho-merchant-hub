@@ -19,8 +19,8 @@ export function AuthShell({ title, desc, back, children }: { title: string; desc
           ) : <span />}
           <Button variant="ghost" size="sm" className="h-10 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
         </div>
-        <div className="rounded-[1.75rem] bg-card p-2 shadow-xl">
-          <img src={logo} alt="AHO" className="size-20 object-contain" />
+        <div className="overflow-hidden rounded-[1.75rem] shadow-xl ring-4 ring-brand-foreground/30">
+          <img src={logo} alt="AHO" className="size-24 object-cover" />
         </div>
         <h1 className="mt-2 text-2xl font-extrabold text-brand-foreground">{title}</h1>
         {desc && <p className="max-w-xs text-sm text-brand-foreground/85">{desc}</p>}
