@@ -1,10 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { BellRing, PackagePlus, BarChart3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { setItem } from "@/lib/storage";
 import { tap } from "@/lib/native";
+import merchantGrowth from "@/assets/merchant-growth.jpg.asset.json";
+import merchantPharmacy from "@/assets/merchant-pharmacy.jpg.asset.json";
+import merchantCategories from "@/assets/merchant-categories.jpg.asset.json";
+import merchantCoverage from "@/assets/merchant-coverage.jpg.asset.json";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({ meta: [
@@ -15,29 +18,29 @@ export const Route = createFileRoute("/onboarding")({
 });
 
 function Onboarding() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [i, setI] = useState(0);
   const slides = [
-    { Icon: BellRing, title: t("ob1t"), desc: t("ob1d") },
-    { Icon: PackagePlus, title: t("ob2t"), desc: t("ob2d") },
-    { Icon: BarChart3, title: t("ob3t"), desc: t("ob3d") },
+    { image: merchantGrowth.url, alt: lang === "ar" ? "صاحب مطعم يعرض نمو مبيعاته عبر أهو" : "A restaurant owner showing sales growth with AHO" },
+    { image: merchantPharmacy.url, alt: lang === "ar" ? "صيدلية وشريك توصيل من شبكة أهو" : "A pharmacy and delivery partner from the AHO network" },
+    { image: merchantCategories.url, alt: lang === "ar" ? "مطعم وبقالة وصيدلية على تطبيق أهو" : "Restaurant, grocery and pharmacy categories on AHO" },
+    { image: merchantCoverage.url, alt: lang === "ar" ? "توصيل طلبات أهو إلى أحياء متعددة" : "AHO deliveries reaching neighborhoods across the city" },
   ];
   const finish = async () => { await setItem("onboarded", "1"); navigate({ to: "/login", replace: true }); };
-  const s = slides[i]!;
+  const s = slides[i] ?? slides[0];
+  if (!s) return null;
   return (
-    <main className="safe-top safe-bottom flex min-h-screen flex-col bg-background px-6">
+    <main className="safe-top safe-bottom flex h-dvh flex-col bg-background px-4">
       <div className="flex justify-end pt-2"><Button variant="ghost" className="h-11" onClick={finish}>{t("skip")}</Button></div>
-      <div key={i} className="animate-pop flex flex-1 flex-col items-center justify-center gap-6 text-center">
-        <div className="rounded-[2.5rem] bg-accent p-10"><s.Icon className="size-20 text-primary" strokeWidth={1.6} /></div>
-        <h1 className="text-3xl font-extrabold">{s.title}</h1>
-        <p className="max-w-xs text-lg text-muted-foreground">{s.desc}</p>
+      <div key={i} className="animate-pop flex min-h-0 flex-1 items-center justify-center py-2">
+        <img src={s.image} alt={s.alt} className="max-h-full max-w-full rounded-md object-contain" />
       </div>
-      <div className="flex justify-center gap-2 pb-6">
+      <div className="flex justify-center gap-2 py-3" aria-label={`${i + 1} / ${slides.length}`}>
         {slides.map((_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? "w-8 bg-primary" : "w-2 bg-border"}`} />)}
       </div>
-      <Button size="lg" className="mb-6 h-14 text-lg font-bold" onClick={() => { void tap(); i < 2 ? setI(i + 1) : finish(); }}>
-        {i < 2 ? t("next") : t("start")}
+      <Button size="lg" className="mb-4 h-14 shrink-0 text-lg font-bold" onClick={() => { void tap(); i < slides.length - 1 ? setI(i + 1) : finish(); }}>
+        {i < slides.length - 1 ? t("next") : t("start")}
       </Button>
     </main>
   );
