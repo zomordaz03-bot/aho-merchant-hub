@@ -27,11 +27,11 @@ function Login() {
     <main className="flex min-h-screen flex-col bg-background">
       <section className="bg-brand safe-top flex flex-col items-center gap-4 rounded-b-[2.5rem] px-6 pb-12 pt-10 text-center">
         <div className="flex w-full justify-end">
-          <Button variant="ghost" className="h-11 text-secondary-foreground" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
+          <Button variant="ghost" className="h-11 text-brand-foreground" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
         </div>
         <div className="rounded-3xl bg-card p-4 shadow-xl"><img src={logo} alt="AHO" className="size-20" /></div>
-        <h1 className="text-2xl font-extrabold text-secondary-foreground">{t("loginTitle")}</h1>
-        <p className="max-w-xs text-secondary-foreground/80">{t("loginDesc")}</p>
+        <h1 className="text-2xl font-extrabold text-brand-foreground">{t("loginTitle")}</h1>
+        <p className="max-w-xs text-brand-foreground/80">{t("loginDesc")}</p>
       </section>
       <div className="safe-bottom mt-auto flex flex-col gap-3 p-6">
         <Button size="lg" className="h-14 text-lg font-bold" onClick={go}>{t("login")}</Button>
