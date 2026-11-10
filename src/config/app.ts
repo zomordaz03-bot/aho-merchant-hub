@@ -1,0 +1,19 @@
+// Single place to change portal URL, brand and support contacts.
+export const APP_CONFIG = {
+  appName: "AHO Merchant",
+  appNameAr: "أهو للتجار",
+  version: "1.0.0",
+  portalOrigin: "https://www.aho-eg.com",
+  portal: {
+    dashboard: "/dashboard/store",
+    orders: "/dashboard/store/orders",
+    products: "/dashboard/store/products",
+    login: "/login?next=%2Fdashboard%2Fstore",
+  },
+  website: "https://www.aho-eg.com",
+  supportEmail: "support@aho-eg.com",
+  supportWhatsapp: "",
+  // Backend endpoint that stores device push tokens (POST {token, platform}).
+  pushRegisterEndpoint: "https://www.aho-eg.com/api/store/device-tokens",
+};
+export const portalUrl = (path: string) => APP_CONFIG.portalOrigin + path;
