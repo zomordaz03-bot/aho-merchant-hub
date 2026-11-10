@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Mobile shell: Capacitor loads the published web app (server.url) and embeds the merchant portal (aho-eg.com) in an iframe via PortalView; portal paths/URLs live only in src/config/app.ts — keeps one place to change and lets web updates reach installed apps.
+- Native plugins are dynamically imported inside handlers/effects so SSR and the browser preview never crash.
