@@ -24,7 +24,7 @@ function Onboarding() {
     { Icon: BarChart3, title: t("ob3t"), desc: t("ob3d") },
   ];
   const finish = async () => { await setItem("onboarded", "1"); navigate({ to: "/login", replace: true }); };
-  const s = slides[i];
+  const s = slides[i]!;
   return (
     <main className="safe-top safe-bottom flex min-h-screen flex-col bg-background px-6">
       <div className="flex justify-end pt-2"><Button variant="ghost" className="h-11" onClick={finish}>{t("skip")}</Button></div>

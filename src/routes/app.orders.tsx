@@ -4,7 +4,7 @@ import { APP_CONFIG } from "@/config/app";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/orders")({
-  validateSearch: (s: Record<string, unknown>) => ({ order: typeof s.order === "string" ? s.order : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ order: typeof s["order"] === "string" ? (s["order"] as string) : undefined }),
   head: () => ({ meta: [{ title: "الطلبات — أهو للتجار" }, { name: "description", content: "الطلبات في تطبيق التجار." }, { property: "og:title", content: "الطلبات — أهو للتجار" }, { property: "og:description", content: "الطلبات في تطبيق التجار." }] }),
   component: Page,
 });

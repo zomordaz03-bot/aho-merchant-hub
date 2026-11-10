@@ -68,7 +68,7 @@ function Settings() {
               ))}
             </div>
           </Row>
-          <Row icon={<BellRing />} label={t("enableNotif")} onClick={async () => { if (!isNative()) return toast(t("notifOnlyApp")); await initPush(() => {}); }}>{Chevron}</Row>
+          <Row icon={<BellRing />} label={t("enableNotif")} onClick={async () => { if (!isNative()) { toast(t("notifOnlyApp")); return; } await initPush(() => {}); }}>{Chevron}</Row>
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
           <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>
