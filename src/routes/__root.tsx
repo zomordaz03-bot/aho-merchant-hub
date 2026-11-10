@@ -40,7 +40,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#1c1a17" },
+      { name: "theme-color", content: "#1D4ED8" },
       { title: "أهو للتجار — AHO Merchant" },
       { name: "description", content: "تطبيق التجار على منصة أهو لإدارة الطلبات والمنتجات." },
       { property: "og:type", content: "website" },
