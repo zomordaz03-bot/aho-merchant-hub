@@ -31,3 +31,4 @@ use the editor.
 
 - Mobile shell: Capacitor loads the published web app (server.url) and embeds the merchant portal (aho-eg.com) in an iframe via PortalView; portal paths/URLs live only in src/config/app.ts — keeps one place to change and lets web updates reach installed apps.
 - Native plugins are dynamically imported inside handlers/effects so SSR and the browser preview never crash.
+- Home/Orders/Products are native screens calling the shared API with the app session's Bearer token (src/lib/api.ts); the aho-eg.com portal iframe kept its own separate login, causing a second sign-in.
