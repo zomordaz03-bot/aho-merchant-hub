@@ -1,15 +1,39 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PortalView } from "@/components/PortalView";
-import { APP_CONFIG } from "@/config/app";
+import { StoreScreen, Empty } from "@/components/StoreScreen";
+import { useStoreData } from "@/hooks/use-store-data";
+import { egp, STATUS_AR, type Order } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/orders")({
   validateSearch: (s: Record<string, unknown>) => ({ order: typeof s["order"] === "string" ? (s["order"] as string) : undefined }),
-  head: () => ({ meta: [{ title: "الطلبات — أهو للتجار" }, { name: "description", content: "الطلبات في تطبيق التجار." }, { property: "og:title", content: "الطلبات — أهو للتجار" }, { property: "og:description", content: "الطلبات في تطبيق التجار." }] }),
+  head: () => ({ meta: [{ title: "الطلبات — أهو للتجار" }, { name: "description", content: "طلبات محلك على أهو." }, { property: "og:title", content: "الطلبات — أهو للتجار" }, { property: "og:description", content: "طلبات محلك على أهو." }] }),
   component: Page,
 });
 function Page() {
   const { t } = useI18n();
   const { order } = Route.useSearch();
-  return <PortalView path={order ? `${APP_CONFIG.portal.orders}/${order}` : APP_CONFIG.portal.orders} title={t("orders")} />;
+  const { data, loading, error, reload } = useStoreData<Order[]>("/store/orders");
+  return (
+    <StoreScreen title={t("orders")} loading={loading} error={error} onReload={reload}>
+      {!data?.length ? <Empty text="مفيش طلبات لسه." /> : (
+        <div className="space-y-3">
+          {data.map((x) => (
+            <article key={x._id} className={`rounded-2xl border bg-card p-4 shadow-sm ${order === x._id ? "border-primary ring-2 ring-primary" : "border-border"}`}>
+              <div className="flex items-center justify-between">
+                <span className="font-bold" dir="ltr">{x.orderNumber}</span>
+                <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">{STATUS_AR[x.status] ?? x.status}</span>
+              </div>
+              <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
+                {x.items?.map((i, n) => <li key={n}>{i.quantity.toLocaleString("ar-EG")} × {i.name}</li>)}
+              </ul>
+              <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-sm">
+                <span>{new Date(x.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })}</span>
+                <span className="text-base font-extrabold text-primary">{egp(x.total)}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </StoreScreen>
+  );
 }
