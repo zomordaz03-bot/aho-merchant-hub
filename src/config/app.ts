@@ -17,6 +17,8 @@ export const APP_CONFIG = {
   supportEmail: "support@aho-eg.com",
   supportWhatsapp: "",
   // Backend endpoint that stores device push tokens (POST {token, platform}).
+  // Turn on only after google-services.json (Firebase) is inside the Android build, else Android crashes on register.
+  pushEnabled: false,
   pushRegisterEndpoint: "https://aho-psi.vercel.app/api/store/device-tokens",
 };
 export const portalUrl = (path: string) => APP_CONFIG.portalOrigin + path;
