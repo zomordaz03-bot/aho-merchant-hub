@@ -31,7 +31,7 @@ function refresh(s: Session) {
 }
 
 const expiresSoon = (tok: string) => {
-  try { const p = JSON.parse(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); return p.exp * 1000 - Date.now() < 60_000; }
+  try { const p = JSON.parse(atob((tok.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"))); return p.exp * 1000 - Date.now() < 60_000; }
   catch { return false; }
 };
 
