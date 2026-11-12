@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StoreScreen, Empty } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
-import { egp, STATUS_AR, type Order } from "@/lib/api";
+import { useState } from "react";
+import { toast } from "sonner";
+import { egp, STATUS_AR, orderAction, type Order } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/orders")({
@@ -13,6 +15,13 @@ function Page() {
   const { t } = useI18n();
   const { order } = Route.useSearch();
   const { data, loading, error, reload } = useStoreData<Order[]>("/store/orders");
+  const [busy, setBusy] = useState<string | null>(null);
+  const act = async (id: string, a: "accept" | "reject") => {
+    if (a === "reject" && !window.confirm("متأكد إنك عايز ترفض الطلب ده؟ الطلب هيتلغي.")) return;
+    setBusy(id);
+    try { await orderAction(id, a); toast.success(a === "accept" ? "تم قبول الطلب." : "تم رفض الطلب."); await reload(); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+  };
   return (
     <StoreScreen title={t("orders")} loading={loading} error={error} onReload={reload}>
       {!data?.length ? <Empty text="مفيش طلبات لسه." /> : (
@@ -30,6 +39,12 @@ function Page() {
                 <span>{new Date(x.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })}</span>
                 <span className="text-base font-extrabold text-primary">{egp(x.total)}</span>
               </div>
+              {x.status === "pending" && (
+                <div className="mt-3 flex gap-2">
+                  <button disabled={busy === x._id} onClick={() => act(x._id, "accept")} className="h-11 flex-1 rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-60">قبول</button>
+                  <button disabled={busy === x._id} onClick={() => act(x._id, "reject")} className="h-11 flex-1 rounded-xl border border-destructive font-bold text-destructive disabled:opacity-60">رفض</button>
+                </div>
+              )}
             </article>
           ))}
         </div>

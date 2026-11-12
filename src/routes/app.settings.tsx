@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { getItem, setItem, removeItem } from "@/lib/storage";
 import { biometricAvailable, biometricVerify, initPush, isNative, tap } from "@/lib/native";
 import { APP_CONFIG } from "@/config/app";
+import { requestDeletion, cancelDeletion, type DeletionTicket } from "@/lib/api";
 
 export const Route = createFileRoute("/app/settings")({
   head: () => ({ meta: [{ title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
@@ -50,10 +51,29 @@ function Settings() {
     await Promise.all(["session", "biometric", "inbox", "pushToken"].map(removeItem));
     navigate({ to: "/login", replace: true });
   };
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [ticket, setTicket] = useState<DeletionTicket | null>(null);
   const deleteAccount = async () => {
-    const body = encodeURIComponent(`Please delete my AHO merchant account and all associated data.\nPhone: \nDevice: ${navigator.userAgent}`);
-    window.open(`mailto:${APP_CONFIG.supportEmail}?subject=${encodeURIComponent("Account deletion request")}&body=${body}`, "_blank");
-    toast.success(t("deleteSent")); await logout();
+    setBusy(true); setResult(null);
+    try {
+      const raw = await getItem("session");
+      const phone = raw ? (JSON.parse(raw)?.user?.phone as string | undefined) : undefined;
+      if (!phone) { setResult({ ok: false, text: "مش لاقيين رقم موبايل الحساب. سجّل خروج وادخل تاني وجرّب." }); return; }
+      const r = await requestDeletion(phone.replace(/^\+20/, "0"), reason.trim());
+      if (r.requestId && r.receipt) { const tk = { requestId: r.requestId, receipt: r.receipt }; setTicket(tk); await setItem("deletionTicket", JSON.stringify(tk)); }
+      const days = r.executionDays ?? 7;
+      setResult({ ok: true, text: `تم استلام طلب حذف حسابك. هيتحذف الحساب وبياناته نهائيًا خلال ${days.toLocaleString("ar-EG")} أيام، وتقدر تلغي الطلب قبلها.` });
+    } catch (e) { setResult({ ok: false, text: (e as Error).message }); }
+    finally { setBusy(false); }
+  };
+  const undoDelete = async () => {
+    const tk = ticket ?? JSON.parse((await getItem("deletionTicket")) || "null");
+    if (!tk) return;
+    setBusy(true);
+    try { await cancelDeletion(tk); await removeItem("deletionTicket"); setTicket(null); setResult(null); setDel(false); toast.success("تم إلغاء طلب حذف الحساب."); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   };
 
   return (
@@ -83,10 +103,27 @@ function Settings() {
           <Row icon={<Trash2 />} label={t("deleteAccount")} danger onClick={() => setDel(true)} />
         </Group>
       </div>
-      <AlertDialog open={del} onOpenChange={setDel}>
+      <AlertDialog open={del} onOpenChange={(o) => { if (!busy) { setDel(o); if (!o) setResult(null); } }}>
         <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>{t("deleteAccount")}</AlertDialogTitle><AlertDialogDescription>{t("deleteConfirm")}</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>{t("cancel")}</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground" onClick={deleteAccount}>{t("confirm")}</AlertDialogAction></AlertDialogFooter>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deleteAccount")}</AlertDialogTitle>
+            <AlertDialogDescription>{result ? "" : "هل أنت متأكد؟ هيتم حذف حساب المحل وكل بياناته نهائيًا، والخطوة دي مش ممكن الرجوع فيها بعد التنفيذ."}</AlertDialogDescription>
+          </AlertDialogHeader>
+          {result ? (
+            <p role="status" className={`rounded-xl p-3 text-sm font-semibold ${result.ok ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{result.text}</p>
+          ) : (
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="سبب الحذف (اختياري)"
+              className="min-h-20 w-full rounded-xl border border-input bg-background p-3 text-sm" />
+          )}
+          <AlertDialogFooter>
+            {result?.ok ? (<>
+              {ticket && <button disabled={busy} onClick={undoDelete} className="h-11 rounded-xl border border-border px-4 font-bold">إلغاء طلب الحذف</button>}
+              <button onClick={logout} className="h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t("logout")}</button>
+            </>) : (<>
+              <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
+              <button disabled={busy} onClick={deleteAccount} className="h-11 rounded-xl bg-destructive px-4 font-bold text-destructive-foreground disabled:opacity-60">{busy ? "جاري الإرسال…" : "تأكيد الحذف"}</button>
+            </>)}
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
