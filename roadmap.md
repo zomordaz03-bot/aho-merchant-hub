@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations.
+- [ ] Enable Firebase new-order notifications and merchant notification controls; requires Firebase connection and native configuration for mobile builds.
 - [x] Inspect the official deletion page: it currently accepts customer and driver accounts only.
 - [x] Prepare an Arabic backend requirements handoff covering portal sessions, push notifications, and merchant account deletion.
 - [x] Backend owner enabled merchant role on `/api/public/account-deletion` (or provide a merchant-only deletion endpoint), document email/phone verification and confirmation semantics, and enable merchant CORS. The current form and server flow support customer/rider only.
