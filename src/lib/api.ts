@@ -9,35 +9,49 @@ async function readSession(): Promise<Session | null> {
   try { return s ? (JSON.parse(s) as Session) : null; } catch { return null; }
 }
 
-async function refresh(s: Session) {
-  const rt = s.tokens?.refreshToken;
-  if (!rt) return null;
-  const res = await fetch(`${APP_CONFIG.apiBase}/auth/refresh`, {
-    method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: rt }),
-  }).catch(() => null);
-  if (!res?.ok) return null;
-  const j = await res.json().catch(() => ({}));
-  const tokens = j?.data?.tokens ?? j?.tokens ?? j?.data;
-  if (!tokens?.accessToken) return null;
-  const next = { ...s, tokens: { ...s.tokens, ...tokens } };
-  await setItem("session", JSON.stringify(next));
-  return next;
+let inflight: Promise<Session | "invalid" | "offline"> | null = null;
+/** Renews the 1-hour access token with the 30-day refresh token. Only a server rejection ends the session. */
+function refresh(s: Session) {
+  inflight ??= (async () => {
+    const rt = s.tokens?.refreshToken;
+    if (!rt) return "invalid" as const;
+    const res = await fetch(`${APP_CONFIG.apiBase}/auth/refresh`, {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: rt }),
+    }).catch(() => null);
+    if (!res) return "offline" as const;
+    if (res.status === 401 || res.status === 403) return "invalid" as const;
+    const j = await res.json().catch(() => ({}));
+    const tokens = j?.data?.tokens ?? j?.tokens ?? j?.data ?? j;
+    if (!res.ok || !tokens?.accessToken) return "offline" as const;
+    const next = { ...s, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken ?? rt } };
+    await setItem("session", JSON.stringify(next));
+    return next;
+  })().finally(() => { inflight = null; });
+  return inflight;
 }
+
+const expiresSoon = (tok: string) => {
+  try { const p = JSON.parse(atob((tok.split(".")[1] ?? "").replace(/-/g, "+").replace(/_/g, "/"))); return p.exp * 1000 - Date.now() < 60_000; }
+  catch { return false; }
+};
 
 /** Authenticated call to the shared Aho server using the app's own sign-in (no second login). */
 export async function storeApi<T>(path: string, init: RequestInit = {}): Promise<T> {
   let s = await readSession();
   if (!s?.tokens?.accessToken) throw new SessionExpired();
+  const renew = async () => {
+    const r = await refresh(s!);
+    if (r === "invalid") { await removeItem("session"); throw new SessionExpired(); }
+    if (r === "offline") throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني.");
+    s = r;
+  };
+  if (expiresSoon(s.tokens.accessToken)) await renew();
   const call = (tok: string) => fetch(`${APP_CONFIG.apiBase}${path}`, {
     ...init, credentials: "include",
     headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, ...(init.headers || {}) },
-  });
-  let res = await call(s.tokens.accessToken);
-  if (res.status === 401) {
-    s = await refresh(s);
-    if (!s?.tokens?.accessToken) { await removeItem("session"); throw new SessionExpired(); }
-    res = await call(s.tokens.accessToken);
-  }
+  }).catch(() => { throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني."); });
+  let res = await call(s!.tokens!.accessToken!);
+  if (res.status === 401) { await renew(); res = await call(s!.tokens!.accessToken!); }
   const j = await res.json().catch(() => ({}));
   if (!res.ok || j?.ok === false) throw new Error(j?.error?.message || j?.message || "تعذر تحميل البيانات. حاول تاني.");
   return (j?.data ?? j) as T;
