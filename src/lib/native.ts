@@ -29,7 +29,7 @@ export async function saveInbox(items: InboxItem[]) {
 
 /** Registers for push, sends token to backend, stores incoming notifications in inbox. */
 export async function initPush(onOpenOrder: (orderId: string) => void) {
-  if (!isNative()) return false;
+  if (!isNative() || !APP_CONFIG.pushEnabled) return false;
   const { PushNotifications } = await import("@capacitor/push-notifications");
   const perm = await PushNotifications.requestPermissions();
   if (perm.receive !== "granted") return false;
@@ -39,10 +39,8 @@ export async function initPush(onOpenOrder: (orderId: string) => void) {
   await PushNotifications.removeAllListeners();
   await PushNotifications.addListener("registration", async ({ value }) => {
     await setItem("pushToken", value);
-    fetch(APP_CONFIG.pushRegisterEndpoint, {
-      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token: value, platform: Capacitor.getPlatform() }),
-    }).catch(() => {});
+    const { storeApi } = await import("./api");
+    storeApi("/store/device-tokens", { method: "POST", body: JSON.stringify({ token: value, platform: Capacitor.getPlatform() }) }).catch(() => {});
   });
   const add = async (n: { id?: string; title?: string; body?: string; data?: Record<string, string> }) => {
     const items = await getInbox();
