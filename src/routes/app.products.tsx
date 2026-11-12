@@ -4,7 +4,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { StoreScreen, Empty } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
-import { egp, type Product } from "@/lib/api";
+import { useState } from "react";
+import { Switch } from "@/components/ui/switch";
+import { egp, setProductAvailable, type Product } from "@/lib/api";
 import { scanBarcode, isNative } from "@/lib/native";
 import { useI18n } from "@/lib/i18n";
 
@@ -15,6 +17,13 @@ export const Route = createFileRoute("/app/products")({
 function Page() {
   const { t } = useI18n();
   const { data, loading, error, reload } = useStoreData<Product[]>("/store/products");
+  const [over, setOver] = useState<Record<string, boolean>>({});
+  const [busy, setBusy] = useState<string | null>(null);
+  const toggle = async (p: Product, v: boolean) => {
+    setBusy(p._id); setOver((o) => ({ ...o, [p._id]: v }));
+    try { await setProductAvailable(p._id, v); toast.success(v ? "المنتج بقى متاح." : "المنتج بقى مش متاح."); }
+    catch (e) { setOver((o) => ({ ...o, [p._id]: !v })); toast.error((e as Error).message); } finally { setBusy(null); }
+  };
   const onScan = async () => {
     if (!isNative()) { toast(t("scanOnlyApp")); return; }
     const code = await scanBarcode();
@@ -33,7 +42,11 @@ function Page() {
                 {x.category && <p className="text-xs text-muted-foreground">{x.category}</p>}
                 <p className="mt-1 font-extrabold text-primary">{egp(x.price)}</p>
               </div>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${x.isAvailable === false ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary"}`}>{x.isAvailable === false ? "مش متاح" : "متاح"}</span>
+              {(() => { const on = over[x._id] ?? x.isAvailable !== false; return (
+                <label className="flex flex-col items-center gap-1 text-xs font-bold">
+                  <Switch checked={on} disabled={busy === x._id} onCheckedChange={(v) => toggle(x, v)} aria-label={`توفر ${x.name}`} />
+                  <span className={on ? "text-primary" : "text-destructive"}>{on ? "متاح" : "مش متاح"}</span>
+                </label>); })()}
             </article>
           ))}
         </div>

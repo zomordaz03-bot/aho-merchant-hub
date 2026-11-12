@@ -53,3 +53,22 @@ export const STATUS_AR: Record<string, string> = {
   pending: "جديد", accepted: "مقبول", confirmed: "مؤكد", preparing: "بيتجهز", ready: "جاهز", picked_up: "مع المندوب",
   on_the_way: "في الطريق", delivered: "اتسلّم", cancelled: "ملغي", rejected: "مرفوض",
 };
+
+/** Merchant account deletion on the shared server (same flow as aho-eg.com/delete-account). */
+export type DeletionTicket = { requestId: string; receipt: string };
+async function publicPost<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${APP_CONFIG.apiBase}/public/account-deletion${path}`, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  }).catch(() => { throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني."); });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j?.ok === false) throw new Error(j?.message || j?.error?.message || "تعذر إرسال الطلب. حاول تاني.");
+  return (j?.data ?? {}) as T;
+}
+export const requestDeletion = (phone: string, reason: string) =>
+  publicPost<{ status: string; requestId?: string; receipt?: string; executionDays?: number }>("", { role: "merchant", phone, reason });
+export const cancelDeletion = (t: DeletionTicket) => publicPost<{ status: string }>("/cancel", t);
+
+export const orderAction = (id: string, action: "accept" | "reject") =>
+  storeApi<{ status: string }>(`/store/orders/${id}/${action}`, { method: "POST", body: "{}" });
+export const setProductAvailable = (id: string, isAvailable: boolean) =>
+  storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
