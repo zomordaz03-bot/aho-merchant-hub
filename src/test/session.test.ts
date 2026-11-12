@@ -12,23 +12,23 @@ const ok = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
 describe("long-lived merchant session", () => {
   beforeEach(() => { for (const k in store) delete store[k]; });
   it("renews an expired access token silently instead of asking to sign in", async () => {
-    store.session = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "r1" } });
+    store["session"] = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "r1" } });
     const fresh = jwt(3600);
     vi.stubGlobal("fetch", vi.fn(async (url: string) => url.endsWith("/auth/refresh")
       ? ok({ ok: true, data: { accessToken: fresh, refreshToken: "r2" } }) : ok({ ok: true, data: [1] })));
     expect(await storeApi("/store/orders")).toEqual([1]);
-    expect(JSON.parse(store.session).tokens).toEqual({ accessToken: fresh, refreshToken: "r2" });
+    expect(JSON.parse(store["session"]).tokens).toEqual({ accessToken: fresh, refreshToken: "r2" });
   });
   it("keeps the session when offline", async () => {
-    store.session = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "r1" } });
+    store["session"] = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "r1" } });
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("net"); }));
     await expect(storeApi("/store/orders")).rejects.not.toBeInstanceOf(SessionExpired);
-    expect(store.session).toBeDefined();
+    expect(store["session"]).toBeDefined();
   });
   it("signs out only when the server rejects the refresh token", async () => {
-    store.session = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "bad" } });
+    store["session"] = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "bad" } });
     vi.stubGlobal("fetch", vi.fn(async () => ok({ ok: false }, 401)));
     await expect(storeApi("/store/orders")).rejects.toBeInstanceOf(SessionExpired);
-    expect(store.session).toBeUndefined();
+    expect(store["session"]).toBeUndefined();
   });
 });
