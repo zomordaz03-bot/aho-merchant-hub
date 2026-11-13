@@ -9,7 +9,11 @@ export const analysisSchema = z.object({
   fields: z.array(z.enum(["sales", "products", "timing", "statuses"])).min(1),
 }).refine((v) => Number.isFinite(Date.parse(v.from)) && Number.isFinite(Date.parse(v.to)) && v.from <= v.to, "اختار فترة صحيحة.");
 export type AnalysisSelection = z.infer<typeof analysisSchema>;
-export const cairoDate = (date: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(date));
+export const cairoDate = (date: string) => {
+  const parts = new Intl.DateTimeFormat("en", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(date));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+};
 export function eligibleOrders(orders: Order[], selection: Pick<AnalysisSelection, "from" | "to" | "status">) {
   return orders.filter((o) => Number.isFinite(Date.parse(o.createdAt)) && cairoDate(o.createdAt) >= selection.from && cairoDate(o.createdAt) <= selection.to && (selection.status === "all" || o.status === selection.status));
 }
