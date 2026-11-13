@@ -6,9 +6,10 @@ import { setOrderNotifications, initPush } from "@/lib/native";
 describe("merchant notification consent", () => {
   beforeEach(() => { state.storage = {}; });
   it("does not register automatically without explicit merchant consent", async () => expect(await initPush(() => {})).toBe(false));
-  it("does not claim notifications are enabled without Firebase native configuration", async () => {
-    await expect(setOrderNotifications(true, () => {})).rejects.toThrow("Firebase");
-    expect(state.storage["notificationsEnabled"]).not.toBe("1");
+  it("enables live in-app alerts without Firebase, skipping native push registration", async () => {
+    await setOrderNotifications(true, () => {});
+    expect(state.storage["notificationsEnabled"]).toBe("1");
+    expect(state.storage["pushToken"]).toBeUndefined();
   });
   it("remembers opting out", async () => { await setOrderNotifications(false, () => {}); expect(state.storage["notificationsEnabled"]).toBe("0"); });
 });
