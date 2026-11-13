@@ -20,7 +20,7 @@ function AppLayout() {
     getItem("biometric").then(async (b) => {
       if (b === "1") { setLocked(true); if (await biometricVerify(t("unlockDesc"))) setLocked(false); }
     });
-    const stop = startOrderWatch((list) => toast.success(`طلب جديد وصل (${list.length})`, { action: { label: "عرض", onClick: () => navigate({ to: "/app/orders" }) }, duration: 10000 }));
+    const stop = startOrderWatch((list) => toast.success(`طلب جديد وصل (${list.length})`, { action: { label: "عرض", onClick: () => navigate({ to: "/app/orders", search: { order: list[0]?._id } }) }, duration: 10000 }));
     initPush((order) => navigate({ to: "/app/orders", search: { order } })).catch(() => {});
     return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
