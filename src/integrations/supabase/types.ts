@@ -14,7 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      merchant_ai_access_blocks: {
+        Row: {
+          created_at: string
+          message: string
+          model: string
+          status: number
+        }
+        Insert: {
+          created_at?: string
+          message: string
+          model: string
+          status: number
+        }
+        Update: {
+          created_at?: string
+          message?: string
+          model?: string
+          status?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { getInbox, saveInbox, type InboxItem } from "@/lib/native";
 
 export const Route = createFileRoute("/app/notifications")({
-  head: () => ({ meta: [{ title: "الإشعارات — أهو للتجار" }, { name: "description", content: "إشعارات الطلبات الجديدة." }, { property: "og:title", content: "الإشعارات — أهو للتجار" }, { property: "og:description", content: "إشعارات الطلبات الجديدة." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإشعارات — أهو للتجار" }, { name: "description", content: "إشعارات الطلبات الجديدة." }, { property: "og:title", content: "الإشعارات — أهو للتجار" }, { property: "og:description", content: "إشعارات الطلبات الجديدة." }] }),
   component: Notifications,
 });
 

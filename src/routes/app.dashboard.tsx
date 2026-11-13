@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShoppingBag, Clock, Wallet, Package } from "lucide-react";
+import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { StoreScreen } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
 import { egp, STATUS_AR, type Order, type Product } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/dashboard")({
-  head: () => ({ meta: [{ title: "لوحة التحكم — أهو للتجار" }, { name: "description", content: "ملخص طلبات ومبيعات محلك." }, { property: "og:title", content: "لوحة التحكم — أهو للتجار" }, { property: "og:description", content: "ملخص طلبات ومبيعات محلك." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "لوحة التحكم — أهو للتجار" }, { name: "description", content: "ملخص طلبات ومبيعات محلك." }, { property: "og:title", content: "لوحة التحكم — أهو للتجار" }, { property: "og:description", content: "ملخص طلبات ومبيعات محلك." }] }),
   component: Page,
 });
 function Page() {
@@ -33,6 +34,7 @@ function Page() {
           </div>
         ))}
       </div>
+      <Button asChild variant="outline" className="mt-5 h-14 w-full justify-between border-primary/30 bg-accent text-primary"><Link to="/app/insights"><span className="flex items-center gap-2"><Sparkles />تحليل المبيعات بالذكاء الاصطناعي</span><ArrowLeft /></Link></Button>
       <h2 className="mb-2 mt-6 font-bold">آخر الطلبات</h2>
       <div className="space-y-2">
         {orders.slice(0, 5).map((x) => (

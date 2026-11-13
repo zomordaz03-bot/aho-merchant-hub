@@ -19,11 +19,13 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppInsightsRouteImport } from './routes/app.insights'
 import { Route as AppLoginPortalRouteImport } from './routes/app.login-portal'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
 import { Route as AppProductsRouteImport } from './routes/app.products'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as ApiPublicSalesAnalysisRouteImport } from './routes/api/public/sales-analysis'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -75,6 +77,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInsightsRoute = AppInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLoginPortalRoute = AppLoginPortalRouteImport.update({
   id: '/login-portal',
   path: '/login-portal',
@@ -100,6 +107,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicSalesAnalysisRoute = ApiPublicSalesAnalysisRouteImport.update({
+  id: '/api/public/sales-analysis',
+  path: '/api/public/sales-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -112,11 +124,13 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/insights': typeof AppInsightsRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -129,11 +143,13 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/insights': typeof AppInsightsRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -147,11 +163,13 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/insights': typeof AppInsightsRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -166,11 +184,13 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/dashboard'
+    | '/app/insights'
     | '/app/login-portal'
     | '/app/notifications'
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/api/public/sales-analysis'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -183,11 +203,13 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/dashboard'
+    | '/app/insights'
     | '/app/login-portal'
     | '/app/notifications'
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/api/public/sales-analysis'
   id:
     | '__root__'
     | '/'
@@ -200,11 +222,13 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/dashboard'
+    | '/app/insights'
     | '/app/login-portal'
     | '/app/notifications'
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/api/public/sales-analysis'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -217,6 +241,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicSalesAnalysisRoute: typeof ApiPublicSalesAnalysisRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -291,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/insights': {
+      id: '/app/insights'
+      path: '/insights'
+      fullPath: '/app/insights'
+      preLoaderRoute: typeof AppInsightsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/login-portal': {
       id: '/app/login-portal'
       path: '/login-portal'
@@ -326,11 +358,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/sales-analysis': {
+      id: '/api/public/sales-analysis'
+      path: '/api/public/sales-analysis'
+      fullPath: '/api/public/sales-analysis'
+      preLoaderRoute: typeof ApiPublicSalesAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
+  AppInsightsRoute: typeof AppInsightsRoute
   AppLoginPortalRoute: typeof AppLoginPortalRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
@@ -340,6 +380,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
+  AppInsightsRoute: AppInsightsRoute,
   AppLoginPortalRoute: AppLoginPortalRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
@@ -359,6 +400,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
+  ApiPublicSalesAnalysisRoute: ApiPublicSalesAnalysisRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

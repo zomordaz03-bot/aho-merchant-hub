@@ -29,7 +29,7 @@ export async function saveInbox(items: InboxItem[]) {
 
 /** Registers for push, sends token to backend, stores incoming notifications in inbox. */
 export async function initPush(onOpenOrder: (orderId: string) => void) {
-  if (!isNative() || !APP_CONFIG.pushEnabled) return false;
+  if (!isNative() || !APP_CONFIG.pushEnabled || await getItem("notificationsEnabled") !== "1") return false;
   const { PushNotifications } = await import("@capacitor/push-notifications");
   const perm = await PushNotifications.requestPermissions();
   if (perm.receive !== "granted") return false;
@@ -54,6 +54,27 @@ export async function initPush(onOpenOrder: (orderId: string) => void) {
   });
   await PushNotifications.register();
   return true;
+}
+
+export async function setOrderNotifications(enabled: boolean, onOpenOrder: (orderId: string) => void) {
+  if (!enabled) {
+    if (isNative() && APP_CONFIG.pushEnabled) {
+      const { PushNotifications } = await import("@capacitor/push-notifications");
+      await PushNotifications.unregister();
+      await PushNotifications.removeAllListeners();
+    }
+    await setItem("notificationsEnabled", "0");
+    return;
+  }
+  if (!isNative()) throw new Error("إشعارات الطلبات متاحة في نسخة الموبايل بعد تجهيز Firebase.");
+  if (!APP_CONFIG.pushEnabled) throw new Error("Firebase لسه مش مربوط بنسخة الموبايل. التفعيل محتاج ملف إعداد أندرويد ونسخة جديدة من التطبيق.");
+  await setItem("notificationsEnabled", "1");
+  try {
+    if (!(await initPush(onOpenOrder))) throw new Error("إذن الإشعارات مرفوض. فعّله من إعدادات الموبايل وحاول تاني.");
+  } catch (error) {
+    await setItem("notificationsEnabled", "0");
+    throw error;
+  }
 }
 
 export async function biometricAvailable() {

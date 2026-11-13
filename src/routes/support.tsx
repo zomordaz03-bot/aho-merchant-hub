@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { APP_CONFIG } from "@/config/app";
 
 export const Route = createFileRoute("/support")({
-  head: () => ({ meta: [{ title: "الدعم — أهو للتجار" }, { name: "description", content: "الدعم لتطبيق أهو للتجار." }, { property: "og:title", content: "الدعم — أهو للتجار" }, { property: "og:description", content: "الدعم لتطبيق أهو للتجار." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الدعم — أهو للتجار" }, { name: "description", content: "الدعم لتطبيق أهو للتجار." }, { property: "og:title", content: "الدعم — أهو للتجار" }, { property: "og:description", content: "الدعم لتطبيق أهو للتجار." }] }),
   component: Page,
 });
 

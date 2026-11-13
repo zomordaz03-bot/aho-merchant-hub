@@ -7,24 +7,24 @@ import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useI18n } from "@/lib/i18n";
 import { getItem, setItem, removeItem } from "@/lib/storage";
-import { biometricAvailable, biometricVerify, initPush, isNative, tap } from "@/lib/native";
+import { biometricAvailable, biometricVerify, setOrderNotifications, tap } from "@/lib/native";
+import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app";
 import { requestDeletion, cancelDeletion, type DeletionTicket } from "@/lib/api";
 
 export const Route = createFileRoute("/app/settings")({
-  head: () => ({ meta: [{ title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
   component: Settings,
 });
 
 function Row({ icon, label, children, danger, onClick }: { icon: ReactNode; label: string; children?: ReactNode; danger?: boolean; onClick?: () => void }) {
-  const Comp = onClick ? "button" : "div";
-  return (
-    <Comp onClick={onClick} className={`flex min-h-14 w-full items-center gap-3 px-4 py-2 text-start ${danger ? "text-destructive" : ""}`}>
+  const content = <>
       <span className={danger ? "" : "text-primary"}>{icon}</span>
       <span className="flex-1 font-semibold">{label}</span>
       {children}
-    </Comp>
-  );
+    </>;
+  const className = `flex min-h-14 w-full items-center justify-start gap-3 px-4 py-2 text-start ${danger ? "text-destructive" : ""}`;
+  return onClick ? <Button variant="ghost" onClick={onClick} className={className}>{content}</Button> : <div className={className}>{content}</div>;
 }
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-2"><h2 className="px-2 text-sm font-bold text-muted-foreground">{title}</h2>
@@ -37,7 +37,10 @@ function Settings() {
   const [sound, setSound] = useState(true);
   const [bio, setBio] = useState(false);
   const [del, setDel] = useState(false);
-  useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("biometric").then((v) => setBio(v === "1")); }, []);
+  const [notifications, setNotifications] = useState(false);
+  const [notificationBusy, setNotificationBusy] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
+  useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("biometric").then((v) => setBio(v === "1")); getItem("notificationsEnabled").then((v) => setNotifications(v === "1")); }, []);
   const Chevron = <ChevronLeft className={`size-5 text-muted-foreground ${lang === "en" ? "rotate-180" : ""}`} />;
 
   const toggleBio = async (v: boolean) => {
@@ -48,6 +51,7 @@ function Settings() {
     setBio(v); await setItem("biometric", v ? "1" : "0");
   };
   const logout = async () => {
+    try { await setOrderNotifications(false, () => {}); } catch { toast.error("تعذر إيقاف إشعارات الجهاز. اقفلها من إعدادات الموبايل."); }
     await Promise.all(["session", "biometric", "inbox", "pushToken"].map(removeItem));
     navigate({ to: "/login", replace: true });
   };
@@ -88,7 +92,14 @@ function Settings() {
               ))}
             </div>
           </Row>
-          <Row icon={<BellRing />} label={t("enableNotif")} onClick={async () => { if (!isNative()) { toast(t("notifOnlyApp")); return; } await initPush(() => {}); }}>{Chevron}</Row>
+          <Row icon={<BellRing />} label="إشعارات الطلبات الجديدة"><Switch checked={notifications} disabled={notificationBusy} aria-label="إشعارات الطلبات الجديدة" onCheckedChange={async (value) => {
+            setNotificationBusy(true); setNotificationError("");
+            try { await setOrderNotifications(value, (order) => navigate({ to: "/app/orders", search: { order } })); setNotifications(value); toast.success(value ? "تم تفعيل إشعارات الطلبات." : "تم إيقاف إشعارات الطلبات."); }
+            catch (error) { setNotificationError((error as Error).message); }
+            finally { setNotificationBusy(false); }
+          }} /></Row>
+          {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{notificationError}</p>}
+          {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">الإشعارات غير مفعّلة في نسخة الموبايل الحالية؛ إعداد Firebase لسه مطلوب.</p>}
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
           <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>
