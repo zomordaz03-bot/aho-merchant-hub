@@ -24,6 +24,7 @@ import { Route as AppNotificationsRouteImport } from './routes/app.notifications
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
 import { Route as AppProductsRouteImport } from './routes/app.products'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as ApiPublicSalesAnalysisRouteImport } from './routes/api/public/sales-analysis'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +101,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiPublicSalesAnalysisRoute = ApiPublicSalesAnalysisRouteImport.update({
+  id: '/api/public/sales-analysis',
+  path: '/api/public/sales-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +123,7 @@ export interface FileRoutesByFullPath {
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +141,7 @@ export interface FileRoutesByTo {
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +160,7 @@ export interface FileRoutesById {
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/api/public/sales-analysis'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -188,6 +198,7 @@ export interface FileRouteTypes {
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/api/public/sales-analysis'
   id:
     | '__root__'
     | '/'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/api/public/sales-analysis'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -217,6 +229,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
+  ApiPublicSalesAnalysisRoute: typeof ApiPublicSalesAnalysisRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/public/sales-analysis': {
+      id: '/api/public/sales-analysis'
+      path: '/api/public/sales-analysis'
+      fullPath: '/api/public/sales-analysis'
+      preLoaderRoute: typeof ApiPublicSalesAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -359,6 +379,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
+  ApiPublicSalesAnalysisRoute: ApiPublicSalesAnalysisRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShoppingBag, Clock, Wallet, Package } from "lucide-react";
+import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { StoreScreen } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
 import { egp, STATUS_AR, type Order, type Product } from "@/lib/api";
@@ -33,6 +34,7 @@ function Page() {
           </div>
         ))}
       </div>
+      <Button asChild variant="outline" className="mt-5 h-14 w-full justify-between border-primary/30 bg-accent text-primary"><Link to="/app/insights"><span className="flex items-center gap-2"><Sparkles />تحليل المبيعات بالذكاء الاصطناعي</span><ArrowLeft /></Link></Button>
       <h2 className="mb-2 mt-6 font-bold">آخر الطلبات</h2>
       <div className="space-y-2">
         {orders.slice(0, 5).map((x) => (
