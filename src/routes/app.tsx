@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { getItem } from "@/lib/storage";
 import { biometricVerify, initPush } from "@/lib/native";
 import { useI18n } from "@/lib/i18n";
+import { startOrderWatch } from "@/lib/order-watch";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/app")({ component: AppLayout });
 
@@ -18,7 +20,9 @@ function AppLayout() {
     getItem("biometric").then(async (b) => {
       if (b === "1") { setLocked(true); if (await biometricVerify(t("unlockDesc"))) setLocked(false); }
     });
+    const stop = startOrderWatch((list) => toast.success(`طلب جديد وصل (${list.length})`, { action: { label: "عرض", onClick: () => navigate({ to: "/app/orders", search: { order: list[0]?._id } }) }, duration: 10000 }));
     initPush((order) => navigate({ to: "/app/orders", search: { order } })).catch(() => {});
+    return stop;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (locked) return (
