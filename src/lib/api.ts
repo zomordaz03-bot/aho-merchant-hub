@@ -40,7 +40,8 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
   let s = await readSession();
   if (!s?.tokens?.accessToken) throw new SessionExpired();
   const renew = async () => {
-    const r = await refresh(s!);
+    if (!s) throw new SessionExpired();
+    const r = await refresh(s);
     if (r === "invalid") { await removeItem("session"); throw new SessionExpired(); }
     if (r === "offline") throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني.");
     s = r;
@@ -50,11 +51,21 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
     ...init, credentials: "include",
     headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, ...(init.headers || {}) },
   }).catch(() => { throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني."); });
-  let res = await call(s!.tokens!.accessToken!);
-  if (res.status === 401) { await renew(); res = await call(s!.tokens!.accessToken!); }
+  const token = () => { const value = s?.tokens?.accessToken; if (!value) throw new SessionExpired(); return value; };
+  let res = await call(token());
+  if (res.status === 401) { await renew(); res = await call(token()); }
   const j = await res.json().catch(() => ({}));
   if (!res.ok || j?.ok === false) throw new Error(j?.error?.message || j?.message || "تعذر تحميل البيانات. حاول تاني.");
   return (j?.data ?? j) as T;
+}
+
+/** Reuses the shared session and refresh without creating a second sign-in. */
+export async function merchantAccessToken(): Promise<string> {
+  await storeApi("/store/profile");
+  const s = await readSession();
+  const token = s?.tokens?.accessToken;
+  if (!token) throw new SessionExpired();
+  return token;
 }
 
 export const egp = (piasters: number) => `${(piasters / 100).toLocaleString("ar-EG")} ج.م`;
