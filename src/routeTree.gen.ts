@@ -19,6 +19,7 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppInsightsRouteImport } from './routes/app.insights'
 import { Route as AppLoginPortalRouteImport } from './routes/app.login-portal'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
@@ -76,6 +77,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInsightsRoute = AppInsightsRouteImport.update({
+  id: '/insights',
+  path: '/insights',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppLoginPortalRoute = AppLoginPortalRouteImport.update({
   id: '/login-portal',
   path: '/login-portal',
@@ -118,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/insights': typeof AppInsightsRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
@@ -136,6 +143,7 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/insights': typeof AppInsightsRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
@@ -155,6 +163,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/insights': typeof AppInsightsRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
@@ -175,6 +184,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/dashboard'
+    | '/app/insights'
     | '/app/login-portal'
     | '/app/notifications'
     | '/app/orders'
@@ -193,6 +203,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/dashboard'
+    | '/app/insights'
     | '/app/login-portal'
     | '/app/notifications'
     | '/app/orders'
@@ -211,6 +222,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/dashboard'
+    | '/app/insights'
     | '/app/login-portal'
     | '/app/notifications'
     | '/app/orders'
@@ -304,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/insights': {
+      id: '/app/insights'
+      path: '/insights'
+      fullPath: '/app/insights'
+      preLoaderRoute: typeof AppInsightsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/login-portal': {
       id: '/app/login-portal'
       path: '/login-portal'
@@ -351,6 +370,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
+  AppInsightsRoute: typeof AppInsightsRoute
   AppLoginPortalRoute: typeof AppLoginPortalRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
@@ -360,6 +380,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
+  AppInsightsRoute: AppInsightsRoute,
   AppLoginPortalRoute: AppLoginPortalRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
