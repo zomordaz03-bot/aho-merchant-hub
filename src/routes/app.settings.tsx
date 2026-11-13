@@ -99,7 +99,7 @@ function Settings() {
             finally { setNotificationBusy(false); }
           }} /></Row>
           {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{notificationError}</p>}
-          {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">الإشعارات غير مفعّلة في نسخة الموبايل الحالية؛ إعداد Firebase لسه مطلوب.</p>}
+          {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">التنبيه المباشر شغال والتطبيق مفتوح (رنة واهتزاز مع كل طلب جديد). الإشعارات والتطبيق مقفول هتشتغل بعد ربط Firebase.</p>}
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
           <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>

@@ -66,9 +66,9 @@ export async function setOrderNotifications(enabled: boolean, onOpenOrder: (orde
     await setItem("notificationsEnabled", "0");
     return;
   }
-  if (!isNative()) throw new Error("إشعارات الطلبات متاحة في نسخة الموبايل بعد تجهيز Firebase.");
-  if (!APP_CONFIG.pushEnabled) throw new Error("Firebase لسه مش مربوط بنسخة الموبايل. التفعيل محتاج ملف إعداد أندرويد ونسخة جديدة من التطبيق.");
+  // Live alerts from the server work everywhere; Firebase push is added on top when ready.
   await setItem("notificationsEnabled", "1");
+  if (!isNative() || !APP_CONFIG.pushEnabled) return;
   try {
     if (!(await initPush(onOpenOrder))) throw new Error("إذن الإشعارات مرفوض. فعّله من إعدادات الموبايل وحاول تاني.");
   } catch (error) {
