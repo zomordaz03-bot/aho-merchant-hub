@@ -13,7 +13,7 @@ import { APP_CONFIG } from "@/config/app";
 import { requestDeletion, cancelDeletion, type DeletionTicket } from "@/lib/api";
 
 export const Route = createFileRoute("/app/settings")({
-  head: () => ({ meta: [{ title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
   component: Settings,
 });
 

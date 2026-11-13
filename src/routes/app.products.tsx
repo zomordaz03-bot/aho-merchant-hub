@@ -11,7 +11,7 @@ import { scanBarcode, isNative } from "@/lib/native";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/products")({
-  head: () => ({ meta: [{ title: "المنتجات — أهو للتجار" }, { name: "description", content: "منتجات محلك على أهو." }, { property: "og:title", content: "المنتجات — أهو للتجار" }, { property: "og:description", content: "منتجات محلك على أهو." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "المنتجات — أهو للتجار" }, { name: "description", content: "منتجات محلك على أهو." }, { property: "og:title", content: "المنتجات — أهو للتجار" }, { property: "og:description", content: "منتجات محلك على أهو." }] }),
   component: Page,
 });
 function Page() {

@@ -5,7 +5,7 @@ import { getItem } from "@/lib/storage";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, 
     { title: "أهو للتجار — إدارة محلك وطلباتك" },
     { name: "description", content: "تطبيق التجار على منصة أهو: استقبل الطلبات وأدِر منتجاتك من موبايلك." },
     { property: "og:title", content: "أهو للتجار" },

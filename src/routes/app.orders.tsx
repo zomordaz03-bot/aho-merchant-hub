@@ -8,7 +8,7 @@ import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/orders")({
   validateSearch: (s: Record<string, unknown>) => ({ order: typeof s["order"] === "string" ? (s["order"] as string) : undefined }),
-  head: () => ({ meta: [{ title: "الطلبات — أهو للتجار" }, { name: "description", content: "طلبات محلك على أهو." }, { property: "og:title", content: "الطلبات — أهو للتجار" }, { property: "og:description", content: "طلبات محلك على أهو." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الطلبات — أهو للتجار" }, { name: "description", content: "طلبات محلك على أهو." }, { property: "og:title", content: "الطلبات — أهو للتجار" }, { property: "og:description", content: "طلبات محلك على أهو." }] }),
   component: Page,
 });
 function Page() {

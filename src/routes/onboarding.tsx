@@ -10,7 +10,8 @@ import merchantCategories from "@/assets/merchant-categories.jpg.asset.json";
 import merchantCoverage from "@/assets/merchant-coverage.jpg.asset.json";
 
 export const Route = createFileRoute("/onboarding")({
-  head: () => ({ meta: [
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, 
+    { property: "og:image", content: merchantGrowth.url }, { name: "twitter:image", content: merchantGrowth.url },
     { title: "مرحبًا بك — أهو للتجار" }, { name: "description", content: "تعرّف على مميزات تطبيق التجار." },
     { property: "og:title", content: "مرحبًا بك — أهو للتجار" }, { property: "og:description", content: "تعرّف على مميزات تطبيق التجار." },
   ] }),

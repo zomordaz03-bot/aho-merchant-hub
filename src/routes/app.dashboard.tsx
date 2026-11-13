@@ -7,7 +7,7 @@ import { egp, STATUS_AR, type Order, type Product } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/dashboard")({
-  head: () => ({ meta: [{ title: "لوحة التحكم — أهو للتجار" }, { name: "description", content: "ملخص طلبات ومبيعات محلك." }, { property: "og:title", content: "لوحة التحكم — أهو للتجار" }, { property: "og:description", content: "ملخص طلبات ومبيعات محلك." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "لوحة التحكم — أهو للتجار" }, { name: "description", content: "ملخص طلبات ومبيعات محلك." }, { property: "og:title", content: "لوحة التحكم — أهو للتجار" }, { property: "og:description", content: "ملخص طلبات ومبيعات محلك." }] }),
   component: Page,
 });
 function Page() {

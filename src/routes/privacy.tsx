@@ -3,7 +3,7 @@ import { PortalView } from "@/components/PortalView";
 import { APP_CONFIG } from "@/config/app";
 
 export const Route = createFileRoute("/privacy")({
-  head: () => ({ meta: [{ title: "سياسة الخصوصية — أهو للتجار" }, { name: "description", content: "سياسة الخصوصية لتطبيق أهو للتجار." }, { property: "og:title", content: "سياسة الخصوصية — أهو للتجار" }, { property: "og:description", content: "سياسة الخصوصية لتطبيق أهو للتجار." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "سياسة الخصوصية — أهو للتجار" }, { name: "description", content: "سياسة الخصوصية لتطبيق أهو للتجار." }, { property: "og:title", content: "سياسة الخصوصية — أهو للتجار" }, { property: "og:description", content: "سياسة الخصوصية لتطبيق أهو للتجار." }] }),
   component: Page,
 });
 
