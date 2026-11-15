@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Upload a clean source snapshot to the requested GitHub repository with iOS handoff instructions; exclude credentials and generated output.
 - [x] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations; verified with seven real merchant orders (local CORS forwarding needed for preview only).
 - [x] Add explicit merchant notification opt-in/out controls and honest configuration/permission errors.
 - [ ] Enable Firebase delivery: connection was declined, and google-services.json plus a rebuilt mobile shell are still required; no push delivery has been verified.
