@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Complete merchant sign-in, product management, orders, settings, and back-navigation checks: blocked because the configured shared API returns Vercel HTTP 404 DEPLOYMENT_NOT_FOUND. Both local and published sign-in were attempted; the current product screen has no add/edit-product form. Needs restored API or the new API URL; no real products/orders were changed.
 - [x] Upload a clean source snapshot to the requested GitHub repository with iOS handoff instructions; exclude credentials and generated output.
 - [x] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations; verified with seven real merchant orders (local CORS forwarding needed for preview only).
 - [x] Add explicit merchant notification opt-in/out controls and honest configuration/permission errors.
