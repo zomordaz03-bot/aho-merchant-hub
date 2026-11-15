@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Test the merchant's real sign-in, product management, orders, settings, and back navigation; report verified limitations without changing real orders.
 - [x] Upload a clean source snapshot to the requested GitHub repository with iOS handoff instructions; exclude credentials and generated output.
 - [x] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations; verified with seven real merchant orders (local CORS forwarding needed for preview only).
 - [x] Add explicit merchant notification opt-in/out controls and honest configuration/permission errors.
