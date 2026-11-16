@@ -98,7 +98,7 @@ export const orderAction = (id: string, action: "accept" | "reject") =>
 export const setProductAvailable = (id: string, isAvailable: boolean) =>
   storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
 
-export type ProductInput = { name: string; price: number; category?: string; description?: string; isAvailable: boolean; image?: string };
+export type ProductInput = { name: string; price: number; category?: string | undefined; description?: string | undefined; isAvailable: boolean; image?: string | undefined };
 /** Validates merchant product input; price is entered in pounds and sent in piasters. */
 export function productPayload(f: { name: string; price: string; category: string; description: string; isAvailable: boolean; image?: string }): ProductInput {
   const name = f.name.trim();
