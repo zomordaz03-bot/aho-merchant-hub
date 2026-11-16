@@ -38,7 +38,7 @@ function Onboarding() {
         <img src={s.image} alt={s.alt} className="max-h-full max-w-full rounded-md object-contain" />
       </div>
       <div className="flex justify-center gap-2 py-3" aria-label={`${i + 1} / ${slides.length}`}>
-        {slides.map((_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? "w-8 bg-primary" : "w-2 bg-border"}`} />)}
+        {slides.map((_, k) => <span key={k} className={`h-2 rounded-full transition-all ${k === i ? "w-8 bg-brand-accent" : "w-2 bg-border"}`} />)}
       </div>
       <Button size="lg" className="mb-4 h-14 shrink-0 text-lg font-bold" onClick={() => { void tap(); i < slides.length - 1 ? setI(i + 1) : finish(); }}>
         {i < slides.length - 1 ? t("next") : t("start")}

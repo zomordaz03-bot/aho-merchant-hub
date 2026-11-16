@@ -7,9 +7,9 @@ export function PageHeader({ title, back }: { title: string; back?: boolean }) {
   const router = useRouter();
   const { t, lang } = useI18n();
   return (
-    <header className="safe-top flex items-center gap-2 border-b border-border bg-card px-2 py-2">
+    <header className="safe-top flex items-center gap-2 border-b-4 border-brand-accent bg-brand px-2 py-2 text-brand-foreground shadow-brand">
       {back && (
-        <Button variant="ghost" size="icon" className="size-11" aria-label={t("back")} onClick={() => (window.history.length > 1 ? router.history.back() : router.navigate({ to: "/app/settings" }))}>
+        <Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label={t("back")} onClick={() => (window.history.length > 1 ? router.history.back() : router.navigate({ to: "/app/settings" }))}>
           <ArrowRight className={lang === "en" ? "rotate-180" : ""} />
         </Button>
       )}

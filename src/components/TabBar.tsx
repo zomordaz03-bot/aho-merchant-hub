@@ -27,7 +27,7 @@ export function TabBar() {
         const badge = "badge" in rest ? rest.badge : 0;
         return (
           <Link key={to} to={to} onClick={() => tap()} className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
-            <span className={`rounded-full px-4 py-1 transition-colors ${active ? "bg-accent" : ""}`}><Icon className="size-5" /></span>
+            <span className={`rounded-full px-4 py-1 transition-colors ${active ? "bg-brand-accent text-brand-accent-foreground" : ""}`}><Icon className="size-5" /></span>
             {label}
             {badge > 0 && <span className="absolute top-1.5 start-1/2 ms-2 min-w-5 rounded-full bg-destructive px-1 text-center text-[11px] text-destructive-foreground">{badge > 99 ? "99+" : badge}</span>}
           </Link>
