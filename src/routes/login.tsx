@@ -55,7 +55,7 @@ function Login() {
         </Button>
       </form>
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
-      <Button asChild variant="outline" size="lg" className="h-12 w-full font-bold">
+      <Button asChild size="lg" className="h-12 w-full bg-brand-accent font-bold text-brand-accent-foreground shadow-warm hover:bg-brand-accent/90">
         <Link to="/register"><Store />{t("register")}</Link>
       </Button>
     </AuthShell>

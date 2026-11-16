@@ -17,12 +17,13 @@ export function AuthShell({ title, desc, back, children }: { title: string; desc
               <Link to="/login" aria-label={t("back")}><ArrowRight className={lang === "en" ? "rotate-180" : ""} /></Link>
             </Button>
           ) : <span />}
-          <Button variant="ghost" size="sm" className="h-10 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
+          <Button variant="ghost" size="sm" className="h-10 font-bold text-brand-accent hover:bg-brand-foreground/10 hover:text-brand-accent" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
         </div>
-        <div className="overflow-hidden rounded-[1.75rem] shadow-xl ring-4 ring-brand-foreground/30">
+        <div className="overflow-hidden rounded-[1.75rem] shadow-warm ring-4 ring-brand-accent">
           <img src={logo} alt="AHO" className="size-24 object-cover" />
         </div>
         <h1 className="mt-2 text-2xl font-extrabold text-brand-foreground">{title}</h1>
+        <span className="h-1.5 w-16 rounded-full bg-brand-accent" aria-hidden="true" />
         {desc && <p className="max-w-xs text-sm text-brand-foreground/85">{desc}</p>}
       </section>
       <div className="safe-bottom -mt-6 mx-4 mb-4 rounded-3xl border border-border bg-card p-5 shadow-lg">{children}</div>
