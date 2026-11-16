@@ -80,9 +80,9 @@ function Insights() {
     const link = document.createElement("a"); link.href = url; link.download = "aho-sales-analysis.txt"; link.click(); URL.revokeObjectURL(url);
   };
   return <div className="flex h-full flex-col" dir="rtl">
-    <header className="safe-top flex items-center gap-2 border-b border-border bg-card px-3 py-2">
-      <Button variant="ghost" size="icon" asChild aria-label="رجوع للرئيسية"><Link to="/app/dashboard"><ArrowRight /></Link></Button>
-      <h1 className="flex-1 text-lg font-bold">تحليل المبيعات</h1><TrendingUp className="size-6 text-primary" />
+    <header className="safe-top flex items-center gap-2 border-b-4 border-brand-accent bg-brand px-3 py-2 text-brand-foreground shadow-brand">
+      <Button variant="ghost" size="icon" asChild aria-label="رجوع للرئيسية" className="text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground"><Link to="/app/dashboard"><ArrowRight /></Link></Button>
+      <h1 className="flex-1 text-lg font-bold">تحليل المبيعات</h1><TrendingUp className="size-6 text-brand-accent" />
     </header>
     <div className="flex-1 overflow-y-auto p-4">
       <div className="mx-auto max-w-3xl space-y-6">

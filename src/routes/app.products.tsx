@@ -35,7 +35,7 @@ function Page() {
   };
   return (
     <StoreScreen title={t("products")} loading={loading} error={error} onReload={reload}
-      action={<div className="flex gap-1"><Button size="icon" className="size-11" aria-label="إضافة منتج" onClick={() => openForm(null)}><Plus /></Button><Button variant="ghost" size="icon" className="size-11" aria-label={t("scan")} onClick={onScan}><ScanLine /></Button></div>}>
+      action={<div className="flex gap-1"><Button size="icon" className="size-11 bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90" aria-label="إضافة منتج" onClick={() => openForm(null)}><Plus /></Button><Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label={t("scan")} onClick={onScan}><ScanLine /></Button></div>}>
       <ProductForm product={edit} open={open} onOpenChange={setOpen} onSaved={() => { setOver({}); reload(); }} />
       {!data?.length ? <div className="space-y-3"><Empty text="مفيش منتجات لسه." /><Button className="h-12 w-full" onClick={() => openForm(null)}><Plus /> أضف أول منتج</Button></div> : (
         <div className="space-y-3">
