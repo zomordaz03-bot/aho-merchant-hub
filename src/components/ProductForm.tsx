@@ -1,0 +1,66 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { ImagePlus, Trash2 } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { createProduct, deleteProduct, productPayload, updateProduct, uploadProductImage, type Product } from "@/lib/api";
+
+export function ProductForm({ product, open, onOpenChange, onSaved }: { product: Product | null; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
+  const init = () => ({ name: product?.name ?? "", price: product ? String(product.price / 100) : "", category: product?.category ?? "", description: product?.description ?? "", isAvailable: product?.isAvailable !== false, image: product?.image || product?.images?.[0] || "" });
+  const [f, setF] = useState(init);
+  const [key, setKey] = useState<string | null>(null);
+  const k = product?._id ?? "new";
+  if (open && key !== k) { setKey(k); setF(init()); }
+  if (!open && key !== null) setKey(null);
+  const [busy, setBusy] = useState(false);
+  const set = (p: Partial<typeof f>) => setF((o) => ({ ...o, ...p }));
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      const body = productPayload(f);
+      if (product) await updateProduct(product._id, body); else await createProduct(body);
+      toast.success(product ? "اتحفظ التعديل." : "المنتج اتضاف.");
+      onOpenChange(false); onSaved();
+    } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+  };
+  const remove = async () => {
+    if (!product || !confirm(`متأكد إنك عايز تحذف «${product.name}»؟`)) return;
+    setBusy(true);
+    try { await deleteProduct(product._id); toast.success("المنتج اتحذف."); onOpenChange(false); onSaved(); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+  };
+  const pick = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 3 * 1024 * 1024) { toast.error("الصورة أكبر من 3 ميجا."); return; }
+    setBusy(true);
+    try { set({ image: await uploadProductImage(file) }); toast.success("الصورة اترفعت."); }
+    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto rounded-t-3xl" dir="rtl">
+        <SheetHeader><SheetTitle>{product ? "تعديل المنتج" : "إضافة منتج جديد"}</SheetTitle></SheetHeader>
+        <div className="space-y-4 px-4 pb-6">
+          <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-border p-3">
+            {f.image ? <img src={f.image} alt="" className="size-16 rounded-xl object-cover" /> : <span className="grid size-16 place-items-center rounded-xl bg-muted text-primary"><ImagePlus /></span>}
+            <span className="text-sm font-bold">{f.image ? "تغيير الصورة" : "إضافة صورة"}</span>
+            <input type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+          </label>
+          <div className="space-y-1.5"><Label htmlFor="pn">اسم المنتج</Label><Input id="pn" value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="مثال: برجر كلاسيك" /></div>
+          <div className="space-y-1.5"><Label htmlFor="pp">السعر (جنيه)</Label><Input id="pp" inputMode="decimal" value={f.price} onChange={(e) => set({ price: e.target.value })} placeholder="85" /></div>
+          <div className="space-y-1.5"><Label htmlFor="pc">التصنيف</Label><Input id="pc" value={f.category} onChange={(e) => set({ category: e.target.value })} placeholder="مثال: ساندوتشات" /></div>
+          <div className="space-y-1.5"><Label htmlFor="pd">الوصف</Label><Textarea id="pd" value={f.description} onChange={(e) => set({ description: e.target.value })} rows={3} /></div>
+          <label className="flex items-center justify-between rounded-2xl bg-muted/50 p-3 font-bold">متاح للبيع<Switch checked={f.isAvailable} onCheckedChange={(v) => set({ isAvailable: v })} /></label>
+          <Button className="h-12 w-full text-base" disabled={busy} onClick={save}>{busy ? "جاري الحفظ..." : product ? "حفظ التعديل" : "إضافة المنتج"}</Button>
+          {product && <Button variant="ghost" className="h-11 w-full text-destructive" disabled={busy} onClick={remove}><Trash2 /> حذف المنتج</Button>}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

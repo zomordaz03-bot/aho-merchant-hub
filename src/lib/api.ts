@@ -97,3 +97,25 @@ export const orderAction = (id: string, action: "accept" | "reject") =>
   storeApi<{ status: string }>(`/store/orders/${id}/${action}`, { method: "POST", body: "{}" });
 export const setProductAvailable = (id: string, isAvailable: boolean) =>
   storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
+
+export type ProductInput = { name: string; price: number; category?: string | undefined; description?: string | undefined; isAvailable: boolean; image?: string | undefined };
+/** Validates merchant product input; price is entered in pounds and sent in piasters. */
+export function productPayload(f: { name: string; price: string; category: string; description: string; isAvailable: boolean; image?: string }): ProductInput {
+  const name = f.name.trim();
+  if (name.length < 2) throw new Error("اكتب اسم المنتج (حرفين على الأقل).");
+  const pounds = Number(f.price.replace(",", "."));
+  if (!Number.isFinite(pounds) || pounds <= 0) throw new Error("اكتب سعر صحيح أكبر من صفر.");
+  return { name, price: Math.round(pounds * 100), category: f.category.trim() || undefined, description: f.description.trim() || undefined, isAvailable: f.isAvailable, image: f.image || undefined };
+}
+export const createProduct = (p: ProductInput) => storeApi<Product>("/store/products", { method: "POST", body: JSON.stringify(p) });
+export const updateProduct = (id: string, p: Partial<ProductInput>) => storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify(p) });
+export const deleteProduct = (id: string) => storeApi<unknown>(`/store/products/${id}`, { method: "DELETE" });
+/** Uploads a product photo; needs POST /store/uploads on the server (see backend spec). */
+export async function uploadProductImage(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(file); });
+  try {
+    const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind: "product", fileName: file.name, contentType: file.type, data: dataUrl }) });
+    if (!r?.url) throw new Error();
+    return r.url;
+  } catch { throw new Error("رفع الصور لسه مش متاح على السيرفر. احفظ المنتج من غير صورة دلوقتي."); }
+}
