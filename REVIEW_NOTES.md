@@ -16,7 +16,7 @@ Phone and password are provided in the "App Review Information / Sign-in require
 - Android changes have not been compiled or exercised on a device; no new test APK was requested.
 - There is no iOS project in this checkout. Implement and verify equivalent behavior on a Mac before submitting to Apple.
 - Background FCM/APNs delivery is not ready. Do not advertise native push, biometric lock, barcode scanning, AI analysis or the legacy notification inbox as accessible shell features.
-- Verify merchant account deletion from within the portal and its public deletion URL, retention disclosure and completion semantics. Do not claim a seven-day deletion policy without confirmation.
+- The signed-in merchant account page tested on 2026-11-17 showed no visible deletion option. Add an easy-to-find deletion entry in the official portal and verify the merchant flow, public deletion URL, retention disclosure and completion semantics before submission. Do not claim a seven-day deletion policy without confirmation.
 - Complete truthful Google Data safety and Apple App Privacy declarations for both the portal and bundled SDKs, including cookies/device identifiers and order/customer data.
 - Supply working review credentials, seeded review orders/products, accurate screenshots and permission to use the official website/brand.
 

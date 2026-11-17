@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Audit store rejection risks, improve native loading/error recovery, and correct review/iOS handoff notes without building a test app.
+- [x] Audit store rejection risks, add native loading/error recovery, restrict cleartext/backup and correct review/iOS handoff notes without building a test app. Browser menu/account return and shell tests pass; native changes await compilation/device checks on request.
+- [ ] Store submission readiness: official merchant account page has no visible deletion entry; portal owner must add/verify it. iOS shell and native/background-push verification require mobile configuration and device testing.
 - [x] Fix clipped portal menus in the Android shell and add back/home/reload controls; menu and account return verified in mobile browser. No APK built; native controls await device verification when requested.
 - [x] Open the official merchant portal directly with its own login and prepare Android test shell 1.0.2; browser login, products and browser back verified, physical Android back remains unverified.
 - [x] Switched to new server www.aho-eg.com/api; sign-in, orders, products, refresh, device tokens and CORS verified.
