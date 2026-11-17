@@ -133,6 +133,27 @@ public class MainActivity extends BridgeActivity {
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { goBack(webView); }
         });
+        openDeepLink(getIntent());
+    }
+
+    private boolean isDashboardLink(Uri uri) {
+        return uri != null && isOfficialUrl(uri.toString()) && uri.getPath() != null && uri.getPath().startsWith("/dashboard/store");
+    }
+
+    private void openDeepLink(android.content.Intent intent) {
+        if (intent == null || !android.content.Intent.ACTION_VIEW.equals(intent.getAction())) return;
+        Uri uri = intent.getData();
+        if (isDashboardLink(uri) && bridge != null) {
+            String target = uri.toString();
+            bridge.getWebView().post(() -> bridge.getWebView().loadUrl(target));
+        }
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openDeepLink(intent);
     }
 
     private void goBack(WebView webView) {

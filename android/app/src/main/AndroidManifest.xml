@@ -24,6 +24,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- App Links: official merchant dashboard URLs open inside the app -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="www.aho-eg.com" />
+                <data android:host="aho-eg.com" />
+                <data android:pathPrefix="/dashboard/store" />
+            </intent-filter>
+
         </activity>
 
         <provider
