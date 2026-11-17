@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="merchant_shell_blue">#1D4ED8</color>
+    <color name="merchant_shell_yellow">#FACC15</color>
+    <string name="merchant_back">رجوع</string>
+    <string name="merchant_home">الرئيسية</string>
+    <string name="merchant_refresh">تحديث</string>
+</resources>
