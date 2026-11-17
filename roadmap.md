@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Fix clipped portal menus in the Android shell and add app navigation controls; do not build a test APK.
+- [x] Fix clipped portal menus in the Android shell and add back/home/reload controls; menu and account return verified in mobile browser. No APK built; native controls await device verification when requested.
 - [x] Open the official merchant portal directly with its own login and prepare Android test shell 1.0.2; browser login, products and browser back verified, physical Android back remains unverified.
 - [x] Switched to new server www.aho-eg.com/api; sign-in, orders, products, refresh, device tokens and CORS verified.
 - [x] Upload a clean source snapshot to the requested GitHub repository with iOS handoff instructions; exclude credentials and generated output.

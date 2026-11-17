@@ -77,7 +77,7 @@ public class MainActivity extends BridgeActivity {
         button.setTextColor(getColor(R.color.merchant_shell_yellow));
         button.setBackgroundColor(getColor(R.color.merchant_shell_blue));
         button.setContentDescription(getString(label));
-        button.setTooltipText(getString(label));
+        if (android.os.Build.VERSION.SDK_INT >= 26) button.setTooltipText(getString(label));
         button.setOnClickListener(view -> action.run());
         navigation.addView(button, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
     }
