@@ -2,7 +2,7 @@
   if (!['www.aho-eg.com', 'aho-eg.com'].includes(location.hostname) || window.__ahoMobileShell) return;
   window.__ahoMobileShell = true;
   const style = document.createElement('style');
-  style.textContent = '[data-aho-fitted-menu]{position:fixed!important;inset-inline:auto!important;right:auto!important;margin:0!important;box-sizing:border-box;overflow-y:auto;z-index:9999!important}';
+  style.textContent = '[data-aho-fitted-menu]{position:fixed!important;right:auto!important;margin:0!important;box-sizing:border-box;overflow-y:auto;z-index:9999!important}';
   document.head.appendChild(style);
   let frame;
   const fit = () => {
