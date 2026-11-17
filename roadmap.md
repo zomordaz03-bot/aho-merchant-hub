@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Audit store rejection risks, improve native loading/error recovery, and correct review/iOS handoff notes without building a test app.
 - [x] Fix clipped portal menus in the Android shell and add back/home/reload controls; menu and account return verified in mobile browser. No APK built; native controls await device verification when requested.
 - [x] Open the official merchant portal directly with its own login and prepare Android test shell 1.0.2; browser login, products and browser back verified, physical Android back remains unverified.
 - [x] Switched to new server www.aho-eg.com/api; sign-in, orders, products, refresh, device tokens and CORS verified.

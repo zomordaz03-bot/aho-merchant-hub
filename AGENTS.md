@@ -31,6 +31,7 @@ use the editor.
 
 - Mobile shell: Capacitor loads the official merchant dashboard as the top-level WebView; derive its URL from src/config/app.ts and allow only the official portal hosts so portal login stays inside the app without a second app session.
 - Android portal shell adds native back/home/reload controls and injects a host-scoped menu-fitting asset after navigation; this corrects clipped official RTL menus without replacing portal sessions or mutating merchant data.
+- Handle main-document connection/HTTP failures with a native retry overlay and loading indicator; retry only official HTTPS portal URLs and never bypass certificate errors.
 - Native plugins are dynamically imported inside handlers/effects so SSR and the browser preview never crash.
 - The web entry redirects to the official portal; legacy native screens remain available by their existing URLs but are not part of the portal shell, so their AI and notification hooks do not run in that shell.
 - Sales analysis verifies the existing merchant bearer via the shared store-orders endpoint server-side, aggregates only selected non-personal data, and streams Lovable AI Responses; this avoids a second login and prevents client-supplied order data from becoming authoritative.
