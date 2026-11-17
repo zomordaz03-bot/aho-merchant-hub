@@ -29,9 +29,9 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Mobile shell: Capacitor loads the published web app (server.url) and embeds the merchant portal (aho-eg.com) in an iframe via PortalView; portal paths/URLs live only in src/config/app.ts — keeps one place to change and lets web updates reach installed apps.
+- Mobile shell: Capacitor loads the official merchant dashboard as the top-level WebView; derive its URL from src/config/app.ts and allow only the official portal hosts so portal login stays inside the app without a second app session.
 - Native plugins are dynamically imported inside handlers/effects so SSR and the browser preview never crash.
-- Home/Orders/Products are native screens calling the shared API with the app session's Bearer token (src/lib/api.ts); the aho-eg.com portal iframe kept its own separate login, causing a second sign-in.
+- The web entry redirects to the official portal; legacy native screens remain available by their existing URLs but are not part of the portal shell, so their AI and notification hooks do not run in that shell.
 - Sales analysis verifies the existing merchant bearer via the shared store-orders endpoint server-side, aggregates only selected non-personal data, and streams Lovable AI Responses; this avoids a second login and prevents client-supplied order data from becoming authoritative.
 - Gateway provider-access blocks are persisted server-side and must be cleared only after access is restored; this prevents replay across process restarts.
 - New-order push registration requires explicit merchant opt-in and native Firebase readiness; keep the readiness flag off until the mobile shell contains Firebase configuration to prevent native crashes.
