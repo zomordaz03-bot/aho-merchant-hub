@@ -38,4 +38,5 @@ use the editor.
 - Sales analysis verifies the existing merchant bearer via the shared store-orders endpoint server-side, aggregates only selected non-personal data, and streams Lovable AI Responses; this avoids a second login and prevents client-supplied order data from becoming authoritative.
 - Gateway provider-access blocks are persisted server-side and must be cleared only after access is restored; this prevents replay across process restarts.
 - New-order push registration requires explicit merchant opt-in and native Firebase readiness; keep the readiness flag off until the mobile shell contains Firebase configuration to prevent native crashes.
+- Firebase client configuration lives in android/app/google-services.json and native-config/ios/GoogleService-Info.plist; keep legacy pushEnabled off until portal-session token registration and native opt-in are implemented, because client configuration alone does not wire the official portal to push.
 - New-order alerts are hybrid: in-app polling of /store/orders (src/lib/order-watch.ts) works without Firebase; native FCM push is layered on only when pushEnabled — so merchants get alerts before Firebase is ready.

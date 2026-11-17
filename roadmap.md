@@ -8,7 +8,8 @@
 - [x] Upload a clean source snapshot to the requested GitHub repository with iOS handoff instructions; exclude credentials and generated output.
 - [x] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations; verified with seven real merchant orders (local CORS forwarding needed for preview only).
 - [x] Add explicit merchant notification opt-in/out controls and honest configuration/permission errors.
-- [ ] Enable Firebase delivery: connection was declined, and google-services.json plus a rebuilt mobile shell are still required; no push delivery has been verified.
+- [x] Install supplied Android Firebase configuration and stage matching iOS configuration; verify merchant identifiers and project consistency with tests, without creating a test APK.
+- [ ] Enable and verify Firebase delivery: sending connection was declined; official portal still needs authenticated device-token registration and explicit notification opt-in, and receiving/background delivery needs a real device. iOS additionally needs its native project and APNs configuration.
 - [x] Inspect the official deletion page: it currently accepts customer and driver accounts only.
 - [x] Prepare an Arabic backend requirements handoff covering portal sessions, push notifications, and merchant account deletion.
 - [x] Backend owner enabled merchant role on `/api/public/account-deletion` (or provide a merchant-only deletion endpoint), document email/phone verification and confirmation semantics, and enable merchant CORS. The current form and server flow support customer/rider only.
