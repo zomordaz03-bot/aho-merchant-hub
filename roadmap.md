@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Replace the requested GitHub repository's current files with a clean standalone portal-shell handoff matching Android 1.0.4, with Arabic iOS setup/checklists; exclude secrets, generated output and unrelated legacy features, preserve commit history, and verify uploaded file hashes.
 - [x] Audit store rejection risks, add native loading/error recovery, restrict cleartext/backup and correct review/iOS handoff notes without building a test app. Browser menu/account return and shell tests pass; native changes await compilation/device checks on request.
 - [ ] Store submission readiness: official merchant account page has no visible deletion entry; portal owner must add/verify it. iOS shell and native/background-push verification require mobile configuration and device testing.
 - [x] Fix clipped portal menus in the Android shell and add back/home/reload controls; menu and account return verified in mobile browser. No APK built; native controls await device verification when requested.
