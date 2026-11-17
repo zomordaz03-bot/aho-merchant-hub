@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Open the official merchant portal directly with its own login and prepare an updated Android test shell.
+- [x] Open the official merchant portal directly with its own login and prepare Android test shell 1.0.2; browser login, products and browser back verified, physical Android back remains unverified.
 - [x] Switched to new server www.aho-eg.com/api; sign-in, orders, products, refresh, device tokens and CORS verified.
 - [x] Upload a clean source snapshot to the requested GitHub repository with iOS handoff instructions; exclude credentials and generated output.
 - [x] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations; verified with seven real merchant orders (local CORS forwarding needed for preview only).
