@@ -46,6 +46,14 @@
         android:anyDensity="true"
         android:resizeable="true" />
 
+    <!-- Hardware features marked optional so phones, tablets, desktops and XR can install -->
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.wifi"
+        android:required="false" />
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
