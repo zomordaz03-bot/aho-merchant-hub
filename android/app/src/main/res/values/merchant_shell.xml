@@ -5,4 +5,6 @@
     <string name="merchant_back">رجوع</string>
     <string name="merchant_home">الرئيسية</string>
     <string name="merchant_refresh">تحديث</string>
+    <string name="merchant_load_error">تعذر تحميل لوحة أهو. اتأكد من الإنترنت وحاول تاني.</string>
+    <string name="merchant_retry">إعادة المحاولة</string>
 </resources>
