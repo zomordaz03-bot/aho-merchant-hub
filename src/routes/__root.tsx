@@ -6,7 +6,7 @@ import { I18nProvider } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { merchantAppLink, merchantStartPath } from "@/lib/app-navigation";
-import { getItem, setItem, removeItem } from "@/lib/storage";
+import { getItem, setItem } from "@/lib/storage";
 
 function NotFoundComponent() {
   return (

@@ -7,6 +7,8 @@ import { AuthShell, inputCls } from "@/components/AuthShell";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { isPhone, normalizeId } from "@/lib/auth";
 import { sendPartnerRequest } from "@/lib/partner.functions";
+import { isNative } from "@/lib/native";
+import { APP_CONFIG } from "@/config/app";
 
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [
@@ -21,7 +23,7 @@ const TYPES = ["restaurant", "market", "pharmacy", "cafe", "bakery", "other"] as
 
 function Register() {
   const { t } = useI18n();
-  const send = useServerFn(sendPartnerRequest);
+  const hostedSend = useServerFn(sendPartnerRequest);
   const [f, setF] = useState({ businessName: "", name: "", phone: "", whatsapp: "", city: "", businessType: "restaurant" as (typeof TYPES)[number] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +38,10 @@ function Register() {
     if (!isPhone(phone) || !isPhone(whatsapp)) return setError(t("badPhone"));
     setBusy(true); setError("");
     try {
-      const r = await send({ data: { ...f, phone, whatsapp, city: f.city || undefined } });
+      const r = await hostedSend({
+        data: { ...f, phone, whatsapp, city: f.city || undefined },
+        fetch: (url, init) => fetch(isNative() ? new URL(String(url), APP_CONFIG.appServiceOrigin).href : url, init),
+      });
       if (r.ok) setDone(r.message); else setError(r.message);
     } catch { setError(t("genericError")); }
     finally { setBusy(false); }

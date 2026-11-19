@@ -7,6 +7,8 @@ import { Input } from "@/components/ui/input";
 import { useStoreData } from "@/hooks/use-store-data";
 import { egp, merchantAccessToken, SessionExpired, STATUS_AR, type Order } from "@/lib/api";
 import { cairoDate, eligibleOrders, type AnalysisSelection } from "@/lib/sales-analysis";
+import { APP_CONFIG } from "@/config/app";
+import { isNative } from "@/lib/native";
 
 export const Route = createFileRoute("/app/insights")({
   head: () => ({ meta: [
@@ -47,7 +49,7 @@ function Insights() {
     try {
       const token = await merchantAccessToken();
       if (controller.signal.aborted) return;
-      const response = await fetch("/api/public/sales-analysis", {
+      const response = await fetch(`${isNative() ? APP_CONFIG.appServiceOrigin : ""}/api/public/sales-analysis`, {
         method: "POST", signal: controller.signal,
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify({ from, to, status, fields, orderIds: chosen.map((o) => o._id) }),

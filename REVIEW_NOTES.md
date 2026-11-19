@@ -5,23 +5,23 @@ AHO Merchant is the companion app for restaurants, groceries and pharmacies sell
 ## Demo account
 Phone and password are provided in the "App Review Information / Sign-in required" section of the store console.
 
-## Current shell — review instructions draft
-1. Launch → branded splash → official AHO merchant portal at https://www.aho-eg.com/dashboard/store.
-2. Sign in using the review credentials provided privately in the store console. This is the official portal session, not a separate app account.
-3. Use the portal's Orders and Products sections. Acceptance/rejection and product edits must be tested on designated review data before submission.
-4. Android shell includes back, home and reload controls; back dismisses the open account menu before navigating back. Connection failures show an Arabic retry panel.
-5. Open the avatar menu → account. Confirm the merchant deletion path in this live portal before submission; legacy app settings are NOT accessible through the portal shell.
+## Current app — review instructions draft
+1. Launch → branded splash → bundled merchant sign-in or dashboard with a saved merchant session. The external dashboard is not loaded.
+2. Sign in using review credentials provided privately in the store console. These are the existing Aho merchant credentials, not another account.
+3. Use the local Orders and Products tabs. Acceptance/rejection and product mutations must be tested on designated review data before submission.
+4. Use the bottom tabs, in-screen refresh and Arabic retry states; Capacitor App handles hardware back and official HTTPS links to local screens.
+5. Open Settings → Delete account. Verify the server's retention, cancellation and completion semantics before submission without deleting a production store.
 
 ## Submission blockers — do not claim these are complete
-- Android changes have not been compiled or exercised on a device; no new test APK was requested.
+- The converted Android app has not yet been packaged or exercised on a device; source/browser verification is not a physical-device check.
 - There is no iOS project in this checkout. Implement and verify equivalent behavior on a Mac before submitting to Apple.
-- Background FCM/APNs delivery is not ready. Do not advertise native push, biometric lock, barcode scanning, AI analysis or the legacy notification inbox as accessible shell features.
-- The signed-in merchant account page tested on 2026-11-17 showed no visible deletion option. Add an easy-to-find deletion entry in the official portal and verify the merchant flow, public deletion URL, retention disclosure and completion semantics before submission. Do not claim a seven-day deletion policy without confirmation.
+- Background FCM/APNs delivery is not ready. Local opt-in polling/inbox is restored; biometric and barcode integrations require physical-device checks. Hosted analysis and registration must be verified from the bundled origin before advertising them.
+- Local settings contains account deletion. Verify the merchant flow, public deletion URL, retention disclosure and completion semantics before submission; do not assume the fallback seven-day text is a confirmed policy.
 - Complete truthful Google Data safety and Apple App Privacy declarations for both the portal and bundled SDKs, including cookies/device identifiers and order/customer data.
 - Supply working review credentials, seeded review orders/products, accurate screenshots and permission to use the official website/brand.
 
 ## Minimum functionality risk
-Apple guideline 4.2 requires an experience beyond a repackaged website. Branded splash, menu fitting and navigation alone do not guarantee this. Merchant order/product workflows are the core value; native order alerts and other genuinely usable merchant features would strengthen the submission once integrated and verified.
+This is a Capacitor hybrid app with bundled React screens, not Swift/Kotlin-native UI. Apple guideline 4.2 requires meaningful functionality: local merchant workflows improve the experience but do not guarantee acceptance. Do not describe the conversion as eliminating WebView technology entirely.
 
 ## Official references
 - Apple review guidelines (2.1 completeness, 4.2 minimum functionality, 5.1 privacy): https://developer.apple.com/app-store/review/guidelines/

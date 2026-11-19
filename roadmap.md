@@ -1,8 +1,9 @@
 # Roadmap
-- [ ] Restore the bundled merchant app (one shared sign-in, dashboard/orders/products/settings), preserve safe app links, verify live API reads and mobile/tablet navigation, and prepare a requested test APK if the Android build environment is available.
+- [x] Restore bundled merchant screens, single sign-in and safe local app links; 31 tests pass. Live server reads, five viewport sizes, product form dismissal, settings back, session reload and logout guard verified with test-only CORS forwarding (preview origins are denied by Aho; native origins are allowed).
+- [ ] Build and verify the converted Android test APK: Android SDK/JDK and compiled client output are unavailable in this session; physical-device back/app-link checks await the built app.
 - [x] Replace the requested GitHub repository's current files with a clean standalone portal-shell handoff matching Android 1.0.4, with Arabic iOS setup/checklists; 70 remote file hashes verified, no extra legacy files, three handoff tests passed, secrets/build output excluded and commit history preserved. iOS implementation and device testing remain the mobile developer's work.
 - [x] Audit store rejection risks, add native loading/error recovery, restrict cleartext/backup and correct review/iOS handoff notes without building a test app. Browser menu/account return and shell tests pass; native changes await compilation/device checks on request.
-- [ ] Store submission readiness: official merchant account page has no visible deletion entry; portal owner must add/verify it. iOS shell and native/background-push verification require mobile configuration and device testing.
+- [ ] Store submission readiness: verify local settings deletion end-to-end using designated review data; iOS project, native/background-push verification and truthful store disclosures require mobile configuration and device testing.
 - [x] Fix clipped portal menus in the Android shell and add back/home/reload controls; menu and account return verified in mobile browser. No APK built; native controls await device verification when requested.
 - [x] Open the official merchant portal directly with its own login and prepare Android test shell 1.0.2; browser login, products and browser back verified, physical Android back remains unverified.
 - [x] Switched to new server www.aho-eg.com/api; sign-in, orders, products, refresh, device tokens and CORS verified.
@@ -10,7 +11,7 @@
 - [x] Add authenticated AI sales analysis with date and order selection, trends, and practical recommendations; verified with seven real merchant orders (local CORS forwarding needed for preview only).
 - [x] Add explicit merchant notification opt-in/out controls and honest configuration/permission errors.
 - [x] Install supplied Android Firebase configuration and stage matching iOS configuration; verify merchant identifiers and project consistency with tests, without creating a test APK.
-- [ ] Enable and verify Firebase delivery: sending connection was declined; official portal still needs authenticated device-token registration and explicit notification opt-in, and receiving/background delivery needs a real device. iOS additionally needs its native project and APNs configuration.
+- [ ] Enable and verify Firebase delivery: sending connection was declined; local screens have explicit opt-in and authenticated device registration but background delivery needs a real device. iOS additionally needs its native project, token compatibility and APNs configuration.
 - [x] Inspect the official deletion page: it currently accepts customer and driver accounts only.
 - [x] Prepare an Arabic backend requirements handoff covering portal sessions, push notifications, and merchant account deletion.
 - [x] Backend owner enabled merchant role on `/api/public/account-deletion` (or provide a merchant-only deletion endpoint), document email/phone verification and confirmation semantics, and enable merchant CORS. The current form and server flow support customer/rider only.

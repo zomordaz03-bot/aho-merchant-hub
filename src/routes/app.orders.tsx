@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { egp, STATUS_AR, orderAction, type Order } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/app/orders")({
   validateSearch: (s: Record<string, unknown>) => ({ order: typeof s["order"] === "string" ? (s["order"] as string) : undefined }),
@@ -41,8 +42,8 @@ function Page() {
               </div>
               {x.status === "pending" && (
                 <div className="mt-3 flex gap-2">
-                  <button disabled={busy === x._id} onClick={() => act(x._id, "accept")} className="h-11 flex-1 rounded-xl bg-primary font-bold text-primary-foreground disabled:opacity-60">قبول</button>
-                  <button disabled={busy === x._id} onClick={() => act(x._id, "reject")} className="h-11 flex-1 rounded-xl border border-destructive font-bold text-destructive disabled:opacity-60">رفض</button>
+                  <Button disabled={busy === x._id} onClick={() => act(x._id, "accept")} className="h-11 flex-1 font-bold">قبول</Button>
+                  <Button variant="outline" disabled={busy === x._id} onClick={() => act(x._id, "reject")} className="h-11 flex-1 border-destructive font-bold text-destructive">رفض</Button>
                 </div>
               )}
             </article>

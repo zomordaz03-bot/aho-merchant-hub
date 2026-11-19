@@ -29,14 +29,14 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- Mobile shell: Capacitor loads the official merchant dashboard as the top-level WebView; derive its URL from src/config/app.ts and allow only the official portal hosts so portal login stays inside the app without a second app session.
+- Mobile app: Capacitor loads bundled dist/client screens without a remote server URL; merchant API calls reuse the shared persisted bearer session, so portal login is never a second session.
 - Developer repository handoffs export a standalone Capacitor portal shell with pinned native dependencies and a fallback-page preparation script; exclude legacy web/server features, secrets and build output so mobile developers do not need the unrelated web runtime.
-- Android portal shell adds native back/home/reload controls and injects a host-scoped menu-fitting asset after navigation; this corrects clipped official RTL menus without replacing portal sessions or mutating merchant data.
-- Handle main-document connection/HTTP failures with a native retry overlay and loading indicator; retry only official HTTPS portal URLs and never bypass certificate errors.
+- Android uses the default Capacitor activity and the App plugin for hardware back and app links; map only official HTTPS dashboard paths to local routes to prevent a return to the portal.
+- Prerender only the public startup screen to produce the bundled index.html; authenticated data is loaded after client session checks, never captured in static HTML.
 - Native plugins are dynamically imported inside handlers/effects so SSR and the browser preview never crash.
-- The web entry redirects to the official portal; legacy native screens remain available by their existing URLs but are not part of the portal shell, so their AI and notification hooks do not run in that shell.
+- The web entry restores a structurally valid merchant session to the local dashboard or opens the single login; mount protected screens and order watching only after that check.
 - Sales analysis verifies the existing merchant bearer via the shared store-orders endpoint server-side, aggregates only selected non-personal data, and streams Lovable AI Responses; this avoids a second login and prevents client-supplied order data from becoming authoritative.
 - Gateway provider-access blocks are persisted server-side and must be cleared only after access is restored; this prevents replay across process restarts.
 - New-order push registration requires explicit merchant opt-in and native Firebase readiness; keep the readiness flag off until the mobile shell contains Firebase configuration to prevent native crashes.
-- Firebase client configuration lives in android/app/google-services.json and native-config/ios/GoogleService-Info.plist; keep legacy pushEnabled off until portal-session token registration and native opt-in are implemented, because client configuration alone does not wire the official portal to push.
+- Firebase client configuration lives in android/app/google-services.json and native-config/ios/GoogleService-Info.plist; keep pushEnabled off until device delivery and iOS token compatibility are verified, because client configuration alone does not establish delivery.
 - New-order alerts are hybrid: in-app polling of /store/orders (src/lib/order-watch.ts) works without Firebase; native FCM push is layered on only when pushEnabled — so merchants get alerts before Firebase is ready.
