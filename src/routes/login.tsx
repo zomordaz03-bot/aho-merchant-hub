@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { AuthShell, inputCls } from "@/components/AuthShell";
 import { useI18n } from "@/lib/i18n";
 import { merchantLogin } from "@/lib/auth";
+import { demoSession } from "@/lib/demo";
+import { setItem } from "@/lib/storage";
 import { getItem, removeItem } from "@/lib/storage";
 import { merchantAppLink } from "@/lib/app-navigation";
 
@@ -65,6 +67,10 @@ function Login() {
       <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t("or")}<span className="h-px flex-1 bg-border" /></div>
       <Button asChild size="lg" className="h-12 w-full bg-brand-accent font-bold text-brand-accent-foreground shadow-warm hover:bg-brand-accent/90">
         <Link to="/register"><Store />{t("register")}</Link>
+      </Button>
+      <Button type="button" variant="outline" size="lg" className="mt-3 h-12 w-full border-primary font-bold text-primary"
+        onClick={async () => { await setItem("session", demoSession()); await navigate({ to: "/app/dashboard", replace: true }); }}>
+        تصفح التطبيق بدون حساب (تجريبي)
       </Button>
     </AuthShell>
   );

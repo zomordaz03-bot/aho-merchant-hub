@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "@/config/app";
 import { getItem, setItem, removeItem } from "./storage";
+import { DEMO_TOKEN, demoApi } from "./demo";
 
 export class SessionExpired extends Error {}
 
@@ -39,6 +40,7 @@ const expiresSoon = (tok: string) => {
 export async function storeApi<T>(path: string, init: RequestInit = {}): Promise<T> {
   let s = await readSession();
   if (!s?.tokens?.accessToken) throw new SessionExpired();
+  if (s.tokens.accessToken === DEMO_TOKEN) return demoApi(path, init) as T;
   const renew = async () => {
     if (!s) throw new SessionExpired();
     const r = await refresh(s);
