@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store } from "lucide-react";
+import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { Switch } from "@/components/ui/switch";
@@ -35,12 +35,13 @@ function Settings() {
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const [sound, setSound] = useState(true);
+  const [loud, setLoud] = useState(true);
   const [bio, setBio] = useState(false);
   const [del, setDel] = useState(false);
   const [notifications, setNotifications] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [notificationError, setNotificationError] = useState("");
-  useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("biometric").then((v) => setBio(v === "1")); getItem("notificationsEnabled").then((v) => setNotifications(v === "1")); }, []);
+  useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("loudAlarm").then((v) => setLoud(v !== "0")); getItem("biometric").then((v) => setBio(v === "1")); getItem("notificationsEnabled").then((v) => setNotifications(v === "1")); }, []);
   const Chevron = <ChevronLeft className={`size-5 text-muted-foreground ${lang === "en" ? "rotate-180" : ""}`} />;
 
   const toggleBio = async (v: boolean) => {
@@ -86,6 +87,8 @@ function Settings() {
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
         <Group title="المحل">
           <Link to="/app/store"><Row icon={<Store />} label="بيانات المحل والصور ومواعيد الشغل">{Chevron}</Row></Link>
+          <Link to="/app/wallet"><Row icon={<Wallet />} label="المحفظة وكشف الحساب">{Chevron}</Row></Link>
+          <Link to="/app/reviews"><Row icon={<Star />} label="تقييمات العملاء">{Chevron}</Row></Link>
         </Group>
         <Group title={t("general")}>
           <Row icon={<Globe />} label={t("language")}>
@@ -104,6 +107,7 @@ function Settings() {
           {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{notificationError}</p>}
           {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">التنبيه المباشر شغال والتطبيق مفتوح (رنة واهتزاز مع كل طلب جديد). الإشعارات والتطبيق مقفول هتشتغل بعد ربط Firebase.</p>}
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
+          <Row icon={<BellRing />} label="رنة مستمرة لحد ما ترد على الطلب"><Switch checked={loud} onCheckedChange={(v) => { setLoud(v); void setItem("loudAlarm", v ? "1" : "0"); }} aria-label="رنة مستمرة" /></Row>
           <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>
         <Group title={t("about")}>

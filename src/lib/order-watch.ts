@@ -1,6 +1,7 @@
 import { storeApi, type Order } from "./api";
 import { getItem, setItem } from "./storage";
 import { getInbox, saveInbox, isNative } from "./native";
+import { shouldRing } from "./merchant-extras";
 
 /** Returns pending orders not seen before. First run only records ids (no alert flood). */
 export function diffNewPending(orders: Order[], seen: Set<string> | null) {
@@ -27,6 +28,8 @@ function beep() {
 export function startOrderWatch(onNew: (orders: Order[]) => void, intervalMs = 15000) {
   let seen: Set<string> | null = null;
   let stopped = false;
+  let ringing = false;
+  const alarm = window.setInterval(() => { if (ringing && !document.hidden) beep(); }, 4000);
   const tick = async () => {
     if (stopped || document.hidden || (await getItem("notificationsEnabled")) !== "1") return;
     try {
@@ -34,6 +37,7 @@ export function startOrderWatch(onNew: (orders: Order[]) => void, intervalMs = 1
       const orders = Array.isArray(res) ? res : res.data ?? [];
       const { fresh, next } = diffNewPending(orders, seen);
       seen = next;
+      ringing = shouldRing(orders, (await getItem("loudAlarm")) !== "0" && (await getItem("sound")) !== "0");
       if (!fresh.length) return;
       const list = orders.filter((o) => fresh.includes(o._id));
       if ((await getItem("sound")) !== "0") beep();
@@ -47,6 +51,6 @@ export function startOrderWatch(onNew: (orders: Order[]) => void, intervalMs = 1
   };
   void tick();
   const id = window.setInterval(tick, intervalMs);
-  return () => { stopped = true; window.clearInterval(id); };
+  return () => { stopped = true; window.clearInterval(id); window.clearInterval(alarm); };
 }
 export { setItem };

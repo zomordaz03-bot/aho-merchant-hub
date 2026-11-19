@@ -1,6 +1,8 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Bike, Camera, Check, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Bike, Camera, Check, MapPin, MessageCircle, Phone, Printer, Headphones } from "lucide-react";
+import { acceptWithPrep, kitchenTicket, PREP_OPTIONS, printTicket, waLink } from "@/lib/merchant-extras";
+import { APP_CONFIG } from "@/config/app";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +31,7 @@ function Page() {
   const [o, setO] = useState<OrderDetail | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [prep, setPrep] = useState(20);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [trackNote, setTrackNote] = useState("");
   const file = useRef<HTMLInputElement>(null);
@@ -72,8 +75,12 @@ function Page() {
               </ol>
             </section>)}
 
+          {o.status === "pending" && <section className="rounded-2xl border border-border bg-card p-4">
+            <h2 className="mb-2 font-bold">وقت التحضير</h2>
+            <div className="grid grid-cols-3 gap-2">{PREP_OPTIONS.map((m) => <Button key={m} type="button" variant={prep === m ? "default" : "outline"} className="h-11 font-bold" onClick={() => setPrep(m)}>{m.toLocaleString("ar-EG")} د</Button>)}</div>
+          </section>}
           {o.status === "pending" && <div className="flex gap-2">
-            <Button disabled={busy} className="h-12 flex-1 font-bold" onClick={() => run(() => orderAction(id, "accept"), "تم قبول الطلب.")}>قبول الطلب</Button>
+            <Button disabled={busy} className="h-12 flex-1 font-bold" onClick={() => run(() => acceptWithPrep(id, prep), `تم قبول الطلب — جاهز خلال ${prep.toLocaleString("ar-EG")} دقيقة.`)}>قبول الطلب</Button>
             <Button variant="outline" disabled={busy} className="h-12 flex-1 border-destructive font-bold text-destructive" onClick={() => window.confirm("متأكد إنك عايز ترفض الطلب؟") && run(() => orderAction(id, "reject"), "تم رفض الطلب.")}>رفض</Button>
           </div>}
           {rank === 1 && <Button disabled={busy} className="h-12 w-full font-bold" onClick={() => run(() => markReady(id), "تم تجهيز الطلب. المندوب هيتبلغ.")}>الطلب جاهز للاستلام</Button>}
@@ -84,6 +91,7 @@ function Page() {
               <div className="flex items-center gap-3">
                 <div className="grid size-12 place-items-center rounded-full bg-accent font-extrabold text-accent-foreground">{(rider.name ?? "م").slice(0, 1)}</div>
                 <div className="min-w-0 flex-1"><p className="font-bold">{rider.name ?? "مندوب أهو"}</p>{rider.vehicle && <p className="text-xs text-muted-foreground">{rider.vehicle}</p>}</div>
+                {rider.phone && <a href={waLink(rider.phone, `بخصوص طلب ${o.orderNumber}`)} target="_blank" rel="noreferrer" aria-label="واتساب المندوب" className="grid size-11 place-items-center rounded-full bg-accent text-accent-foreground"><MessageCircle className="size-5" /></a>}
                 {rider.phone && <a href={`tel:${rider.phone}`} aria-label="اتصل بالمندوب" className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground"><Phone className="size-5" /></a>}
               </div>
               {live && (loc ? <iframe title="مكان المندوب" className="mt-3 h-56 w-full rounded-xl border-0" src={`https://www.openstreetmap.org/export/embed.html?bbox=${loc.lng - 0.006},${loc.lat - 0.004},${loc.lng + 0.006},${loc.lat + 0.004}&layer=mapnik&marker=${loc.lat},${loc.lng}`} />
@@ -108,6 +116,10 @@ function Page() {
             <div className="mt-3 flex justify-between border-t border-border pt-2 text-base font-extrabold"><span>الإجمالي ({o.paymentMethod === "cash" ? "كاش" : "أونلاين"})</span><span className="text-primary">{egp(o.total)}</span></div>
             {o.address && <p className="mt-2 flex items-center gap-1 text-muted-foreground"><MapPin className="size-4" />{[o.address.zoneNameAr, o.address.line1].filter(Boolean).join("، ")}</p>}
           </section>
+          <div className="grid grid-cols-2 gap-2">
+            <Button variant="outline" className="h-12 font-bold" onClick={() => printTicket(kitchenTicket(o)).catch((e) => toast.error((e as Error).message))}><Printer /> طباعة البون</Button>
+            <Button asChild variant="outline" className="h-12 font-bold"><a href={APP_CONFIG.supportWhatsapp ? waLink(APP_CONFIG.supportWhatsapp, `مشكلة في طلب ${o.orderNumber}`) : `mailto:${APP_CONFIG.supportEmail}?subject=${encodeURIComponent(`طلب ${o.orderNumber}`)}`}><Headphones /> دعم أهو</a></Button>
+          </div>
         </>}
       </div>
     </div>

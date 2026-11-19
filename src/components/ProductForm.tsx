@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { addOnsText, parseAddOns } from "@/lib/merchant-extras";
 import { createProduct, deleteProduct, productPayload, updateProduct, uploadProductImage, type Product } from "@/lib/api";
 
 export function ProductForm({ product, open, onOpenChange, onSaved }: { product: Product | null; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
-  const init = () => ({ name: product?.name ?? "", price: product ? String(product.price / 100) : "", category: product?.category ?? "", description: product?.description ?? "", isAvailable: product?.isAvailable !== false, image: product?.image || product?.images?.[0] || "" });
+  const init = () => ({ name: product?.name ?? "", price: product ? String(product.price / 100) : "", category: product?.category ?? "", description: product?.description ?? "", isAvailable: product?.isAvailable !== false, image: product?.image || product?.images?.[0] || "", addOns: addOnsText(product?.addOns) });
   const [f, setF] = useState(init);
   const [key, setKey] = useState<string | null>(null);
   const k = product?._id ?? "new";
@@ -22,7 +23,7 @@ export function ProductForm({ product, open, onOpenChange, onSaved }: { product:
   const save = async () => {
     setBusy(true);
     try {
-      const body = productPayload(f);
+      const body = { ...productPayload(f), addOns: parseAddOns(f.addOns) };
       if (product) await updateProduct(product._id, body); else await createProduct(body);
       toast.success(product ? "اتحفظ التعديل." : "المنتج اتضاف.");
       onOpenChange(false); onSaved();
@@ -56,6 +57,7 @@ export function ProductForm({ product, open, onOpenChange, onSaved }: { product:
           <div className="space-y-1.5"><Label htmlFor="pp">السعر (جنيه)</Label><Input id="pp" inputMode="decimal" value={f.price} onChange={(e) => set({ price: e.target.value })} placeholder="85" /></div>
           <div className="space-y-1.5"><Label htmlFor="pc">التصنيف</Label><Input id="pc" value={f.category} onChange={(e) => set({ category: e.target.value })} placeholder="مثال: ساندوتشات" /></div>
           <div className="space-y-1.5"><Label htmlFor="pd">الوصف</Label><Textarea id="pd" value={f.description} onChange={(e) => set({ description: e.target.value })} rows={3} /></div>
+          <div className="space-y-1.5"><Label htmlFor="pa">الإضافات والأحجام (سطر لكل إضافة: الاسم - السعر)</Label><Textarea id="pa" value={f.addOns} onChange={(e) => set({ addOns: e.target.value })} rows={3} placeholder={"حجم كبير - 20\nجبنة زيادة - 10\nبدون بصل"} /></div>
           <label className="flex items-center justify-between rounded-2xl bg-muted/50 p-3 font-bold">متاح للبيع<Switch checked={f.isAvailable} onCheckedChange={(v) => set({ isAvailable: v })} /></label>
           <Button className="h-12 w-full text-base" disabled={busy} onClick={save}>{busy ? "جاري الحفظ..." : product ? "حفظ التعديل" : "إضافة المنتج"}</Button>
           {product && <Button variant="ghost" className="h-11 w-full text-destructive" disabled={busy} onClick={remove}><Trash2 /> حذف المنتج</Button>}

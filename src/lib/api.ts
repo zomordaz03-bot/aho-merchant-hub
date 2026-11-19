@@ -74,7 +74,7 @@ export const egp = (piasters: number) => `${(piasters / 100).toLocaleString("ar-
 
 export type Order = { _id: string; orderNumber: string; status: string; total: number; createdAt: string; paymentMethod?: string;
   items: { name: string; quantity: number; price: number }[]; customerId?: { phone?: string } };
-export type Product = { _id: string; name: string; description?: string; price: number; category?: string; isAvailable?: boolean; image?: string; images?: string[] };
+export type Product = { _id: string; name: string; description?: string; price: number; category?: string; isAvailable?: boolean; image?: string; images?: string[]; addOns?: { name: string; price: number }[] };
 
 export const STATUS_AR: Record<string, string> = {
   pending: "جديد", accepted: "مقبول", confirmed: "مؤكد", preparing: "بيتجهز", ready: "جاهز", picked_up: "مع المندوب",
@@ -100,7 +100,7 @@ export const orderAction = (id: string, action: "accept" | "reject") =>
 export const setProductAvailable = (id: string, isAvailable: boolean) =>
   storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
 
-export type ProductInput = { name: string; price: number; category?: string | undefined; description?: string | undefined; isAvailable: boolean; image?: string | undefined };
+export type ProductInput = { name: string; price: number; category?: string | undefined; description?: string | undefined; isAvailable: boolean; image?: string | undefined; addOns?: { name: string; price: number }[] };
 /** Validates merchant product input; price is entered in pounds and sent in piasters. */
 export function productPayload(f: { name: string; price: string; category: string; description: string; isAvailable: boolean; image?: string }): ProductInput {
   const name = f.name.trim();
@@ -138,5 +138,5 @@ export const markReady = (id: string) => storeApi<{ status: string }>(`/store/or
 export const submitHandover = (id: string, photoUrl: string) =>
   storeApi<{ status?: string }>(`/store/orders/${id}/handover`, { method: "POST", body: JSON.stringify({ photoUrl }) });
 
-export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; deliveryFee?: number | undefined; minOrder?: number | undefined; etaMinutes?: number | undefined; categories?: string[]; logo?: string | undefined; cover?: string | undefined };
+export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; pausedUntil?: string | null; deliveryFee?: number | undefined; minOrder?: number | undefined; etaMinutes?: number | undefined; categories?: string[]; logo?: string | undefined; cover?: string | undefined };
 export const updateProfile = (p: Partial<StoreProfile>) => storeApi<StoreProfile>("/store/profile", { method: "PATCH", body: JSON.stringify(p) });

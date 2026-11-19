@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft, PauseCircle, PlayCircle, Megaphone, Star } from "lucide-react";
+import { minutesLeft, pauseStore, PAUSE_OPTIONS, resumeStore, type Announcement } from "@/lib/merchant-extras";
 import { Button } from "@/components/ui/button";
 import { StoreScreen } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
-import { egp, STATUS_AR, type Order, type Product } from "@/lib/api";
+import { egp, STATUS_AR, type Order, type Product, type StoreProfile } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 
 export const Route = createFileRoute("/app/dashboard")({
@@ -14,6 +17,11 @@ function Page() {
   const { t } = useI18n();
   const o = useStoreData<Order[]>("/store/orders");
   const p = useStoreData<Product[]>("/store/products");
+  const prof = useStoreData<StoreProfile>("/store/profile");
+  const ann = useStoreData<Announcement[]>("/store/announcements");
+  const [busy, setBusy] = useState(false);
+  const left = minutesLeft(prof.data?.pausedUntil);
+  const act = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await prof.reload(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } };
   const orders = o.data ?? [];
   const pending = orders.filter((x) => x.status === "pending").length;
   const sales = orders.filter((x) => x.status === "delivered").reduce((s, x) => s + x.total, 0);
@@ -25,6 +33,12 @@ function Page() {
   ];
   return (
     <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
+      <section className={`mb-4 rounded-2xl p-4 ${left ? "bg-destructive/10" : "border border-border bg-card"}`}>
+        {left ? <div className="flex items-center gap-3"><PauseCircle className="size-8 text-destructive" /><div className="flex-1"><p className="font-bold">المحل واقف مؤقتًا</p><p className="text-sm text-muted-foreground">هيرجع يستقبل طلبات بعد {left.toLocaleString("ar-EG")} دقيقة</p></div><Button disabled={busy} onClick={() => act(resumeStore, "المحل رجع يستقبل طلبات.")}><PlayCircle /> شغّل</Button></div>
+        : <><p className="mb-2 flex items-center gap-2 font-bold"><PauseCircle className="size-5 text-primary" /> زحمة؟ وقّف استقبال الطلبات مؤقتًا</p>
+          <div className="grid grid-cols-3 gap-2">{PAUSE_OPTIONS.map((m) => <Button key={m} variant="outline" disabled={busy} className="h-11 font-bold" onClick={() => act(() => pauseStore(m), `المحل اتوقف ${m.toLocaleString("ar-EG")} دقيقة.`)}>{m === 60 ? "ساعة" : `${m.toLocaleString("ar-EG")} د`}</Button>)}</div></>}
+      </section>
+      {(ann.data ?? []).slice(0, 2).map((a) => <div key={a._id} className="mb-3 flex gap-3 rounded-2xl border-s-4 border-brand-accent bg-accent/40 p-3"><Megaphone className="size-5 shrink-0 text-primary" /><div><p className="font-bold">{a.title}</p><p className="text-sm">{a.body}</p></div></div>)}
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -35,6 +49,10 @@ function Page() {
         ))}
       </div>
       <Button asChild variant="outline" className="mt-5 h-14 w-full justify-between border-primary/30 bg-accent text-primary"><Link to="/app/insights"><span className="flex items-center gap-2"><Sparkles />تحليل المبيعات بالذكاء الاصطناعي</span><ArrowLeft /></Link></Button>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/wallet"><Wallet /> المحفظة</Link></Button>
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/reviews"><Star /> التقييمات</Link></Button>
+      </div>
       <h2 className="mb-2 mt-6 font-bold">آخر الطلبات</h2>
       <div className="space-y-2">
         {orders.slice(0, 5).map((x) => (
