@@ -11,7 +11,7 @@ export function StoreScreen({ title, loading, error, onReload, action, children 
         {action}
         <Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label="تحديث" onClick={onReload}><RefreshCw className={loading ? "animate-spin" : ""} /></Button>
       </header>
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 overflow-y-auto p-4">
         {error ? (
           <div className="flex flex-col items-center gap-4 py-16 text-center">
             <div className="rounded-full bg-muted p-6"><WifiOff className="size-10 text-muted-foreground" /></div>

@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Restore the bundled merchant app (one shared sign-in, dashboard/orders/products/settings), preserve safe app links, verify live API reads and mobile/tablet navigation, and prepare a requested test APK if the Android build environment is available.
 - [x] Replace the requested GitHub repository's current files with a clean standalone portal-shell handoff matching Android 1.0.4, with Arabic iOS setup/checklists; 70 remote file hashes verified, no extra legacy files, three handoff tests passed, secrets/build output excluded and commit history preserved. iOS implementation and device testing remain the mobile developer's work.
 - [x] Audit store rejection risks, add native loading/error recovery, restrict cleartext/backup and correct review/iOS handoff notes without building a test app. Browser menu/account return and shell tests pass; native changes await compilation/device checks on request.
 - [ ] Store submission readiness: official merchant account page has no visible deletion entry; portal owner must add/verify it. iOS shell and native/background-push verification require mobile configuration and device testing.

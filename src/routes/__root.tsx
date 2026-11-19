@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { merchantAppLink, merchantStartPath } from "@/lib/app-navigation";
+import { getItem, setItem, removeItem } from "@/lib/storage";
 
 function NotFoundComponent() {
   return (
@@ -73,25 +75,42 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   useEffect(() => {
-    // Android hardware back button + deep links (aho-merchant://order/123)
+    // Keep native navigation in the bundled app, including cold-start HTTPS links.
+    let active = true;
     let cleanup: (() => void) | undefined;
     (async () => {
       const { Capacitor } = await import("@capacitor/core");
       if (!Capacitor.isNativePlatform()) return;
       const { App } = await import("@capacitor/app");
-      const b = await App.addListener("backButton", ({ canGoBack }) => {
+      const openLink = async (url: string) => {
+        const target = merchantAppLink(url);
+        if (!target || !active) return;
+        if (merchantStartPath(await getItem("session")) === "/login") {
+          await setItem("pendingAppLink", url);
+          if (active) void router.navigate({ to: "/login", replace: true });
+        } else if (active) void router.navigate({ to: target.to, search: { order: target.order } });
+      };
+      const b = await App.addListener("backButton", () => {
+        const dialog = document.querySelector('[role="dialog"], [role="alertdialog"]');
+        if (dialog) {
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          return;
+        }
         const p = window.location.pathname;
-        if (p === "/app/dashboard" || p === "/" ) App.exitApp();
-        else if (canGoBack) router.history.back();
-        else router.navigate({ to: "/app/dashboard" });
+        if (["/app/dashboard", "/login", "/"].includes(p)) void App.minimizeApp();
+        else if (["/app/orders", "/app/products", "/app/notifications", "/app/settings"].includes(p)) void router.navigate({ to: "/app/dashboard", replace: true });
+        else if (window.history.length > 1) router.history.back();
+        else void router.navigate({ to: p === "/forgot-password" || p === "/register" ? "/login" : "/app/settings" });
       });
       const d = await App.addListener("appUrlOpen", ({ url }) => {
-        const m = url.match(/order\/(\w+)/);
-        router.navigate({ to: "/app/orders", search: { order: m?.[1] } });
+        void openLink(url);
       });
       cleanup = () => { b.remove(); d.remove(); };
+      if (!active) { cleanup(); return; }
+      const launch = await App.getLaunchUrl();
+      if (launch) await openLink(launch.url);
     })();
-    return () => cleanup?.();
+    return () => { active = false; cleanup?.(); };
   }, [router]);
   return (
     <QueryClientProvider client={queryClient}>

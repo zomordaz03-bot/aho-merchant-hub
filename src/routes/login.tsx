@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { AuthShell, inputCls } from "@/components/AuthShell";
 import { useI18n } from "@/lib/i18n";
 import { merchantLogin } from "@/lib/auth";
+import { getItem, removeItem } from "@/lib/storage";
+import { merchantAppLink } from "@/lib/app-navigation";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [
@@ -29,7 +31,13 @@ function Login() {
     if (busy) return;
     if (!id.trim() || !pass) return setError(t("fillAll"));
     setBusy(true); setError("");
-    try { await merchantLogin(id, pass); navigate({ to: "/app/dashboard", replace: true }); }
+    try {
+      await merchantLogin(id, pass);
+      const target = merchantAppLink((await getItem("pendingAppLink")) || "");
+      await removeItem("pendingAppLink");
+      if (target) await navigate({ to: target.to, search: { order: target.order }, replace: true });
+      else await navigate({ to: "/app/dashboard", replace: true });
+    }
     catch (err) { setError(err instanceof Error ? err.message : t("genericError")); }
     finally { setBusy(false); }
   };
