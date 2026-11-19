@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2 } from "lucide-react";
+import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { Switch } from "@/components/ui/switch";
@@ -84,6 +84,9 @@ function Settings() {
     <div className="flex h-full flex-col">
       <PageHeader title={t("settings")} />
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
+        <Group title="المحل">
+          <Link to="/app/store"><Row icon={<Store />} label="بيانات المحل والصور ومواعيد الشغل">{Chevron}</Row></Link>
+        </Group>
         <Group title={t("general")}>
           <Row icon={<Globe />} label={t("language")}>
             <div className="flex rounded-xl bg-muted p-1">

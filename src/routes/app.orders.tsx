@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { StoreScreen, Empty } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
 import { useState } from "react";
@@ -40,6 +40,7 @@ function Page() {
                 <span>{new Date(x.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })}</span>
                 <span className="text-base font-extrabold text-primary">{egp(x.total)}</span>
               </div>
+              <Link to="/app/order/$id" params={{ id: x._id }} className="mt-3 flex h-11 items-center justify-center rounded-xl bg-muted text-sm font-bold text-primary">التفاصيل وتتبع المندوب</Link>
               {x.status === "pending" && (
                 <div className="mt-3 flex gap-2">
                   <Button disabled={busy === x._id} onClick={() => act(x._id, "accept")} className="h-11 flex-1 font-bold">قبول</Button>

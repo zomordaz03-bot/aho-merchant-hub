@@ -112,12 +112,31 @@ export function productPayload(f: { name: string; price: string; category: strin
 export const createProduct = (p: ProductInput) => storeApi<Product>("/store/products", { method: "POST", body: JSON.stringify(p) });
 export const updateProduct = (id: string, p: Partial<ProductInput>) => storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify(p) });
 export const deleteProduct = (id: string) => storeApi<unknown>(`/store/products/${id}`, { method: "DELETE" });
-/** Uploads a product photo; needs POST /store/uploads on the server (see backend spec). */
-export async function uploadProductImage(file: File): Promise<string> {
+/** Uploads a photo via POST /store/uploads (JSON data URL); returns the stored URL. */
+export async function uploadImage(file: File, kind: "product" | "handover" | "logo" | "cover"): Promise<string> {
+  if (file.size > 8 * 1024 * 1024) throw new Error("الصورة كبيرة جدًا. اختار صورة أقل من ٨ ميجا.");
   const dataUrl = await new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(file); });
-  try {
-    const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind: "product", fileName: file.name, contentType: file.type, data: dataUrl }) });
-    if (!r?.url) throw new Error();
-    return r.url;
-  } catch { throw new Error("رفع الصور لسه مش متاح على السيرفر. احفظ المنتج من غير صورة دلوقتي."); }
+  const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind, fileName: file.name, contentType: file.type, data: dataUrl }) });
+  if (!r?.url) throw new Error("تعذر رفع الصورة، حاول مرة أخرى");
+  return r.url;
 }
+export const uploadProductImage = (file: File) => uploadImage(file, "product");
+
+export type Rider = { _id?: string; name?: string; phone?: string; vehicle?: string; location?: { coordinates?: [number, number] }; lat?: number; lng?: number };
+export type OrderDetail = Order & {
+  riderId?: string | Rider; rider?: Rider; proofs?: { type?: string; url?: string; at?: string }[]; notes?: string; etaMinutes?: number;
+  subtotal?: number; deliveryFee?: number; address?: { label?: string; line1?: string; zoneNameAr?: string };
+  statusHistory?: { status: string; at: string }[]; acceptedAt?: string; readyAt?: string; pickedUpAt?: string; deliveredAt?: string;
+};
+export const getOrder = (id: string) => storeApi<OrderDetail[]>("/store/orders").then((l) => {
+  const o = l.find((x) => x._id === id); if (!o) throw new Error("الطلب ده مش موجود."); return o;
+});
+/** Rider position for an order; needs GET /store/orders/:id/tracking on the server. */
+export const getTracking = (id: string) => storeApi<{ rider?: Rider; location?: { lat: number; lng: number }; etaMinutes?: number; status?: string }>(`/store/orders/${id}/tracking`);
+export const markReady = (id: string) => storeApi<{ status: string }>(`/store/orders/${id}/ready`, { method: "POST", body: "{}" });
+/** Handover proof photo when the rider picks up; needs POST /store/orders/:id/handover. */
+export const submitHandover = (id: string, photoUrl: string) =>
+  storeApi<{ status?: string }>(`/store/orders/${id}/handover`, { method: "POST", body: JSON.stringify({ photoUrl }) });
+
+export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; deliveryFee?: number; minOrder?: number; etaMinutes?: number; categories?: string[]; logo?: string; cover?: string };
+export const updateProfile = (p: Partial<StoreProfile>) => storeApi<StoreProfile>("/store/profile", { method: "PATCH", body: JSON.stringify(p) });

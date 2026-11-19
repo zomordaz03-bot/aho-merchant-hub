@@ -25,7 +25,9 @@ import { Route as AppNotificationsRouteImport } from './routes/app.notifications
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
 import { Route as AppProductsRouteImport } from './routes/app.products'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppStoreRouteImport } from './routes/app.store'
 import { Route as ApiPublicSalesAnalysisRouteImport } from './routes/api/public/sales-analysis'
+import { Route as AppOrderIdRouteImport } from './routes/app.order.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -107,10 +109,20 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppStoreRoute = AppStoreRouteImport.update({
+  id: '/store',
+  path: '/store',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiPublicSalesAnalysisRoute = ApiPublicSalesAnalysisRouteImport.update({
   id: '/api/public/sales-analysis',
   path: '/api/public/sales-analysis',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppOrderIdRoute = AppOrderIdRouteImport.update({
+  id: '/order/$id',
+  path: '/order/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -130,7 +142,9 @@ export interface FileRoutesByFullPath {
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/store': typeof AppStoreRoute
   '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
+  '/app/order/$id': typeof AppOrderIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,7 +163,9 @@ export interface FileRoutesByTo {
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/store': typeof AppStoreRoute
   '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
+  '/app/order/$id': typeof AppOrderIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -169,7 +185,9 @@ export interface FileRoutesById {
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
   '/app/settings': typeof AppSettingsRoute
+  '/app/store': typeof AppStoreRoute
   '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
+  '/app/order/$id': typeof AppOrderIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -190,7 +208,9 @@ export interface FileRouteTypes {
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/app/store'
     | '/api/public/sales-analysis'
+    | '/app/order/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -209,7 +229,9 @@ export interface FileRouteTypes {
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/app/store'
     | '/api/public/sales-analysis'
+    | '/app/order/$id'
   id:
     | '__root__'
     | '/'
@@ -228,7 +250,9 @@ export interface FileRouteTypes {
     | '/app/orders'
     | '/app/products'
     | '/app/settings'
+    | '/app/store'
     | '/api/public/sales-analysis'
+    | '/app/order/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -358,12 +382,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/store': {
+      id: '/app/store'
+      path: '/store'
+      fullPath: '/app/store'
+      preLoaderRoute: typeof AppStoreRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/public/sales-analysis': {
       id: '/api/public/sales-analysis'
       path: '/api/public/sales-analysis'
       fullPath: '/api/public/sales-analysis'
       preLoaderRoute: typeof ApiPublicSalesAnalysisRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/order/$id': {
+      id: '/app/order/$id'
+      path: '/order/$id'
+      fullPath: '/app/order/$id'
+      preLoaderRoute: typeof AppOrderIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
@@ -376,6 +414,8 @@ interface AppRouteChildren {
   AppOrdersRoute: typeof AppOrdersRoute
   AppProductsRoute: typeof AppProductsRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppStoreRoute: typeof AppStoreRoute
+  AppOrderIdRoute: typeof AppOrderIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -386,6 +426,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppOrdersRoute: AppOrdersRoute,
   AppProductsRoute: AppProductsRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppStoreRoute: AppStoreRoute,
+  AppOrderIdRoute: AppOrderIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
