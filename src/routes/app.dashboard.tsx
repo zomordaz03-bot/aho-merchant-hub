@@ -2,7 +2,8 @@ import { PromoCarousel } from "@/components/PromoCarousel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft, PauseCircle, PlayCircle, Megaphone, Star } from "lucide-react";
+import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft, PauseCircle, PlayCircle, Megaphone, Star, ChefHat, TicketPercent, BarChart3, QrCode } from "lucide-react";
+import { dailyReport, type ReportOrder } from "@/lib/merchant-pro";
 import { minutesLeft, pauseStore, PAUSE_OPTIONS, resumeStore, type Announcement } from "@/lib/merchant-extras";
 import { Button } from "@/components/ui/button";
 import { StoreScreen } from "@/components/StoreScreen";
@@ -35,6 +36,11 @@ function Page() {
   return (
     <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
       <PromoCarousel />
+      {(() => { const r = dailyReport((o.data ?? []) as ReportOrder[]); return (
+        <Link to="/app/reports" className="mb-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-brand-foreground shadow-brand">
+          <BarChart3 className="size-8 text-brand-accent" />
+          <div className="flex-1"><p className="text-sm opacity-80">ملخص النهارده</p><p className="font-extrabold">{egp(r.sales)} · {r.orders.toLocaleString("ar-EG")} طلب{r.top[0] ? ` · الأكتر: ${r.top[0].name}` : ""}</p></div>
+        </Link>); })()}
       <section className={`mb-4 rounded-2xl p-4 ${left ? "bg-destructive/10" : "border border-border bg-card"}`}>
         {left ? <div className="flex items-center gap-3"><PauseCircle className="size-8 text-destructive" /><div className="flex-1"><p className="font-bold">المحل واقف مؤقتًا</p><p className="text-sm text-muted-foreground">هيرجع يستقبل طلبات بعد {left.toLocaleString("ar-EG")} دقيقة</p></div><Button disabled={busy} onClick={() => act(resumeStore, "المحل رجع يستقبل طلبات.")}><PlayCircle /> شغّل</Button></div>
         : <><p className="mb-2 flex items-center gap-2 font-bold"><PauseCircle className="size-5 text-primary" /> زحمة؟ وقّف استقبال الطلبات مؤقتًا</p>
@@ -54,6 +60,10 @@ function Page() {
       <div className="mt-3 grid grid-cols-2 gap-3">
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/wallet"><Wallet /> المحفظة</Link></Button>
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/reviews"><Star /> التقييمات</Link></Button>
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/kitchen"><ChefHat /> المطبخ</Link></Button>
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/promos"><TicketPercent /> العروض</Link></Button>
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/reports"><BarChart3 /> التقارير</Link></Button>
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/share"><QrCode /> شارك محلك</Link></Button>
       </div>
       <h2 className="mb-2 mt-6 font-bold">آخر الطلبات</h2>
       <div className="space-y-2">

@@ -3,10 +3,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Bike, Camera, Check, MapPin, MessageCircle, Phone, Printer, Headphones } from "lucide-react";
 import { acceptWithPrep, kitchenTicket, PREP_OPTIONS, printTicket, waLink } from "@/lib/merchant-extras";
 import { APP_CONFIG } from "@/config/app";
+import { OrderChat, OrderEdit } from "@/components/OrderTools";
+import { REJECT_REASONS, rejectWithReason } from "@/lib/merchant-pro";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { egp, getOrder, getTracking, markReady, orderAction, STATUS_AR, submitHandover, uploadImage, type OrderDetail, type Rider } from "@/lib/api";
+import { egp, getOrder, getTracking, markReady, STATUS_AR, submitHandover, uploadImage, type OrderDetail, type Rider } from "@/lib/api";
 
 export const Route = createFileRoute("/app/order/$id")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "تفاصيل الطلب — أهو للتجار" }, { name: "description", content: "حالة الطلب ومكان المندوب وصورة التسليم." }, { property: "og:title", content: "تفاصيل الطلب — أهو للتجار" }, { property: "og:description", content: "حالة الطلب ومكان المندوب وصورة التسليم." }] }),
@@ -32,6 +34,7 @@ function Page() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const [prep, setPrep] = useState(20);
+  const [rejecting, setRejecting] = useState(false);
   const [loc, setLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [trackNote, setTrackNote] = useState("");
   const file = useRef<HTMLInputElement>(null);
@@ -81,8 +84,12 @@ function Page() {
           </section>}
           {o.status === "pending" && <div className="flex gap-2">
             <Button disabled={busy} className="h-12 flex-1 font-bold" onClick={() => run(() => acceptWithPrep(id, prep), `تم قبول الطلب — جاهز خلال ${prep.toLocaleString("ar-EG")} دقيقة.`)}>قبول الطلب</Button>
-            <Button variant="outline" disabled={busy} className="h-12 flex-1 border-destructive font-bold text-destructive" onClick={() => window.confirm("متأكد إنك عايز ترفض الطلب؟") && run(() => orderAction(id, "reject"), "تم رفض الطلب.")}>رفض</Button>
+            <Button variant="outline" disabled={busy} className="h-12 flex-1 border-destructive font-bold text-destructive" onClick={() => setRejecting((v) => !v)}>رفض</Button>
           </div>}
+          {o.status === "pending" && rejecting && <section className="rounded-2xl border border-destructive/40 bg-card p-4">
+            <h2 className="mb-2 font-bold">سبب الرفض</h2>
+            <div className="grid grid-cols-2 gap-2">{REJECT_REASONS.map((r) => <Button key={r} variant="outline" disabled={busy} className="h-11" onClick={() => run(() => rejectWithReason(id, r), "تم رفض الطلب.")}>{r}</Button>)}</div>
+          </section>}
           {rank === 1 && <Button disabled={busy} className="h-12 w-full font-bold" onClick={() => run(() => markReady(id), "تم تجهيز الطلب. المندوب هيتبلغ.")}>الطلب جاهز للاستلام</Button>}
 
           <section className="rounded-2xl border border-border bg-card p-4">
@@ -109,6 +116,8 @@ function Page() {
             </>}
           </section>}
 
+          {rank >= 0 && rank < 3 && <OrderEdit id={id} items={o.items ?? []} />}
+          {rank >= 0 && rank < 5 && <OrderChat id={id} />}
           <section className="rounded-2xl border border-border bg-card p-4 text-sm">
             <h2 className="mb-2 text-base font-bold">محتوى الطلب</h2>
             <ul className="space-y-1">{o.items?.map((i, n) => <li key={n} className="flex justify-between gap-2"><span>{i.quantity.toLocaleString("ar-EG")} × {i.name}</span><span>{egp(i.price * i.quantity)}</span></li>)}</ul>

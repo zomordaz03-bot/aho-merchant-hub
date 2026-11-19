@@ -1,9 +1,11 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Fingerprint } from "lucide-react";
+import { Download, Fingerprint } from "lucide-react";
+import { checkUpdate } from "@/lib/merchant-pro";
+import { APP_CONFIG } from "@/config/app";
 import { TabBar } from "@/components/TabBar";
 import { Button } from "@/components/ui/button";
-import { getItem } from "@/lib/storage";
+import { getItem, setItem } from "@/lib/storage";
 import { biometricVerify, initPush } from "@/lib/native";
 import { useI18n } from "@/lib/i18n";
 import { startOrderWatch } from "@/lib/order-watch";
@@ -17,6 +19,7 @@ function AppLayout() {
   const { t } = useI18n();
   const [locked, setLocked] = useState(false);
   const [ready, setReady] = useState(false);
+  const [update, setUpdate] = useState<{ required: boolean; url?: string }>({ required: false });
   useEffect(() => {
     let active = true;
     let stop: (() => void) | undefined;
@@ -34,6 +37,12 @@ function AppLayout() {
         setLocked(!unlocked);
       }
       setReady(true);
+      void checkUpdate().then((u) => active && setUpdate(u));
+      const day = new Date().toDateString();
+      if (new Date().getHours() >= 22 && (await getItem("dailyReportShown")) !== day) {
+        await setItem("dailyReportShown", day);
+        toast("تقرير النهارده جاهز 📊", { action: { label: "شوفه", onClick: () => navigate({ to: "/app/reports" }) }, duration: 10000 });
+      }
       stop = startOrderWatch((list) => toast.success(`طلب جديد وصل (${list.length})`, { action: { label: "عرض", onClick: () => navigate({ to: "/app/orders", search: { order: list[0]?._id } }) }, duration: 10000 }));
       void initPush((order) => navigate({ to: "/app/orders", search: { order } })).catch(() => {});
     })();
@@ -46,6 +55,14 @@ function AppLayout() {
       <Fingerprint className="size-20 text-primary" />
       <p className="text-lg text-brand-foreground">{t("unlockDesc")}</p>
       <Button size="lg" className="h-14 px-10 font-bold" onClick={async () => { if (await biometricVerify(t("unlockDesc"))) setLocked(false); }}>{t("unlock")}</Button>
+    </main>
+  );
+  if (update.required) return (
+    <main className="bg-brand flex h-dvh flex-col items-center justify-center gap-5 p-8 text-center text-brand-foreground">
+      <Download className="size-16 text-brand-accent" />
+      <h1 className="text-2xl font-extrabold">في نسخة جديدة مهمة</h1>
+      <p className="opacity-85">لازم تحدّث التطبيق علشان تكمل استقبال الطلبات.</p>
+      <Button asChild size="lg" className="h-14 bg-brand-accent px-10 font-bold text-brand-accent-foreground hover:bg-brand-accent/90"><a href={update.url || APP_CONFIG.website}>حدّث دلوقتي</a></Button>
     </main>
   );
   return (

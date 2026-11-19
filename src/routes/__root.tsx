@@ -7,6 +7,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { merchantAppLink, merchantStartPath } from "@/lib/app-navigation";
 import { getItem, setItem } from "@/lib/storage";
+import { applyAppearance, type FontScale, type Theme } from "@/lib/merchant-pro";
 
 function NotFoundComponent() {
   return (
@@ -22,6 +23,10 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  useEffect(() => {
+    void Promise.all([getItem("theme"), getItem("fontScale")]).then(([t, f]) =>
+      applyAppearance((t as Theme) || "system", (f as FontScale) || "normal"));
+  }, []);
   useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4" dir="rtl">

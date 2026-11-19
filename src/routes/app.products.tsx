@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ScanLine, Plus, Pencil } from "lucide-react";
+import { ScanLine, Plus, Pencil, ChevronUp, ChevronDown, MoonStar, Flame, Sparkle } from "lucide-react";
+import { BADGE_AR, move, outUntilTomorrow, saveOrder, setBadges, sortProducts, type Badge, type ProProduct } from "@/lib/merchant-pro";
 import { ProductForm } from "@/components/ProductForm";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { StoreScreen, Empty } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
 import { useState } from "react";
 import { Switch } from "@/components/ui/switch";
-import { egp, setProductAvailable, type Product } from "@/lib/api";
+import { egp, setProductAvailable } from "@/lib/api";
 import { scanBarcode, isNative } from "@/lib/native";
 import { useI18n } from "@/lib/i18n";
 
@@ -17,13 +18,18 @@ export const Route = createFileRoute("/app/products")({
 });
 function Page() {
   const { t } = useI18n();
-  const { data, loading, error, reload } = useStoreData<Product[]>("/store/products");
+  const { data, loading, error, reload } = useStoreData<ProProduct[]>("/store/products");
+  const [order, setOrder] = useState<string[] | null>(null);
+  const list = data ? (order ? order.map((id) => data.find((p) => p._id === id)!).filter(Boolean) : sortProducts(data)) : [];
+  const shift = async (i: number, dir: -1 | 1) => { const n = move(list.map((p) => p._id), i, dir); setOrder(n); try { await saveOrder(n); } catch { toast.error("الترتيب هيتحفظ أول ما السيرفر يفعّل الخدمة."); } };
+  const badge = async (p: ProProduct, b: Badge) => { const cur = p.badges ?? []; const next = cur.includes(b) ? cur.filter((x) => x !== b) : [...cur, b]; try { await setBadges(p._id, next); await reload(); } catch (e) { toast.error((e as Error).message); } };
+  const outToday = async (p: ProProduct) => { setBusy(p._id); try { await outUntilTomorrow(p._id); setOver((o) => ({ ...o, [p._id]: false })); toast.success(`«${p.name}» هيرجع متاح بكرة الصبح.`); } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); } };
   const [over, setOver] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
-  const [edit, setEdit] = useState<Product | null>(null);
+  const [edit, setEdit] = useState<ProProduct | null>(null);
   const [open, setOpen] = useState(false);
-  const openForm = (p: Product | null) => { setEdit(p); setOpen(true); };
-  const toggle = async (p: Product, v: boolean) => {
+  const openForm = (p: ProProduct | null) => { setEdit(p); setOpen(true); };
+  const toggle = async (p: ProProduct, v: boolean) => {
     setBusy(p._id); setOver((o) => ({ ...o, [p._id]: v }));
     try { await setProductAvailable(p._id, v); toast.success(v ? "المنتج بقى متاح." : "المنتج بقى مش متاح."); }
     catch (e) { setOver((o) => ({ ...o, [p._id]: !v })); toast.error((e as Error).message); } finally { setBusy(null); }
@@ -36,14 +42,16 @@ function Page() {
   return (
     <StoreScreen title={t("products")} loading={loading} error={error} onReload={reload}
       action={<div className="flex gap-1"><Button size="icon" className="size-11 bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90" aria-label="إضافة منتج" onClick={() => openForm(null)}><Plus /></Button><Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label={t("scan")} onClick={onScan}><ScanLine /></Button></div>}>
-      <ProductForm product={edit} open={open} onOpenChange={setOpen} onSaved={() => { setOver({}); reload(); }} />
+      <ProductForm product={edit} open={open} onOpenChange={setOpen} onSaved={() => { setOver({}); setOrder(null); reload(); }} />
       {!data?.length ? <div className="space-y-3"><Empty text="مفيش منتجات لسه." /><Button className="h-12 w-full" onClick={() => openForm(null)}><Plus /> أضف أول منتج</Button></div> : (
         <div className="space-y-3">
-          {data.map((x) => (
-            <article key={x._id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+          {list.map((x, i) => (
+            <article key={x._id} className="rounded-2xl border border-border bg-card p-3 shadow-sm"><div className="flex items-center gap-3">
+              <div className="flex flex-col"><button type="button" aria-label="لفوق" disabled={i === 0} className="disabled:opacity-30" onClick={() => shift(i, -1)}><ChevronUp className="size-5" /></button><button type="button" aria-label="لتحت" disabled={i === list.length - 1} className="disabled:opacity-30" onClick={() => shift(i, 1)}><ChevronDown className="size-5" /></button></div>
               {(x.image || x.images?.[0]) && <img src={x.image || x.images?.[0]} alt={x.name} className="size-16 rounded-xl object-cover" />}
               <button type="button" className="min-w-0 flex-1 text-start" onClick={() => openForm(x)} aria-label={`تعديل ${x.name}`}>
                 <p className="truncate font-bold">{x.name}</p>
+                {!!x.badges?.length && <div className="flex gap-1">{x.badges.map((b) => <span key={b} className="rounded-full bg-brand-accent px-2 text-[10px] font-extrabold text-brand-accent-foreground">{BADGE_AR[b]}</span>)}</div>}
                 {x.category && <p className="text-xs text-muted-foreground">{x.category}</p>}
                 <p className="mt-1 flex items-center gap-1 font-extrabold text-primary">{egp(x.price)} <Pencil className="size-3.5 text-muted-foreground" /></p>
               </button>
@@ -52,6 +60,13 @@ function Page() {
                   <Switch checked={on} disabled={busy === x._id} onCheckedChange={(v) => toggle(x, v)} aria-label={`توفر ${x.name}`} />
                   <span className={on ? "text-primary" : "text-destructive"}>{on ? "متاح" : "مش متاح"}</span>
                 </label>); })()}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1 border-t border-border pt-2">
+                <Button size="sm" variant={x.badges?.includes("bestseller") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "bestseller")}><Flame className="size-3.5" /> الأكثر مبيعًا</Button>
+                <Button size="sm" variant={x.badges?.includes("new") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "new")}><Sparkle className="size-3.5" /> جديد</Button>
+                {(over[x._id] ?? x.isAvailable !== false) ? <Button size="sm" variant="outline" disabled={busy === x._id} className="ms-auto h-8 border-destructive text-xs text-destructive" onClick={() => outToday(x)}><MoonStar className="size-3.5" /> خلص النهارده</Button>
+                  : x.availableAt ? <span className="ms-auto self-center text-xs text-muted-foreground">يرجع {new Date(x.availableAt).toLocaleDateString("ar-EG", { weekday: "long" })}</span> : null}
+              </div>
             </article>
           ))}
         </div>

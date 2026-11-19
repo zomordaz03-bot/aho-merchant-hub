@@ -1,7 +1,8 @@
 import { PromoCarousel } from "@/components/PromoCarousel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star } from "lucide-react";
+import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type } from "lucide-react";
+import { applyAppearance, type FontScale, type Theme } from "@/lib/merchant-pro";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +28,9 @@ function Row({ icon, label, children, danger, onClick }: { icon: ReactNode; labe
   const className = `flex min-h-14 w-full items-center justify-start gap-3 px-4 py-2 text-start ${danger ? "text-destructive" : ""}`;
   return onClick ? <Button variant="ghost" onClick={onClick} className={className}>{content}</Button> : <div className={className}>{content}</div>;
 }
+function Seg({ value, options, onChange }: { value: string; options: [string, string][]; onChange: (v: string) => void }) {
+  return <div className="flex rounded-xl bg-muted p-1">{options.map(([v, l]) => <button key={v} type="button" onClick={() => onChange(v)} className={`h-9 rounded-lg px-2.5 text-xs font-bold ${value === v ? "bg-card shadow" : "text-muted-foreground"}`}>{l}</button>)}</div>;
+}
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="space-y-2"><h2 className="px-2 text-sm font-bold text-muted-foreground">{title}</h2>
     <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">{children}</div></section>
@@ -43,6 +47,9 @@ function Settings() {
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [notificationError, setNotificationError] = useState("");
   useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("loudAlarm").then((v) => setLoud(v !== "0")); getItem("biometric").then((v) => setBio(v === "1")); getItem("notificationsEnabled").then((v) => setNotifications(v === "1")); }, []);
+  const [theme, setTheme] = useState<Theme>("system");
+  const [font, setFont] = useState<FontScale>("normal");
+  useEffect(() => { void getItem("theme").then((v) => v && setTheme(v as Theme)); void getItem("fontScale").then((v) => v && setFont(v as FontScale)); }, []);
   const Chevron = <ChevronLeft className={`size-5 text-muted-foreground ${lang === "en" ? "rotate-180" : ""}`} />;
 
   const toggleBio = async (v: boolean) => {
@@ -91,6 +98,16 @@ function Settings() {
           <Link to="/app/store"><Row icon={<Store />} label="بيانات المحل والصور ومواعيد الشغل">{Chevron}</Row></Link>
           <Link to="/app/wallet"><Row icon={<Wallet />} label="المحفظة وكشف الحساب">{Chevron}</Row></Link>
           <Link to="/app/reviews"><Row icon={<Star />} label="تقييمات العملاء">{Chevron}</Row></Link>
+          <Link to="/app/hours"><Row icon={<Clock />} label="مواعيد الشغل والإجازات">{Chevron}</Row></Link>
+          <Link to="/app/kitchen"><Row icon={<ChefHat />} label="شاشة المطبخ">{Chevron}</Row></Link>
+          <Link to="/app/promos"><Row icon={<TicketPercent />} label="العروض والكوبونات والكومبو">{Chevron}</Row></Link>
+          <Link to="/app/reports"><Row icon={<BarChart3 />} label="التقارير والتحميل">{Chevron}</Row></Link>
+          <Link to="/app/complaints"><Row icon={<MessageSquareWarning />} label="الشكاوى والمرتجعات">{Chevron}</Row></Link>
+          <Link to="/app/share"><Row icon={<QrCode />} label="رابط المحل ورمز QR">{Chevron}</Row></Link>
+        </Group>
+        <Group title="الشكل">
+          <Row icon={<Moon />} label="الوضع"><Seg value={theme} options={[["system", "تلقائي"], ["light", "فاتح"], ["dark", "ليلي"]]} onChange={(v) => { setTheme(v as Theme); void setItem("theme", v); applyAppearance(v as Theme, font); }} /></Row>
+          <Row icon={<Type />} label="حجم الخط"><Seg value={font} options={[["normal", "عادي"], ["large", "كبير"], ["xlarge", "أكبر"]]} onChange={(v) => { setFont(v as FontScale); void setItem("fontScale", v); applyAppearance(theme, v as FontScale); }} /></Row>
         </Group>
         <Group title={t("general")}>
           <Row icon={<Globe />} label={t("language")}>

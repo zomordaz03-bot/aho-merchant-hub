@@ -105,8 +105,7 @@
   --shadow-warm: 0 12px 30px -12px color-mix(in oklab, var(--brand-accent) 55%, transparent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+:root.dark {
     --background: oklch(0.15 0.02 264);
     --foreground: oklch(0.98 0 0);
     --card: oklch(0.2 0.03 264);
@@ -128,7 +127,7 @@
     --input: oklch(1 0 0 / 15%);
     --sidebar: oklch(0.2 0.03 264); --sidebar-foreground: oklch(0.98 0 0); --sidebar-accent: oklch(0.28 0.06 260); --sidebar-accent-foreground: oklch(0.98 0 0); --sidebar-border: oklch(1 0 0 / 12%);
   }
-}
+
 
 @theme inline {
   --font-sans: "Cairo", system-ui, sans-serif;
