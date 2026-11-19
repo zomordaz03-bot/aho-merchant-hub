@@ -2,7 +2,7 @@ import { PromoCarousel } from "@/components/PromoCarousel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ShoppingBag, Clock, Wallet, Package, Sparkles, ArrowLeft, PauseCircle, PlayCircle, Megaphone, Star, ChefHat, TicketPercent, BarChart3, QrCode } from "lucide-react";
+import { ShoppingBag, Clock, Wallet, Package, PauseCircle, PlayCircle, Megaphone, Star, ChefHat, TicketPercent, BarChart3, QrCode } from "lucide-react";
 import { dailyReport, type ReportOrder } from "@/lib/merchant-pro";
 import { minutesLeft, pauseStore, PAUSE_OPTIONS, resumeStore, type Announcement } from "@/lib/merchant-extras";
 import { Button } from "@/components/ui/button";
@@ -56,8 +56,7 @@ function Page() {
           </div>
         ))}
       </div>
-      <Button asChild variant="outline" className="mt-5 h-14 w-full justify-between border-primary/30 bg-accent text-primary"><Link to="/app/insights"><span className="flex items-center gap-2"><Sparkles />تحليل المبيعات بالذكاء الاصطناعي</span><ArrowLeft /></Link></Button>
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-3">
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/wallet"><Wallet /> المحفظة</Link></Button>
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/reviews"><Star /> التقييمات</Link></Button>
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/kitchen"><ChefHat /> المطبخ</Link></Button>

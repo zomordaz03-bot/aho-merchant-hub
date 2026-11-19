@@ -21,7 +21,6 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppComplaintsRouteImport } from './routes/app.complaints'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
 import { Route as AppHoursRouteImport } from './routes/app.hours'
-import { Route as AppInsightsRouteImport } from './routes/app.insights'
 import { Route as AppKitchenRouteImport } from './routes/app.kitchen'
 import { Route as AppLoginPortalRouteImport } from './routes/app.login-portal'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
@@ -34,7 +33,6 @@ import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppShareRouteImport } from './routes/app.share'
 import { Route as AppStoreRouteImport } from './routes/app.store'
 import { Route as AppWalletRouteImport } from './routes/app.wallet'
-import { Route as ApiPublicSalesAnalysisRouteImport } from './routes/api/public/sales-analysis'
 import { Route as AppOrderIdRouteImport } from './routes/app.order.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -97,11 +95,6 @@ const AppHoursRoute = AppHoursRouteImport.update({
   path: '/hours',
   getParentRoute: () => AppRoute,
 } as any)
-const AppInsightsRoute = AppInsightsRouteImport.update({
-  id: '/insights',
-  path: '/insights',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppKitchenRoute = AppKitchenRouteImport.update({
   id: '/kitchen',
   path: '/kitchen',
@@ -162,11 +155,6 @@ const AppWalletRoute = AppWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AppRoute,
 } as any)
-const ApiPublicSalesAnalysisRoute = ApiPublicSalesAnalysisRouteImport.update({
-  id: '/api/public/sales-analysis',
-  path: '/api/public/sales-analysis',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AppOrderIdRoute = AppOrderIdRouteImport.update({
   id: '/order/$id',
   path: '/order/$id',
@@ -186,7 +174,6 @@ export interface FileRoutesByFullPath {
   '/app/complaints': typeof AppComplaintsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/hours': typeof AppHoursRoute
-  '/app/insights': typeof AppInsightsRoute
   '/app/kitchen': typeof AppKitchenRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -199,7 +186,6 @@ export interface FileRoutesByFullPath {
   '/app/share': typeof AppShareRoute
   '/app/store': typeof AppStoreRoute
   '/app/wallet': typeof AppWalletRoute
-  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
   '/app/order/$id': typeof AppOrderIdRoute
 }
 export interface FileRoutesByTo {
@@ -215,7 +201,6 @@ export interface FileRoutesByTo {
   '/app/complaints': typeof AppComplaintsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/hours': typeof AppHoursRoute
-  '/app/insights': typeof AppInsightsRoute
   '/app/kitchen': typeof AppKitchenRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -228,7 +213,6 @@ export interface FileRoutesByTo {
   '/app/share': typeof AppShareRoute
   '/app/store': typeof AppStoreRoute
   '/app/wallet': typeof AppWalletRoute
-  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
   '/app/order/$id': typeof AppOrderIdRoute
 }
 export interface FileRoutesById {
@@ -245,7 +229,6 @@ export interface FileRoutesById {
   '/app/complaints': typeof AppComplaintsRoute
   '/app/dashboard': typeof AppDashboardRoute
   '/app/hours': typeof AppHoursRoute
-  '/app/insights': typeof AppInsightsRoute
   '/app/kitchen': typeof AppKitchenRoute
   '/app/login-portal': typeof AppLoginPortalRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -258,7 +241,6 @@ export interface FileRoutesById {
   '/app/share': typeof AppShareRoute
   '/app/store': typeof AppStoreRoute
   '/app/wallet': typeof AppWalletRoute
-  '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
   '/app/order/$id': typeof AppOrderIdRoute
 }
 export interface FileRouteTypes {
@@ -276,7 +258,6 @@ export interface FileRouteTypes {
     | '/app/complaints'
     | '/app/dashboard'
     | '/app/hours'
-    | '/app/insights'
     | '/app/kitchen'
     | '/app/login-portal'
     | '/app/notifications'
@@ -289,7 +270,6 @@ export interface FileRouteTypes {
     | '/app/share'
     | '/app/store'
     | '/app/wallet'
-    | '/api/public/sales-analysis'
     | '/app/order/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -305,7 +285,6 @@ export interface FileRouteTypes {
     | '/app/complaints'
     | '/app/dashboard'
     | '/app/hours'
-    | '/app/insights'
     | '/app/kitchen'
     | '/app/login-portal'
     | '/app/notifications'
@@ -318,7 +297,6 @@ export interface FileRouteTypes {
     | '/app/share'
     | '/app/store'
     | '/app/wallet'
-    | '/api/public/sales-analysis'
     | '/app/order/$id'
   id:
     | '__root__'
@@ -334,7 +312,6 @@ export interface FileRouteTypes {
     | '/app/complaints'
     | '/app/dashboard'
     | '/app/hours'
-    | '/app/insights'
     | '/app/kitchen'
     | '/app/login-portal'
     | '/app/notifications'
@@ -347,7 +324,6 @@ export interface FileRouteTypes {
     | '/app/share'
     | '/app/store'
     | '/app/wallet'
-    | '/api/public/sales-analysis'
     | '/app/order/$id'
   fileRoutesById: FileRoutesById
 }
@@ -361,7 +337,6 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
-  ApiPublicSalesAnalysisRoute: typeof ApiPublicSalesAnalysisRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -450,13 +425,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHoursRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/insights': {
-      id: '/app/insights'
-      path: '/insights'
-      fullPath: '/app/insights'
-      preLoaderRoute: typeof AppInsightsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/kitchen': {
       id: '/app/kitchen'
       path: '/kitchen'
@@ -541,13 +509,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppWalletRouteImport
       parentRoute: typeof AppRoute
     }
-    '/api/public/sales-analysis': {
-      id: '/api/public/sales-analysis'
-      path: '/api/public/sales-analysis'
-      fullPath: '/api/public/sales-analysis'
-      preLoaderRoute: typeof ApiPublicSalesAnalysisRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/app/order/$id': {
       id: '/app/order/$id'
       path: '/order/$id'
@@ -562,7 +523,6 @@ interface AppRouteChildren {
   AppComplaintsRoute: typeof AppComplaintsRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppHoursRoute: typeof AppHoursRoute
-  AppInsightsRoute: typeof AppInsightsRoute
   AppKitchenRoute: typeof AppKitchenRoute
   AppLoginPortalRoute: typeof AppLoginPortalRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -582,7 +542,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppComplaintsRoute: AppComplaintsRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppHoursRoute: AppHoursRoute,
-  AppInsightsRoute: AppInsightsRoute,
   AppKitchenRoute: AppKitchenRoute,
   AppLoginPortalRoute: AppLoginPortalRoute,
   AppNotificationsRoute: AppNotificationsRoute,
@@ -610,7 +569,6 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
-  ApiPublicSalesAnalysisRoute: ApiPublicSalesAnalysisRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
