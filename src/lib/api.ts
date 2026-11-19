@@ -138,5 +138,5 @@ export const markReady = (id: string) => storeApi<{ status: string }>(`/store/or
 export const submitHandover = (id: string, photoUrl: string) =>
   storeApi<{ status?: string }>(`/store/orders/${id}/handover`, { method: "POST", body: JSON.stringify({ photoUrl }) });
 
-export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; deliveryFee?: number; minOrder?: number; etaMinutes?: number; categories?: string[]; logo?: string; cover?: string };
+export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; deliveryFee?: number | undefined; minOrder?: number | undefined; etaMinutes?: number | undefined; categories?: string[]; logo?: string | undefined; cover?: string | undefined };
 export const updateProfile = (p: Partial<StoreProfile>) => storeApi<StoreProfile>("/store/profile", { method: "PATCH", body: JSON.stringify(p) });

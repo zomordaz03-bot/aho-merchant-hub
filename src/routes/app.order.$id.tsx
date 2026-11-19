@@ -46,7 +46,7 @@ function Page() {
   const onPhoto = (f?: File) => f && run(async () => submitHandover(id, await uploadImage(f, "handover")), "صورة التسليم اترفعت والطلب اتسلّم للمندوب.");
   const rider = o ? riderOf(o) : null;
   const proof = o?.proofs?.find((p) => p.url);
-  const back = () => (window.history.length > 1 ? router.history.back() : router.navigate({ to: "/app/orders" }));
+  const back = () => (window.history.length > 1 ? router.history.back() : router.navigate({ to: "/app/orders", search: { order: undefined } }));
 
   return (
     <div className="flex h-full flex-col">
