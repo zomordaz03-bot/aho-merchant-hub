@@ -24,8 +24,10 @@ import { Route as AppLoginPortalRouteImport } from './routes/app.login-portal'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
 import { Route as AppProductsRouteImport } from './routes/app.products'
+import { Route as AppReviewsRouteImport } from './routes/app.reviews'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppStoreRouteImport } from './routes/app.store'
+import { Route as AppWalletRouteImport } from './routes/app.wallet'
 import { Route as ApiPublicSalesAnalysisRouteImport } from './routes/api/public/sales-analysis'
 import { Route as AppOrderIdRouteImport } from './routes/app.order.$id'
 
@@ -104,6 +106,11 @@ const AppProductsRoute = AppProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReviewsRoute = AppReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -112,6 +119,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
 const AppStoreRoute = AppStoreRouteImport.update({
   id: '/store',
   path: '/store',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWalletRoute = AppWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiPublicSalesAnalysisRoute = ApiPublicSalesAnalysisRouteImport.update({
@@ -141,8 +153,10 @@ export interface FileRoutesByFullPath {
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
+  '/app/reviews': typeof AppReviewsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/store': typeof AppStoreRoute
+  '/app/wallet': typeof AppWalletRoute
   '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
   '/app/order/$id': typeof AppOrderIdRoute
 }
@@ -162,8 +176,10 @@ export interface FileRoutesByTo {
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
+  '/app/reviews': typeof AppReviewsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/store': typeof AppStoreRoute
+  '/app/wallet': typeof AppWalletRoute
   '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
   '/app/order/$id': typeof AppOrderIdRoute
 }
@@ -184,8 +200,10 @@ export interface FileRoutesById {
   '/app/notifications': typeof AppNotificationsRoute
   '/app/orders': typeof AppOrdersRoute
   '/app/products': typeof AppProductsRoute
+  '/app/reviews': typeof AppReviewsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/store': typeof AppStoreRoute
+  '/app/wallet': typeof AppWalletRoute
   '/api/public/sales-analysis': typeof ApiPublicSalesAnalysisRoute
   '/app/order/$id': typeof AppOrderIdRoute
 }
@@ -207,8 +225,10 @@ export interface FileRouteTypes {
     | '/app/notifications'
     | '/app/orders'
     | '/app/products'
+    | '/app/reviews'
     | '/app/settings'
     | '/app/store'
+    | '/app/wallet'
     | '/api/public/sales-analysis'
     | '/app/order/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -228,8 +248,10 @@ export interface FileRouteTypes {
     | '/app/notifications'
     | '/app/orders'
     | '/app/products'
+    | '/app/reviews'
     | '/app/settings'
     | '/app/store'
+    | '/app/wallet'
     | '/api/public/sales-analysis'
     | '/app/order/$id'
   id:
@@ -249,8 +271,10 @@ export interface FileRouteTypes {
     | '/app/notifications'
     | '/app/orders'
     | '/app/products'
+    | '/app/reviews'
     | '/app/settings'
     | '/app/store'
+    | '/app/wallet'
     | '/api/public/sales-analysis'
     | '/app/order/$id'
   fileRoutesById: FileRoutesById
@@ -375,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/reviews': {
+      id: '/app/reviews'
+      path: '/reviews'
+      fullPath: '/app/reviews'
+      preLoaderRoute: typeof AppReviewsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/settings': {
       id: '/app/settings'
       path: '/settings'
@@ -387,6 +418,13 @@ declare module '@tanstack/react-router' {
       path: '/store'
       fullPath: '/app/store'
       preLoaderRoute: typeof AppStoreRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/wallet': {
+      id: '/app/wallet'
+      path: '/wallet'
+      fullPath: '/app/wallet'
+      preLoaderRoute: typeof AppWalletRouteImport
       parentRoute: typeof AppRoute
     }
     '/api/public/sales-analysis': {
@@ -413,8 +451,10 @@ interface AppRouteChildren {
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOrdersRoute: typeof AppOrdersRoute
   AppProductsRoute: typeof AppProductsRoute
+  AppReviewsRoute: typeof AppReviewsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStoreRoute: typeof AppStoreRoute
+  AppWalletRoute: typeof AppWalletRoute
   AppOrderIdRoute: typeof AppOrderIdRoute
 }
 
@@ -425,8 +465,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppNotificationsRoute: AppNotificationsRoute,
   AppOrdersRoute: AppOrdersRoute,
   AppProductsRoute: AppProductsRoute,
+  AppReviewsRoute: AppReviewsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStoreRoute: AppStoreRoute,
+  AppWalletRoute: AppWalletRoute,
   AppOrderIdRoute: AppOrderIdRoute,
 }
 
