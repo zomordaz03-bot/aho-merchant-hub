@@ -1,3 +1,4 @@
+import { PROMOS } from "@/lib/promo-images";
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
@@ -10,6 +11,8 @@ export function AuthShell({ title, desc, back, children }: { title: string; desc
   const { lang, setLang, t } = useI18n();
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-brand">
+      <img aria-hidden="true" src={PROMOS[1]?.src} alt="" className="pointer-events-none absolute inset-x-0 top-0 h-[55%] w-full object-cover object-[50%_75%] opacity-25 mix-blend-luminosity" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-brand/40 to-brand" />
       <span aria-hidden="true" className="pointer-events-none absolute -end-24 -top-24 size-72 rounded-full bg-brand-foreground/10" />
       <span aria-hidden="true" className="pointer-events-none absolute -start-16 top-40 size-40 rounded-full bg-brand-accent/25 blur-2xl" />
       <span aria-hidden="true" className="pointer-events-none absolute end-8 top-28 size-3 rounded-full bg-brand-accent" />

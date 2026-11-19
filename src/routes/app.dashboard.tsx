@@ -1,3 +1,4 @@
+import { PromoCarousel } from "@/components/PromoCarousel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ function Page() {
   ];
   return (
     <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
+      <PromoCarousel />
       <section className={`mb-4 rounded-2xl p-4 ${left ? "bg-destructive/10" : "border border-border bg-card"}`}>
         {left ? <div className="flex items-center gap-3"><PauseCircle className="size-8 text-destructive" /><div className="flex-1"><p className="font-bold">المحل واقف مؤقتًا</p><p className="text-sm text-muted-foreground">هيرجع يستقبل طلبات بعد {left.toLocaleString("ar-EG")} دقيقة</p></div><Button disabled={busy} onClick={() => act(resumeStore, "المحل رجع يستقبل طلبات.")}><PlayCircle /> شغّل</Button></div>
         : <><p className="mb-2 flex items-center gap-2 font-bold"><PauseCircle className="size-5 text-primary" /> زحمة؟ وقّف استقبال الطلبات مؤقتًا</p>
