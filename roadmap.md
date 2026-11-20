@@ -21,3 +21,4 @@
 - [x] Avoid the second portal login by using native dashboard/orders/products with the shared merchant session; portal handoff is no longer required.
 - [x] Add busy mode, prep time on accept, continuous new-order alarm, wallet, reviews with replies, announcements, product add-ons, rider WhatsApp/call, support button and kitchen ticket print/share; verified in demo mode, 36 tests pass.
 - [ ] Server endpoints for these features (backend requirements v8) and official support WhatsApp number; direct Bluetooth ESC/POS printing needs a native printer plugin and device test.
+- [ ] Reconnect GitHub API connector in the new workspace (user request).
