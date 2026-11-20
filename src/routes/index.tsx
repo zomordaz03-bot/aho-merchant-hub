@@ -4,6 +4,7 @@ import { PROMOS } from "@/lib/promo-images";
 import logo from "@/assets/logo.png";
 import { merchantStartPath } from "@/lib/app-navigation";
 import { getItem } from "@/lib/storage";
+import { ONBOARD_KEY } from "@/routes/onboarding";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, 
@@ -20,9 +21,10 @@ function Splash() {
   useEffect(() => {
     let active = true;
     const started = Date.now();
-    void getItem("session").then((session) => {
+    void Promise.all([getItem("session"), getItem(ONBOARD_KEY)]).then(([session, seen]) => {
+      const to = !session && !seen ? "/onboarding" : merchantStartPath(session);
       const wait = Math.max(0, 2200 - (Date.now() - started));
-      setTimeout(() => { if (active) void navigate({ to: merchantStartPath(session), replace: true }); }, wait);
+      setTimeout(() => { if (active) void navigate({ to, replace: true }); }, wait);
     });
     return () => { active = false; };
   }, [navigate]);

@@ -1,4 +1,3 @@
-import { PromoCarousel } from "@/components/PromoCarousel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type } from "lucide-react";
@@ -93,7 +92,6 @@ function Settings() {
     <div className="flex h-full flex-col">
       <PageHeader title={t("settings")} />
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        <PromoCarousel start={2} className="mb-0" />
         <Group title="المحل">
           <Link to="/app/store"><Row icon={<Store />} label="بيانات المحل والصور ومواعيد الشغل">{Chevron}</Row></Link>
           <Link to="/app/wallet"><Row icon={<Wallet />} label="المحفظة وكشف الحساب">{Chevron}</Row></Link>

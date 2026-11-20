@@ -1,4 +1,3 @@
-import { PromoCarousel } from "@/components/PromoCarousel";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -35,7 +34,6 @@ function Page() {
   ];
   return (
     <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
-      <PromoCarousel />
       {(() => { const r = dailyReport((o.data ?? []) as ReportOrder[]); return (
         <Link to="/app/reports" className="mb-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-brand-foreground shadow-brand">
           <BarChart3 className="size-8 text-brand-accent" />
