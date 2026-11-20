@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Replace the previous GitHub handoff with the final bundled-screen source, updated platform instructions and Google Play handoff; preserve history and exclude secrets/build output.
 - [x] Restore bundled merchant screens, single sign-in and safe local app links; 31 tests pass. Live server reads, five viewport sizes, product form dismissal, settings back, session reload and logout guard verified with test-only CORS forwarding (preview origins are denied by Aho; native origins are allowed).
 - [ ] Build and verify the converted Android test APK: Android SDK/JDK and compiled client output are unavailable in this session; physical-device back/app-link checks await the built app.
 - [x] Replace the requested GitHub repository's current files with a clean standalone portal-shell handoff matching Android 1.0.4, with Arabic iOS setup/checklists; 70 remote file hashes verified, no extra legacy files, three handoff tests passed, secrets/build output excluded and commit history preserved. iOS implementation and device testing remain the mobile developer's work.
