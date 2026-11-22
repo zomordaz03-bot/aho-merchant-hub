@@ -9,6 +9,7 @@ import { StoreScreen } from "@/components/StoreScreen";
 import { useStoreData } from "@/hooks/use-store-data";
 import { egp, STATUS_AR, type Order, type Product, type StoreProfile } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
+import { PROMOS } from "@/lib/promo-images";
 
 export const Route = createFileRoute("/app/dashboard")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "لوحة التحكم — أهو للتجار" }, { name: "description", content: "ملخص طلبات ومبيعات محلك." }, { property: "og:title", content: "لوحة التحكم — أهو للتجار" }, { property: "og:description", content: "ملخص طلبات ومبيعات محلك." }] }),
@@ -45,6 +46,11 @@ function Page() {
           <div className="grid grid-cols-3 gap-2">{PAUSE_OPTIONS.map((m) => <Button key={m} variant="outline" disabled={busy} className="h-11 font-bold" onClick={() => act(() => pauseStore(m), `المحل اتوقف ${m.toLocaleString("ar-EG")} دقيقة.`)}>{m === 60 ? "ساعة" : `${m.toLocaleString("ar-EG")} د`}</Button>)}</div></>}
       </section>
       {(ann.data ?? []).slice(0, 2).map((a) => <div key={a._id} className="mb-3 flex gap-3 rounded-2xl border-s-4 border-brand-accent bg-accent/40 p-3"><Megaphone className="size-5 shrink-0 text-primary" /><div><p className="font-bold">{a.title}</p><p className="text-sm">{a.body}</p></div></div>)}
+      <div className="mb-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
+        {PROMOS.map((p) => (
+          <img key={p.src} src={p.src} alt={p.alt} loading="lazy" className="h-40 w-auto shrink-0 snap-center rounded-2xl border border-border bg-card object-contain shadow-sm" />
+        ))}
+      </div>
       <div className="grid grid-cols-2 gap-3">
         {stats.map((s) => (
           <div key={s.label} className="rounded-2xl border border-border bg-card p-4 shadow-sm">
