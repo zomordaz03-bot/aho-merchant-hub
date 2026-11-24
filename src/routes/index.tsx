@@ -25,7 +25,7 @@ function Splash() {
       const to = !session && !seen ? "/onboarding" : merchantStartPath(session);
       const wait = Math.max(0, 2200 - (Date.now() - started));
       setTimeout(() => { if (active) void navigate({ to, replace: true }); }, wait);
-    });
+    }).catch(() => { if (active) void navigate({ to: "/login", replace: true }); });
     return () => { active = false; };
   }, [navigate]);
   return (

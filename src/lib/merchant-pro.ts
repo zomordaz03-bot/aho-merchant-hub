@@ -43,7 +43,7 @@ export const saveOrder = (ids: string[]) => storeApi("/store/products/sort", { m
 export const sortProducts = <T extends ProProduct>(l: T[]) => [...l].sort((a, b) => (a.sortOrder ?? 1e9) - (b.sortOrder ?? 1e9));
 export function move<T>(l: T[], i: number, dir: -1 | 1): T[] {
   const j = i + dir; if (j < 0 || j >= l.length) return l;
-  const n = [...l]; [n[i], n[j]] = [n[j]!, n[i]!]; return n;
+  const n = [...l]; const from = n[i], to = n[j]; if (from === undefined || to === undefined) return l; [n[i], n[j]] = [to, from]; return n;
 }
 
 /* ---------- Coupons & combos ---------- */
@@ -53,7 +53,7 @@ export type Coupon = { _id: string; code: string; kind: CouponKind; value?: numb
 export function validateCoupon(c: Omit<Coupon, "_id" | "active">) {
   const code = c.code.trim().toUpperCase();
   if (!/^[A-Z0-9]{3,15}$/.test(code)) throw new Error("كود الخصم لازم يكون من ٣ لـ ١٥ حرف إنجليزي أو رقم.");
-  if (c.kind === "percent" && !(Number.isInteger(c.value) && c.value! >= 5 && c.value! <= 90)) throw new Error("نسبة الخصم لازم تكون بين ٥٪ و٩٠٪.");
+  if (c.kind === "percent" && !(Number.isInteger(c.value) && typeof c.value === "number" && c.value >= 5 && c.value <= 90)) throw new Error("نسبة الخصم لازم تكون بين ٥٪ و٩٠٪.");
   if (c.kind === "bogo" && !c.productId) throw new Error("اختار المنتج اللي عليه العرض.");
   if (!(Date.parse(c.endsAt) > Date.parse(c.startsAt))) throw new Error("تاريخ نهاية العرض لازم يكون بعد البداية.");
   return { ...c, code, value: c.kind === "percent" ? c.value : undefined };
@@ -130,7 +130,7 @@ export type OrderChange = { index: number; action: "remove" | "replace"; name?: 
 export function validateChanges(items: { name: string }[], ch: OrderChange[]) {
   if (!ch.length) throw new Error("مفيش تعديل.");
   if (ch.filter((c) => c.action === "remove").length >= items.length) throw new Error("مينفعش تشيل كل الأصناف — ارفض الطلب بدل كده.");
-  for (const c of ch) if (c.action === "replace" && (!c.name?.trim() || !(c.price! >= 0))) throw new Error("اكتب اسم وسعر البديل.");
+  for (const c of ch) if (c.action === "replace" && (!c.name?.trim() || !(typeof c.price === "number" && c.price >= 0))) throw new Error("اكتب اسم وسعر البديل.");
   return ch;
 }
 export const proposeChanges = (id: string, items: { name: string }[], ch: OrderChange[]) =>

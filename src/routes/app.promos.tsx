@@ -18,7 +18,7 @@ export const Route = createFileRoute("/app/promos")({
 const today = () => new Date().toISOString().slice(0, 10);
 const plus = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const [tab, setTab] = useState<"coupons" | "combos">("coupons");
   const coupons = useStoreData<Coupon[]>("/store/coupons");
   const combos = useStoreData<Combo[]>("/store/combos");
@@ -26,7 +26,7 @@ function Page() {
   const [f, setF] = useState({ code: "", kind: "percent" as CouponKind, value: "10", startsAt: today(), endsAt: plus(7), productId: "" });
   const [cb, setCb] = useState({ name: "", ids: [] as string[], price: "" });
   const [busy, setBusy] = useState(false);
-  const run = async (fn: () => Promise<unknown>, ok: string, after: () => void) => { setBusy(true); try { await fn(); toast.success(ok); after(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } };
+  const run = async (fn: () => Promise<unknown>, ok: string, after: () => void) => { setBusy(true); try { await fn(); toast.success(ok); after(); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); } };
   const plist = products.data ?? [];
   const name = (id: string) => plist.find((p) => p._id === id)?.name ?? tx("منتج");
   let saving = 0; try { saving = comboSaving(cb.ids, Math.round(Number(cb.price) * 100), plist); } catch { saving = 0; }
@@ -39,33 +39,33 @@ function Page() {
       </div>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-8">
         {tab === "coupons" ? <>
-          <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <fieldset disabled={busy || !!coupons.error || coupons.loading} className="space-y-3 rounded-2xl border border-border bg-card p-4 disabled:opacity-60">
             <p className="font-bold">{tx("عرض جديد")}</p>
-            <div className="grid grid-cols-3 gap-2">{(Object.keys(COUPON_AR) as CouponKind[]).map((k) => <Button key={k} type="button" variant={f.kind === k ? "default" : "outline"} className="h-auto min-h-11 whitespace-normal text-xs font-bold" onClick={() => setF({ ...f, kind: k })}>{COUPON_AR[k]}</Button>)}</div>
+            <div className="grid grid-cols-3 gap-2">{(Object.keys(COUPON_AR) as CouponKind[]).map((k) => <Button key={k} type="button" variant={f.kind === k ? "default" : "outline"} className="h-auto min-h-11 whitespace-normal text-xs font-bold" onClick={() => setF({ ...f, kind: k })}>{tx(COUPON_AR[k])}</Button>)}</div>
             <Input placeholder={tx("كود الخصم (مثلاً AHO20)")} dir="ltr" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value.toUpperCase() })} className="h-11" aria-label={tx("كود الخصم")} />
             {f.kind === "percent" && <Input type="number" min={5} max={90} value={f.value} onChange={(e) => setF({ ...f, value: e.target.value })} className="h-11" aria-label={tx("نسبة الخصم")} placeholder={tx("النسبة ٪")} />}
             {f.kind === "bogo" && <select value={f.productId} onChange={(e) => setF({ ...f, productId: e.target.value })} className="h-11 w-full rounded-md border border-input bg-background px-3" aria-label={tx("المنتج")}><option value="">{tx("اختار المنتج")}</option>{plist.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}</select>}
             <div className="grid grid-cols-2 gap-2"><label className="text-xs">{tx("من")}<Input type="date" value={f.startsAt} onChange={(e) => setF({ ...f, startsAt: e.target.value })} className="h-11" /></label><label className="text-xs">{tx("لحد")}<Input type="date" value={f.endsAt} onChange={(e) => setF({ ...f, endsAt: e.target.value })} className="h-11" /></label></div>
             <Button disabled={busy} className="h-12 w-full font-bold" onClick={() => run(() => createCoupon({ code: f.code, kind: f.kind, value: Number(f.value), startsAt: new Date(f.startsAt).toISOString(), endsAt: new Date(`${f.endsAt}T23:59:59`).toISOString(), ...(f.productId ? { productId: f.productId } : {}) }), tx("العرض اتعمل."), () => { setF({ ...f, code: "" }); void coupons.reload(); })}>{tx("اعمل العرض")}</Button>
-          </section>
-          {coupons.error && <p className="text-center text-sm text-muted-foreground">الكوبونات هتظهر هنا أول ما السيرفر يفعّل خدمة العروض.</p>}
+          </fieldset>
+          {coupons.error && <p role="alert" className="text-center text-sm text-muted-foreground">{tx(coupons.error)}</p>}
           {(coupons.data ?? []).map((c) => (
             <article key={c._id} className="flex items-center gap-3 rounded-2xl border border-dashed border-primary bg-card p-3">
-              <div className="flex-1"><p className="font-extrabold" dir="ltr">{c.code}</p><p className="text-sm">{COUPON_AR[c.kind]}{c.kind === "percent" ? ` ${c.value}٪` : ""}{c.productId ? ` — ${name(c.productId)}` : ""}</p>
-                <p className="text-xs text-muted-foreground">{tx("لحد")}{new Date(c.endsAt).toLocaleDateString("ar-EG")} · <span className={couponLive(c) ? "text-primary" : "text-destructive"}>{couponLive(c) ? tx("شغال") : tx("متوقف")}</span></p></div>
+              <div className="flex-1"><p className="font-extrabold" dir="ltr">{c.code}</p><p className="text-sm">{tx(COUPON_AR[c.kind])}{c.kind === "percent" ? ` ${c.value}٪` : ""}{c.productId ? ` — ${name(c.productId)}` : ""}</p>
+                <p className="text-xs text-muted-foreground">{tx("لحد")}{new Date(c.endsAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US")} · <span className={couponLive(c) ? "text-primary" : "text-destructive"}>{couponLive(c) ? tx("شغال") : tx("متوقف")}</span></p></div>
               <Switch checked={c.active} onCheckedChange={(v) => run(() => toggleCoupon(c._id, v), v ? tx("العرض اتفعّل.") : tx("العرض اتوقف."), coupons.reload)} aria-label={`تفعيل ${c.code}`} />
               <Button variant="ghost" size="icon" aria-label={tx("حذف")} onClick={() => window.confirm(tx("تحذف العرض؟")) && run(() => deleteCoupon(c._id), tx("اتحذف."), coupons.reload)}><Trash2 className="text-destructive" /></Button>
             </article>))}
         </> : <>
-          <section className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <fieldset disabled={busy || !!combos.error || combos.loading} className="space-y-3 rounded-2xl border border-border bg-card p-4 disabled:opacity-60">
             <p className="font-bold">{tx("كومبو جديد")}</p>
             <Input placeholder={tx("اسم الكومبو (مثلاً وجبة العيلة)")} value={cb.name} onChange={(e) => setCb({ ...cb, name: e.target.value })} className="h-11" aria-label={tx("اسم الكومبو")} />
             <div className="flex flex-wrap gap-2">{plist.map((p) => { const on = cb.ids.includes(p._id); return <Button key={p._id} type="button" size="sm" variant={on ? "default" : "outline"} onClick={() => setCb({ ...cb, ids: on ? cb.ids.filter((x) => x !== p._id) : [...cb.ids, p._id] })}>{p.name} · {egp(p.price)}</Button>; })}</div>
             <Input type="number" placeholder={tx("سعر الكومبو بالجنيه")} value={cb.price} onChange={(e) => setCb({ ...cb, price: e.target.value })} className="h-11" aria-label={tx("سعر الكومبو")} />
             {saving > 0 && <p className="text-sm font-bold text-primary">{tx("العميل هيوفّر")}{egp(saving)}</p>}
             <Button disabled={busy} className="h-12 w-full font-bold" onClick={() => run(async () => { const price = Math.round(Number(cb.price) * 100); comboSaving(cb.ids, price, plist); if (!cb.name.trim()) throw new Error(tx("اكتب اسم الكومبو.")); await createCombo({ name: cb.name.trim(), productIds: cb.ids, price }); }, tx("الكومبو اتعمل."), () => { setCb({ name: "", ids: [], price: "" }); void combos.reload(); })}>{tx("اعمل الكومبو")}</Button>
-          </section>
-          {combos.error && <p className="text-center text-sm text-muted-foreground">عروض الكومبو هتظهر هنا أول ما السيرفر يفعّلها.</p>}
+          </fieldset>
+          {combos.error && <p role="alert" className="text-center text-sm text-muted-foreground">{tx(combos.error)}</p>}
           {(combos.data ?? []).map((c) => (
             <article key={c._id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
               <div className="flex-1"><p className="font-bold">{c.name}</p><p className="text-xs text-muted-foreground">{c.productIds.map(name).join(" + ")}</p><p className="font-extrabold text-primary">{egp(c.price)}</p></div>

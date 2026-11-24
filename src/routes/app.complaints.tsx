@@ -14,22 +14,22 @@ export const Route = createFileRoute("/app/complaints")({
 });
 const TONE = { open: "bg-destructive/10 text-destructive", in_progress: "bg-accent text-accent-foreground", resolved: "bg-primary/10 text-primary" };
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const { data, loading, error, reload } = useStoreData<Complaint[]>("/store/complaints");
   const [reply, setReply] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const set = async (c: Complaint, status: Complaint["status"]) => {
     setBusy(c._id);
     try { await updateComplaint(c._id, { status, ...(reply[c._id]?.trim() ? { reply: reply[c._id]!.trim() } : {}) }); toast.success(status === "resolved" ? tx("الشكوى اتقفلت.") : tx("اتحدّثت.")); await reload(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(""); }
+    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); }
   };
   return (
     <StoreScreen back title={tx("الشكاوى والمرتجعات")} loading={loading} hasData={data !== null} error={error} onReload={reload}>
       {!data?.length ? <Empty text={tx("مفيش شكاوى. شغل عالي 👏")} /> : <div className="space-y-3">{data.map((c) => (
         <article key={c._id} className="rounded-2xl border border-border bg-card p-4">
-          <div className="mb-1 flex items-center justify-between gap-2"><span className="font-bold">{c.type === "return" ? tx("مرتجع") : tx("شكوى")}{c.orderNumber ? ` · طلب ${c.orderNumber}` : ""}</span><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[c.status]}`}>{COMPLAINT_STATUS_AR[c.status]}</span></div>
+          <div className="mb-1 flex items-center justify-between gap-2"><span className="font-bold">{c.type === "return" ? tx("مرتجع") : tx("شكوى")}{c.orderNumber ? ` · طلب ${c.orderNumber}` : ""}</span><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[c.status]}`}>{tx(COMPLAINT_STATUS_AR[c.status])}</span></div>
           <p className="text-sm">{c.text}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{new Date(c.createdAt).toLocaleString("ar-EG")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{new Date(c.createdAt).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}</p>
           {c.reply && <p className="mt-2 rounded-lg bg-muted p-2 text-sm">{tx("ردك:")}{c.reply}</p>}
           {c.status !== "resolved" && <>
             <Textarea className="mt-3" placeholder={tx("اكتب ردك أو الحل للعميل")} value={reply[c._id] ?? ""} onChange={(e) => setReply({ ...reply, [c._id]: e.target.value })} aria-label={tx("الرد")} />

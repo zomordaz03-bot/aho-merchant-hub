@@ -78,8 +78,8 @@ function Settings() {
       setPassword("");
       if (r.requestId && r.receipt) { const tk = { requestId: r.requestId, receipt: r.receipt }; setTicket(tk); await setItem("deletionTicket", JSON.stringify(tk)); }
       const days = r.executionDays ?? 7;
-      setResult({ ok: true, text: `تم استلام طلب حذف حسابك. هيتحذف الحساب وبياناته نهائيًا خلال ${days.toLocaleString("ar-EG")} أيام، وتقدر تلغي الطلب قبلها.` });
-    } catch (e) { setResult({ ok: false, text: (e as Error).message }); }
+      setResult({ ok: true, text: lang === "en" ? `Deletion request received. Your account will be deleted within ${days} days; you can cancel before then.` : `تم استلام طلب حذف حسابك. هيتحذف الحساب وبياناته نهائيًا خلال ${days.toLocaleString("ar-EG")} أيام، وتقدر تلغي الطلب قبلها.` });
+    } catch (e) { setResult({ ok: false, text: tx((e as Error).message) }); }
     finally { setBusy(false); }
   };
   const undoDelete = async () => {
@@ -87,7 +87,7 @@ function Settings() {
     if (!tk) return;
     setBusy(true);
     try { await cancelDeletion(tk); await removeItem("deletionTicket"); setTicket(null); setResult(null); setDel(false); toast.success(tx("تم إلغاء طلب حذف الحساب.")); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); }
   };
 
   return (
@@ -123,7 +123,7 @@ function Settings() {
             catch (error) { setNotificationError((error as Error).message); }
             finally { setNotificationBusy(false); }
           }} /></Row>
-          {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{notificationError}</p>}
+          {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{tx(notificationError)}</p>}
           {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">{tx("التنبيه المباشر شغال والتطبيق مفتوح (رنة واهتزاز مع كل طلب جديد). الإشعارات والتطبيق مقفول هتشتغل بعد ربط Firebase.")}</p>}
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
           <Row icon={<BellRing />} label={tx("رنة مستمرة لحد ما ترد على الطلب")}><Switch checked={loud} onCheckedChange={(v) => { setLoud(v); void setItem("loudAlarm", v ? "1" : "0"); }} aria-label={tx("رنة مستمرة")} /></Row>
@@ -146,16 +146,18 @@ function Settings() {
             <AlertDialogTitle>{t("deleteAccount")}</AlertDialogTitle>
             <AlertDialogDescription>{result ? "" : tx("هل أنت متأكد؟ هيتم حذف حساب المحل وكل بياناته نهائيًا، والخطوة دي مش ممكن الرجوع فيها بعد التنفيذ.")}</AlertDialogDescription>
           </AlertDialogHeader>
-          {result ? (
+          {result && (
             <p role="status" className={`rounded-xl p-3 text-sm font-semibold ${result.ok ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{result.text}</p>
-          ) : (
+          )}
+          {!result?.ok && <>
+            <label className="block space-y-1 text-sm font-semibold">{t("password")}<input aria-label={t("password")} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy} className="h-11 w-full rounded-xl border border-input bg-background px-3" /></label>
             <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder={tx("سبب الحذف (اختياري)")}
               className="min-h-20 w-full rounded-xl border border-input bg-background p-3 text-sm" />
-          )}
+          </>}
           <AlertDialogFooter>
             {result?.ok ? (<>
-              {ticket && <button disabled={busy} onClick={undoDelete} className="h-11 rounded-xl border border-border px-4 font-bold">{tx("إلغاء طلب الحذف")}</button>}
-              <button onClick={logout} className="h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t("logout")}</button>
+              {ticket && <Button variant="outline" disabled={busy} onClick={undoDelete}>{tx("إلغاء طلب الحذف")}</Button>}
+              <Button onClick={logout}>{t("logout")}</Button>
             </>) : (<>
               <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
               <Button disabled={busy || !password.trim()} onClick={deleteAccount} className="h-11 rounded-xl bg-destructive px-4 font-bold text-destructive-foreground disabled:opacity-60">{busy ? t("loading") : t("confirm")}</Button>

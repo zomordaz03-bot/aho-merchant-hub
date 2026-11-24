@@ -1,5 +1,6 @@
+import { useStoreData } from "@/hooks/use-store-data";
 import { useI18n } from "@/lib/i18n";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { MessagesSquare, Send, PencilLine, Trash2, Replace } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,21 +11,19 @@ import { getMessages, proposeChanges, QUICK_MSGS, sendMessage, type ChatMsg, typ
 /** In-order chat with the customer (e.g. "item finished, swap it?"). */
 export function OrderChat({ id }: { id: string }) {
   const { tx } = useI18n();
-  const [msgs, setMsgs] = useState<ChatMsg[] | null>(null);
-  const [off, setOff] = useState(false);
+  const { data: msgs, error: chatError, reload: load } = useStoreData<ChatMsg[]>(`/store/orders/${encodeURIComponent(id)}/messages`);
+  const off = !!chatError;
   const [text, setText] = useState("");
-  const load = useCallback(() => getMessages(id).then((m) => { setMsgs(m); setOff(false); }).catch(() => setOff(true)), [id]);
-  useEffect(() => { void load(); const t = setInterval(load, 8000); return () => clearInterval(t); }, [load]);
-  const send = async (t: string) => { try { await sendMessage(id, t); setText(""); await load(); } catch (e) { toast.error((e as Error).message); } };
+  const send = async (t: string) => { try { await sendMessage(id, t); setText(""); await load(); } catch (e) { toast.error(tx((e as Error).message)); } };
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
       <h2 className="mb-2 flex items-center gap-2 font-bold"><MessagesSquare className="size-5 text-primary" /> {tx("كلّم العميل")}</h2>
-      {off ? <p className="text-sm text-muted-foreground">الشات مع العميل هيشتغل أول ما السيرفر يفعّل الخدمة.</p> : <>
+      {off ? <p className="text-sm text-muted-foreground">الخدمة غير متاحة حاليًا.</p> : <>
         <div className="max-h-56 space-y-2 overflow-y-auto">
           {!msgs?.length ? <p className="text-sm text-muted-foreground">{tx("مفيش رسايل لسه.")}</p> : msgs.map((m) => (
             <p key={m._id} className={`w-fit max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.from === "store" ? "ms-auto bg-primary text-primary-foreground" : "bg-muted"}`}>{m.text}</p>))}
         </div>
-        <div className="mt-2 flex flex-wrap gap-1">{QUICK_MSGS.map((q) => <Button key={q} size="sm" variant="outline" className="h-auto whitespace-normal py-1 text-xs" onClick={() => send(q)}>{q}</Button>)}</div>
+        <div className="mt-2 flex flex-wrap gap-1">{QUICK_MSGS.map((q) => <Button key={q} size="sm" variant="outline" className="h-auto whitespace-normal py-1 text-xs" onClick={() => send(q)}>{tx(q)}</Button>)}</div>
         <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={tx("اكتب رسالة…")} className="h-11" aria-label={tx("رسالة للعميل")} />
           <Button size="icon" className="size-11 shrink-0" aria-label={tx("ابعت")}><Send className="rtl:rotate-180" /></Button>
@@ -45,7 +44,7 @@ export function OrderEdit({ id, items }: { id: string; items: { name: string; qu
   const submit = async () => {
     setBusy(true);
     try { await proposeChanges(id, items, Object.values(ch).map((c) => ({ ...c, ...(c.price !== undefined ? { price: Math.round(c.price * 100) } : {}) }))); setSent(true); setOpen(false); toast.success(tx("التعديل اتبعت للعميل يوافق عليه.")); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
+    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); }
   };
   return (
     <section className="rounded-2xl border border-border bg-card p-4">

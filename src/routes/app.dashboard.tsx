@@ -17,7 +17,7 @@ export const Route = createFileRoute("/app/dashboard")({
   component: Page,
 });
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const { t } = useI18n();
   const o = useStoreData<Order[]>("/store/orders");
   const p = useStoreData<Product[]>("/store/products");
@@ -25,27 +25,27 @@ function Page() {
   const ann = useStoreData<Announcement[]>("/store/announcements");
   const [busy, setBusy] = useState(false);
   const left = minutesLeft(prof.data?.pausedUntil);
-  const act = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await prof.reload(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } };
+  const act = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await prof.reload(); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); } };
   const orders = o.data ?? [];
   const pending = orders.filter((x) => x.status === "pending").length;
   const sales = orders.filter((x) => x.status === "delivered").reduce((s, x) => s + x.total, 0);
   const stats = [
-    { icon: ShoppingBag, label: tx("كل الطلبات"), value: orders.length.toLocaleString("ar-EG") },
-    { icon: Clock, label: tx("طلبات جديدة"), value: pending.toLocaleString("ar-EG") },
+    { icon: ShoppingBag, label: tx("كل الطلبات"), value: orders.length.toLocaleString(lang === "ar" ? "ar-EG" : "en-US") },
+    { icon: Clock, label: tx("طلبات جديدة"), value: pending.toLocaleString(lang === "ar" ? "ar-EG" : "en-US") },
     { icon: Wallet, label: tx("مبيعات اتسلّمت"), value: egp(sales) },
-    { icon: Package, label: tx("المنتجات"), value: (p.data?.length ?? 0).toLocaleString("ar-EG") },
+    { icon: Package, label: tx("المنتجات"), value: (p.data?.length ?? 0).toLocaleString(lang === "ar" ? "ar-EG" : "en-US") },
   ];
   return (
     <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} hasData={o.data !== null && p.data !== null} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
       {(() => { const r = dailyReport((o.data ?? []) as ReportOrder[]); return (
         <Link to="/app/reports" className="mb-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-brand-foreground shadow-brand">
           <BarChart3 className="size-8 text-brand-accent" />
-          <div className="flex-1"><p className="text-sm opacity-80">{tx("ملخص النهارده")}</p><p className="font-extrabold">{egp(r.sales)} · {r.orders.toLocaleString("ar-EG")} {tx("طلب")}{r.top[0] ? ` · الأكتر: ${r.top[0].name}` : ""}</p></div>
+          <div className="flex-1"><p className="text-sm opacity-80">{tx("ملخص النهارده")}</p><p className="font-extrabold">{egp(r.sales)} · {r.orders.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("طلب")}{r.top[0] ? ` · الأكتر: ${r.top[0].name}` : ""}</p></div>
         </Link>); })()}
       <section className={`mb-4 rounded-2xl p-4 ${left ? "bg-destructive/10" : "border border-border bg-card"}`}>
-        {left ? <div className="flex items-center gap-3"><PauseCircle className="size-8 text-destructive" /><div className="flex-1"><p className="font-bold">{tx("المحل واقف مؤقتًا")}</p><p className="text-sm text-muted-foreground">{tx("هيرجع يستقبل طلبات بعد")}{left.toLocaleString("ar-EG")} {tx("دقيقة")}</p></div><Button disabled={busy} onClick={() => act(resumeStore, tx("المحل رجع يستقبل طلبات."))}><PlayCircle /> {tx("شغّل")}</Button></div>
+        {left ? <div className="flex items-center gap-3"><PauseCircle className="size-8 text-destructive" /><div className="flex-1"><p className="font-bold">{tx("المحل واقف مؤقتًا")}</p><p className="text-sm text-muted-foreground">{tx("هيرجع يستقبل طلبات بعد")} {left.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("دقيقة")}</p></div><Button disabled={busy} onClick={() => act(resumeStore, tx("المحل رجع يستقبل طلبات."))}><PlayCircle /> {tx("شغّل")}</Button></div>
         : <><p className="mb-2 flex items-center gap-2 font-bold"><PauseCircle className="size-5 text-primary" /> {tx("زحمة؟ وقّف استقبال الطلبات مؤقتًا")}</p>
-          <div className="grid grid-cols-3 gap-2">{PAUSE_OPTIONS.map((m) => <Button key={m} variant="outline" disabled={busy} className="h-11 font-bold" onClick={() => act(() => pauseStore(m), `المحل اتوقف ${m.toLocaleString("ar-EG")} دقيقة.`)}>{m === 60 ? tx("ساعة") : `${m.toLocaleString("ar-EG")} د`}</Button>)}</div></>}
+          <div className="grid grid-cols-3 gap-2">{PAUSE_OPTIONS.map((m) => <Button key={m} variant="outline" disabled={busy} className="h-11 font-bold" onClick={() => act(() => pauseStore(m), `المحل اتوقف ${m.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} دقيقة.`)}>{m === 60 ? tx("ساعة") : `${m.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} د`}</Button>)}</div></>}
       </section>
       {(ann.data ?? []).slice(0, 2).map((a) => <div key={a._id} className="mb-3 flex gap-3 rounded-2xl border-s-4 border-brand-accent bg-accent/40 p-3"><Megaphone className="size-5 shrink-0 text-primary" /><div><p className="font-bold">{a.title}</p><p className="text-sm">{a.body}</p></div></div>)}
       <div className="mb-4 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1">
@@ -75,7 +75,7 @@ function Page() {
         {orders.slice(0, 5).map((x) => (
           <Link key={x._id} to="/app/orders" search={{ order: x._id }} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
             <span className="font-semibold" dir="ltr">{x.orderNumber}</span>
-            <span className="text-sm text-muted-foreground">{STATUS_AR[x.status] ?? x.status}</span>
+            <span className="text-sm text-muted-foreground">{tx(STATUS_AR[x.status] ?? x.status)}</span>
             <span className="font-bold">{egp(x.total)}</span>
           </Link>
         ))}

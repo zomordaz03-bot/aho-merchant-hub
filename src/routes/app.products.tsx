@@ -17,7 +17,7 @@ export const Route = createFileRoute("/app/products")({
   component: Page,
 });
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const { t } = useI18n();
   const { data, loading, error, reload } = useStoreData<ProProduct[]>("/store/products");
   const [order, setOrder] = useState<string[] | null>(null);
@@ -30,8 +30,8 @@ function Page() {
     try { await saveOrder(n); } catch { setOrder(previous); toast.error(t("sortFailed")); }
     finally { setSorting(false); }
   };
-  const badge = async (p: ProProduct, b: Badge) => { const cur = p.badges ?? []; const next = cur.includes(b) ? cur.filter((x) => x !== b) : [...cur, b]; try { await setBadges(p._id, next); await reload(); } catch (e) { toast.error((e as Error).message); } };
-  const outToday = async (p: ProProduct) => { setBusy(p._id); try { await outUntilTomorrow(p._id); setOver((o) => ({ ...o, [p._id]: false })); toast.success(`«${p.name}» هيرجع متاح بكرة الصبح.`); } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); } };
+  const badge = async (p: ProProduct, b: Badge) => { const cur = p.badges ?? []; const next = cur.includes(b) ? cur.filter((x) => x !== b) : [...cur, b]; try { await setBadges(p._id, next); await reload(); } catch (e) { toast.error(tx((e as Error).message)); } };
+  const outToday = async (p: ProProduct) => { setBusy(p._id); try { await outUntilTomorrow(p._id); setOver((o) => ({ ...o, [p._id]: false })); toast.success(`«${p.name}» هيرجع متاح بكرة الصبح.`); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(null); } };
   const [over, setOver] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [edit, setEdit] = useState<ProProduct | null>(null);
@@ -40,7 +40,7 @@ function Page() {
   const toggle = async (p: ProProduct, v: boolean) => {
     setBusy(p._id); setOver((o) => ({ ...o, [p._id]: v }));
     try { await setProductAvailable(p._id, v); toast.success(v ? tx("المنتج بقى متاح.") : tx("المنتج بقى مش متاح.")); }
-    catch (e) { setOver((o) => ({ ...o, [p._id]: !v })); toast.error((e as Error).message); } finally { setBusy(null); }
+    catch (e) { setOver((o) => ({ ...o, [p._id]: !v })); toast.error(tx((e as Error).message)); } finally { setBusy(null); }
   };
   const onScan = async () => {
     if (!isNative()) { toast(t("scanOnlyApp")); return; }
@@ -59,7 +59,7 @@ function Page() {
               {(x.image || x.images?.[0]) && <img src={x.image || x.images?.[0]} alt={x.name} className="size-16 rounded-xl object-cover" />}
               <button type="button" className="min-w-0 flex-1 text-start" onClick={() => openForm(x)} aria-label={`تعديل ${x.name}`}>
                 <p className="truncate font-bold">{x.name}</p>
-                {!!x.badges?.length && <div className="flex gap-1">{x.badges.map((b) => <span key={b} className="rounded-full bg-brand-accent px-2 text-[10px] font-extrabold text-brand-accent-foreground">{BADGE_AR[b]}</span>)}</div>}
+                {!!x.badges?.length && <div className="flex gap-1">{x.badges.map((b) => <span key={b} className="rounded-full bg-brand-accent px-2 text-[10px] font-extrabold text-brand-accent-foreground">{tx(BADGE_AR[b])}</span>)}</div>}
                 {x.category && <p className="text-xs text-muted-foreground">{x.category}</p>}
                 <p className="mt-1 flex items-center gap-1 font-extrabold text-primary">{egp(x.price)} <Pencil className="size-3.5 text-muted-foreground" /></p>
               </button>
@@ -73,7 +73,7 @@ function Page() {
                 <Button size="sm" variant={x.badges?.includes("bestseller") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "bestseller")}><Flame className="size-3.5" /> {tx("الأكثر مبيعًا")}</Button>
                 <Button size="sm" variant={x.badges?.includes("new") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "new")}><Sparkle className="size-3.5" /> {tx("جديد")}</Button>
                 {(over[x._id] ?? x.isAvailable !== false) ? <Button size="sm" variant="outline" disabled={busy === x._id} className="ms-auto h-8 border-destructive text-xs text-destructive" onClick={() => outToday(x)}><MoonStar className="size-3.5" /> {tx("خلص النهارده")}</Button>
-                  : x.availableAt ? <span className="ms-auto self-center text-xs text-muted-foreground">{tx("يرجع")}{new Date(x.availableAt).toLocaleDateString("ar-EG", { weekday: "long" })}</span> : null}
+                  : x.availableAt ? <span className="ms-auto self-center text-xs text-muted-foreground">{tx("يرجع")}{new Date(x.availableAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { weekday: "long" })}</span> : null}
               </div>
             </article>
           ))}

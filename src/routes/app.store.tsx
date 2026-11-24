@@ -17,14 +17,14 @@ export const Route = createFileRoute("/app/store")({
 });
 
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const router = useRouter();
   const { data, loading, error, reload } = useStoreData<StoreProfile>("/store/profile");
   const [f, setF] = useState({ name: "", description: "", address: "", phone: "", deliveryFee: "", minOrder: "", etaMinutes: "", categories: "", isOpen: true, logo: "", cover: "" });
   const [busy, setBusy] = useState("");
   useEffect(() => { if (data) setF({ name: data.name ?? "", description: data.description ?? "", address: data.address ?? "", phone: data.phone ?? "", deliveryFee: data.deliveryFee != null ? String(data.deliveryFee / 100) : "", minOrder: data.minOrder != null ? String(data.minOrder / 100) : "", etaMinutes: data.etaMinutes != null ? String(data.etaMinutes) : "", categories: (data.categories ?? []).join("، "), isOpen: data.isOpen ?? true, logo: data.logo ?? "", cover: data.cover ?? "" }); }, [data]);
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
-  const pick = (kind: "logo" | "cover") => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const file = i.files?.[0]; if (!file) return; setBusy(kind); try { set({ [kind]: await uploadImage(file, kind) }); toast.success(tx("الصورة اترفعت. اضغط حفظ.")); } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); } }; i.click(); };
+  const pick = (kind: "logo" | "cover") => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const file = i.files?.[0]; if (!file) return; setBusy(kind); try { set({ [kind]: await uploadImage(file, kind) }); toast.success(tx("الصورة اترفعت. اضغط حفظ.")); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); } }; i.click(); };
   const money = (v: string) => { const n = Number(v.replace(",", ".")); return v.trim() && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined; };
   const save = async () => {
     if (f.name.trim().length < 2) { toast.error(tx("اكتب اسم المحل.")); return; }
@@ -32,7 +32,7 @@ function Page() {
     try {
       await updateProfile({ name: f.name.trim(), description: f.description.trim(), address: f.address.trim(), isOpen: f.isOpen, deliveryFee: money(f.deliveryFee), minOrder: money(f.minOrder), etaMinutes: Number(f.etaMinutes) || undefined, categories: f.categories.split(/[،,]/).map((c) => c.trim()).filter(Boolean), logo: f.logo || undefined, cover: f.cover || undefined });
       toast.success(tx("بيانات المحل اتحفظت.")); await reload();
-    } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); }
+    } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); }
   };
   const field = (label: string, el: ReactNode) => <label className="block space-y-1"><span className="text-sm font-bold">{label}</span>{el}</label>;
   return (

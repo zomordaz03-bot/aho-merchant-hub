@@ -2,16 +2,16 @@ import { useStoreData } from "@/hooks/use-store-data";
 import { RejectOrderDialog } from "@/components/RejectOrderDialog";
 import { useI18n } from "@/lib/i18n";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, Bike, Camera, Check, MapPin, MessageCircle, Phone, Printer, Headphones } from "lucide-react";
 import { acceptWithPrep, kitchenTicket, PREP_OPTIONS, printTicket, waLink } from "@/lib/merchant-extras";
 import { APP_CONFIG } from "@/config/app";
 import { OrderChat, OrderEdit } from "@/components/OrderTools";
-import { REJECT_REASONS, rejectWithReason } from "@/lib/merchant-pro";
+import { rejectWithReason } from "@/lib/merchant-pro";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { egp, getOrder, getTracking, markReady, STATUS_AR, submitHandover, uploadImage, type OrderDetail, type Rider } from "@/lib/api";
+import { egp, markReady, STATUS_AR, submitHandover, uploadImage, type OrderDetail, type Rider } from "@/lib/api";
 
 export const Route = createFileRoute("/app/order/$id")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "تفاصيل الطلب — أهو للتجار" }, { name: "description", content: "حالة الطلب ومكان المندوب وصورة التسليم." }, { property: "og:title", content: "تفاصيل الطلب — أهو للتجار" }, { property: "og:description", content: "حالة الطلب ومكان المندوب وصورة التسليم." }] }),
@@ -31,20 +31,21 @@ const riderOf = (o: OrderDetail): Rider | null => o.rider ?? (typeof o.riderId =
 const time = (v?: string) => (v ? new Date(v).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" }) : "");
 
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const { id } = Route.useParams();
   const router = useRouter();
   const { data: o, error: err, reload: load } = useStoreData<OrderDetail>(`/store/orders/${encodeURIComponent(id)}`);
   const [busy, setBusy] = useState(false);
   const [prep, setPrep] = useState(20);
   const [rejecting, setRejecting] = useState(false);
+  const [mapVisible, setMapVisible] = useState(false);
   const file = useRef<HTMLInputElement>(null);
   const rank = o ? (RANK[o.status] ?? -1) : -1;
   const live = !!o && !!riderOf(o) && rank >= 2 && rank < 5;
   const tracking = useStoreData<{ location?: { lat: number; lng: number }; rider?: Rider }>(live ? `/store/orders/${encodeURIComponent(id)}/tracking` : "");
   const loc = tracking.data?.location ?? (typeof tracking.data?.rider?.lat === "number" && typeof tracking.data.rider.lng === "number" ? { lat: tracking.data.rider.lat, lng: tracking.data.rider.lng } : null);
   const trackNote = tracking.error;
-  const run = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await load(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } };
+  const run = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await load(); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); } };
   const onPhoto = (f?: File) => f && run(async () => submitHandover(id, await uploadImage(f, "handover")), tx("صورة التسليم اترفعت والطلب اتسلّم للمندوب."));
   const rider = o ? riderOf(o) : null;
   const proof = o?.proofs?.find((p) => p.url);
@@ -54,21 +55,21 @@ function Page() {
     <div className="flex h-full flex-col">
       <header className="safe-top flex items-center gap-2 border-b-4 border-brand-accent bg-brand px-2 py-2 text-brand-foreground shadow-brand">
         <Button variant="ghost" size="icon" aria-label={tx("رجوع")} onClick={back} className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground"><ArrowRight /></Button>
-        <h1 className="flex-1 truncate text-lg font-bold">{tx("طلب")}<span dir="ltr">{o?.orderNumber ?? ""}</span></h1>
+        <h1 className="flex-1 truncate text-lg font-bold">{tx("طلب")} <span dir="ltr">{o?.orderNumber ?? ""}</span></h1>
         {o && <span className="rounded-full bg-brand-accent px-3 py-1 text-xs font-bold text-accent-foreground">{tx(STATUS_AR[o.status] ?? o.status)}</span>}
       </header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 pb-8">
         {err && o && <p role="alert" className="bg-muted p-3 text-sm">{tx(err)}</p>}
-        {err && !o ? <div className="space-y-3 py-12 text-center"><p className="font-semibold">{err}</p><Button onClick={load}>{tx("حاول تاني")}</Button></div>
+        {err && !o ? <div className="space-y-3 py-12 text-center"><p className="font-semibold">{tx(err)}</p><Button onClick={load}>{tx("حاول تاني")}</Button></div>
         : !o ? [0, 1, 2].map((i) => <Skeleton key={i} className="h-28 w-full rounded-2xl" />)
         : <>
-          {(o.status === "cancelled" || o.status === "rejected") ? <p className="rounded-2xl bg-destructive/10 p-4 font-bold text-destructive">{tx("الطلب ده")}{STATUS_AR[o.status]}.</p> : (
+          {(o.status === "cancelled" || o.status === "rejected") ? <p className="rounded-2xl bg-destructive/10 p-4 font-bold text-destructive">{tx("الطلب ده")}{tx(STATUS_AR[o.status] ?? o.status)}.</p> : (
             <section className="rounded-2xl border border-border bg-card p-4">
               <h2 className="mb-3 font-bold">{tx("مراحل الطلب")}</h2>
               <ol className="space-y-3">
                 {STEPS.map((s, n) => { const done = n <= rank; const at = s.at ? (o as Record<string, unknown>)[s.at] as string | undefined : undefined; return (
                   <li key={s.key} className="flex items-center gap-3">
-                    <span className={`grid size-8 shrink-0 place-items-center rounded-full ${done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{done ? <Check className="size-4" /> : (n + 1).toLocaleString("ar-EG")}</span>
+                    <span className={`grid size-8 shrink-0 place-items-center rounded-full ${done ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{done ? <Check className="size-4" /> : (n + 1).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}</span>
                     <span className={`flex-1 ${done ? "font-bold" : "text-muted-foreground"} ${n === rank ? "text-primary" : ""}`}>{tx(s.label)}</span>
                     <span className="text-xs text-muted-foreground">{done ? time(at) : ""}</span>
                   </li>); })}
@@ -77,10 +78,10 @@ function Page() {
 
           {o.status === "pending" && <section className="rounded-2xl border border-border bg-card p-4">
             <h2 className="mb-2 font-bold">{tx("وقت التحضير")}</h2>
-            <div className="grid grid-cols-3 gap-2">{PREP_OPTIONS.map((m) => <Button key={m} type="button" variant={prep === m ? "default" : "outline"} className="h-11 font-bold" onClick={() => setPrep(m)}>{m.toLocaleString("ar-EG")} {tx("د")}</Button>)}</div>
+            <div className="grid grid-cols-3 gap-2">{PREP_OPTIONS.map((m) => <Button key={m} type="button" variant={prep === m ? "default" : "outline"} className="h-11 font-bold" onClick={() => setPrep(m)}>{m.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("د")}</Button>)}</div>
           </section>}
           {o.status === "pending" && <div className="flex gap-2">
-            <Button disabled={busy} className="h-12 flex-1 font-bold" onClick={() => run(() => acceptWithPrep(id, prep), `تم قبول الطلب — جاهز خلال ${prep.toLocaleString("ar-EG")} دقيقة.`)}>{tx("قبول الطلب")}</Button>
+            <Button disabled={busy} className="h-12 flex-1 font-bold" onClick={() => run(() => acceptWithPrep(id, prep), `تم قبول الطلب — جاهز خلال ${prep.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} دقيقة.`)}>{tx("قبول الطلب")}</Button>
             <Button variant="outline" disabled={busy} className="h-12 flex-1 border-destructive font-bold text-destructive" onClick={() => setRejecting(true)}>{tx("رفض")}</Button>
           </div>}
           {rank === 1 && <Button disabled={busy} className="h-12 w-full font-bold" onClick={() => run(() => markReady(id), tx("تم تجهيز الطلب. المندوب هيتبلغ."))}>{tx("الطلب جاهز للاستلام")}</Button>}
@@ -94,9 +95,9 @@ function Page() {
                 {rider.phone && <a href={waLink(rider.phone, `بخصوص طلب ${o.orderNumber}`)} target="_blank" rel="noreferrer" aria-label={tx("واتساب المندوب")} className="grid size-11 place-items-center rounded-full bg-accent text-accent-foreground"><MessageCircle className="size-5" /></a>}
                 {rider.phone && <a href={`tel:${rider.phone}`} aria-label={tx("اتصل بالمندوب")} className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground"><Phone className="size-5" /></a>}
               </div>
-              {live && (loc ? <iframe referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin" title={tx("مكان المندوب")} className="mt-3 h-56 w-full rounded-xl border-0" src={`https://www.openstreetmap.org/export/embed.html?bbox=${loc.lng - 0.006},${loc.lat - 0.004},${loc.lng + 0.006},${loc.lat + 0.004}&layer=mapnik&marker=${loc.lat},${loc.lng}`} />
+              {live && (loc ? mapVisible ? <iframe referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin" title={tx("مكان المندوب")} className="mt-3 h-56 w-full rounded-xl border-0" src={`https://www.openstreetmap.org/export/embed.html?bbox=${loc.lng - 0.006},${loc.lat - 0.004},${loc.lng + 0.006},${loc.lat + 0.004}&layer=mapnik&marker=${loc.lat},${loc.lng}`} /> : <div className="mt-3 space-y-2"><p className="text-sm text-muted-foreground">{tx("عرض الخريطة بيشارك موقع المندوب وعنوان اتصال جهازك مع OpenStreetMap.")}</p><Button variant="outline" onClick={() => setMapVisible(true)}><MapPin />{tx("عرض الخريطة")}</Button></div>
                 : <p className="mt-3 flex items-center gap-2 rounded-xl bg-muted p-3 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" />{trackNote || tx("بنجيب مكان المندوب...")}</p>)}
-              {o.etaMinutes && rank < 5 ? <p className="mt-2 text-sm">{tx("الوقت المتوقع للتوصيل:")}<b>{o.etaMinutes.toLocaleString("ar-EG")} {tx("دقيقة")}</b></p> : null}
+              {o.etaMinutes && rank < 5 ? <p className="mt-2 text-sm">{tx("الوقت المتوقع للتوصيل:")}<b>{o.etaMinutes.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("دقيقة")}</b></p> : null}
             </>}
           </section>
 
@@ -113,13 +114,13 @@ function Page() {
           {rank >= 0 && rank < 5 && <OrderChat id={id} />}
           <section className="rounded-2xl border border-border bg-card p-4 text-sm">
             <h2 className="mb-2 text-base font-bold">{tx("محتوى الطلب")}</h2>
-            <ul className="space-y-1">{o.items?.map((i, n) => <li key={n} className="flex justify-between gap-2"><span>{i.quantity.toLocaleString("ar-EG")} × {i.name}</span><span>{egp(i.price * i.quantity)}</span></li>)}</ul>
-            {o.notes && <p className="mt-2 rounded-lg bg-accent/40 p-2">{tx("ملاحظة:")}{o.notes}</p>}
+            <ul className="space-y-1">{o.items?.map((i, n) => <li key={n} className="flex justify-between gap-2"><span>{i.quantity.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} × {i.name}</span><span>{egp(i.price * i.quantity)}</span></li>)}</ul>
+            {o.notes && <p className="mt-2 rounded-lg bg-accent/40 p-2">{tx("ملاحظة:")} {o.notes}</p>}
             <div className="mt-3 flex justify-between border-t border-border pt-2 text-base font-extrabold"><span>{tx("الإجمالي (")}{o.paymentMethod === "cash" ? tx("كاش") : tx("أونلاين")})</span><span className="text-primary">{egp(o.total)}</span></div>
             {o.address && <p className="mt-2 flex items-center gap-1 text-muted-foreground"><MapPin className="size-4" />{[o.address.zoneNameAr, o.address.line1].filter(Boolean).join("، ")}</p>}
           </section>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" className="h-12 font-bold" onClick={() => printTicket(kitchenTicket(o)).catch((e) => toast.error((e as Error).message))}><Printer /> {tx("طباعة البون")}</Button>
+            <Button variant="outline" className="h-12 font-bold" onClick={() => printTicket(kitchenTicket(o)).catch((e) => toast.error(tx((e as Error).message)))}><Printer /> {tx("طباعة البون")}</Button>
             <Button asChild variant="outline" className="h-12 font-bold"><a href={APP_CONFIG.supportWhatsapp ? waLink(APP_CONFIG.supportWhatsapp, `مشكلة في طلب ${o.orderNumber}`) : `mailto:${APP_CONFIG.supportEmail}?subject=${encodeURIComponent(`طلب ${o.orderNumber}`)}`}><Headphones /> {tx("دعم أهو")}</a></Button>
           </div>
         </>}

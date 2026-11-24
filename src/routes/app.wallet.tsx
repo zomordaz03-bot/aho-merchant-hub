@@ -12,7 +12,7 @@ export const Route = createFileRoute("/app/wallet")({
   component: Page,
 });
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const w = useStoreData<Wallet>("/store/wallet");
   return (
     <div className="flex h-full flex-col">
@@ -24,12 +24,12 @@ function Page() {
             <p className="text-sm opacity-80">{tx("الرصيد المتاح")}</p>
             <p className="text-3xl font-extrabold">{egp(w.data.balance)}</p>
             <p className="mt-2 text-sm">مبالغ معلّقة: <b className="text-brand-accent">{egp(w.data.pending)}</b></p>
-            {w.data.nextPayoutAt && <p className="text-sm">{tx("التسوية الجاية:")}{new Date(w.data.nextPayoutAt).toLocaleDateString("ar-EG")}</p>}
+            {w.data.nextPayoutAt && <p className="text-sm">{tx("التسوية الجاية:")}{new Date(w.data.nextPayoutAt).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US")}</p>}
           </section>
           <h2 className="font-bold">{tx("التحويلات")}</h2>
           {(w.data.payouts ?? []).length === 0 ? <p className="text-muted-foreground">{tx("لسه مفيش تحويلات.")}</p> : w.data.payouts.map((p) => (
             <div key={p._id} className="flex items-center justify-between rounded-2xl border border-border bg-card p-3">
-              <div><p className="font-bold">{p.method}</p><p className="text-xs text-muted-foreground">{new Date(p.at).toLocaleDateString("ar-EG")}</p></div>
+              <div><p className="font-bold">{p.method}</p><p className="text-xs text-muted-foreground">{new Date(p.at).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US")}</p></div>
               <div className="text-end"><p className="font-extrabold text-primary">{egp(p.amount)}</p><p className="text-xs">{p.status === "paid" ? tx("اتحوّل") : tx("قيد التحويل")}</p></div>
             </div>))}
         </>}

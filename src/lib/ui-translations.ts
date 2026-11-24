@@ -294,5 +294,13 @@ export const uiEnglish: Record<string, string> = {
   "تعذر الاتصال. راجع الشبكة وحاول تاني.": "Connection failed. Check your network and try again.",
   "الخدمة اتأخرت في الرد. حاول تاني.": "The request timed out. Try again.",
   "مفيش اتصال بالإنترنت. البيانات المعروضة من آخر تحديث.": "Offline. Displayed data is from the last successful update.",
-  "تعذر تنفيذ الطلب. راجع البيانات وحاول تاني.": "Unable to complete the request. Check the details and retry."
+  "تعذر تنفيذ الطلب. راجع البيانات وحاول تاني.": "Unable to complete the request. Check the details and retry.",
+  "عرض الخريطة بيشارك موقع المندوب وعنوان اتصال جهازك مع OpenStreetMap.": "Opening the map shares the rider location and your device IP address with OpenStreetMap.",
+  "عرض الخريطة": "Open map",
+  "خصم بنسبة": "Percentage discount", "توصيل مجاني": "Free delivery", "اشتري ١ وخد ١": "Buy one, get one",
+  "جديدة": "New", "جاري الحل": "In progress", "صنف خلص": "Item sold out", "زحمة جدًا": "Too busy", "المحل هيقفل": "Store closing", "العنوان بعيد": "Address too far", "سبب تاني": "Other reason",
+  "الصنف ده خلص، أبدّله بحاجة تانية؟": "This item is sold out. Would you like a substitute?",
+  "الطلب هيتأخر ١٠ دقايق، معلش.": "Sorry, the order will be delayed by 10 minutes.",
+  "الطلب جاهز وفي الطريق.": "The order is ready and on its way.",
+  "PDF / طباعة": "PDF / Print", "مبالغ معلّقة:": "Pending balance:"
 };

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/app/hours")({
   component: Page,
 });
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const [s, setS] = useState<Schedule | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ function Page() {
   if (!s) return <div className="flex h-full flex-col"><PageHeader title={tx("مواعيد الشغل")} back /><div className="space-y-3 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}</div></div>;
   const setDay = (day: number, p: Partial<Schedule["days"][number]>) => setS({ ...s, days: s.days.map((d) => (d.day === day ? { ...d, ...p } : d)) });
   const open = isOpenAt(s);
-  const save = async () => { setBusy(true); try { await saveSchedule(s); toast.success(tx("المواعيد اتحفظت.")); } catch (e) { toast.error((e as Error).message); } finally { setBusy(false); } };
+  const save = async () => { setBusy(true); try { await saveSchedule(s); toast.success(tx("المواعيد اتحفظت.")); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); } };
   return (
     <div className="flex h-full flex-col">
       <PageHeader title={tx("مواعيد الشغل")} back />
@@ -39,20 +39,20 @@ function Page() {
         <section className="divide-y divide-border rounded-2xl border border-border bg-card">
           {s.days.map((d) => (
             <div key={d.day} className="flex flex-wrap items-center gap-2 p-3">
-              <span className="w-16 font-bold">{DAYS_AR[d.day]}</span>
+              <span className="w-16 font-bold">{tx(DAYS_AR[d.day] ?? "")}</span>
               {d.closed ? <span className="flex-1 text-sm text-destructive">{tx("إجازة")}</span> : <div className="flex flex-1 items-center gap-1" dir="ltr">
-                <Input type="time" value={d.open} onChange={(e) => setDay(d.day, { open: e.target.value })} className="h-10" aria-label={`فتح ${DAYS_AR[d.day]}`} />
+                <Input type="time" value={d.open} onChange={(e) => setDay(d.day, { open: e.target.value })} className="h-10" aria-label={`فتح ${tx(DAYS_AR[d.day] ?? "")}`} />
                 <span>–</span>
-                <Input type="time" value={d.close} onChange={(e) => setDay(d.day, { close: e.target.value })} className="h-10" aria-label={`قفل ${DAYS_AR[d.day]}`} />
+                <Input type="time" value={d.close} onChange={(e) => setDay(d.day, { close: e.target.value })} className="h-10" aria-label={`قفل ${tx(DAYS_AR[d.day] ?? "")}`} />
               </div>}
-              <Switch checked={!d.closed} onCheckedChange={(v) => setDay(d.day, { closed: !v })} aria-label={`شغال يوم ${DAYS_AR[d.day]}`} />
+              <Switch checked={!d.closed} onCheckedChange={(v) => setDay(d.day, { closed: !v })} aria-label={`شغال يوم ${tx(DAYS_AR[d.day] ?? "")}`} />
             </div>))}
         </section>
         <section className="rounded-2xl border border-border bg-card p-4">
           <p className="mb-2 font-bold">{tx("إجازات ومناسبات")}</p>
           <div className="flex gap-2"><Input type="date" value={holiday} onChange={(e) => setHoliday(e.target.value)} className="h-11" aria-label={tx("تاريخ الإجازة")} />
             <Button className="h-11" disabled={!holiday} onClick={() => { if (!s.holidays.includes(holiday)) setS({ ...s, holidays: [...s.holidays, holiday].sort() }); setHoliday(""); }}><Plus /> {tx("ضيف")}</Button></div>
-          <div className="mt-3 flex flex-wrap gap-2">{s.holidays.map((h) => <span key={h} className="flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm">{new Date(h).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}<button aria-label={tx("شيل الإجازة")} onClick={() => setS({ ...s, holidays: s.holidays.filter((x) => x !== h) })}><X className="size-4" /></button></span>)}</div>
+          <div className="mt-3 flex flex-wrap gap-2">{s.holidays.map((h) => <span key={h} className="flex items-center gap-1 rounded-full bg-muted px-3 py-1 text-sm">{new Date(h).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", { day: "numeric", month: "long" })}<button aria-label={tx("شيل الإجازة")} onClick={() => setS({ ...s, holidays: s.holidays.filter((x) => x !== h) })}><X className="size-4" /></button></span>)}</div>
         </section>
         <Button disabled={busy} className="h-12 w-full font-bold" onClick={save}>{tx("احفظ المواعيد")}</Button>
       </div>

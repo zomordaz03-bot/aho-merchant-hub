@@ -15,7 +15,7 @@ export const Route = createFileRoute("/app/share")({
   component: Page,
 });
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const [link, setLink] = useState("");
   const [qr, setQr] = useState("");
   const [name, setName] = useState(tx("محلي"));

@@ -1,6 +1,6 @@
 # Add project specific ProGuard rules here.
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
--keepclassmembers class * { @com.getcapacitor.annotation.PluginMethod <methods>; }
+-keepclassmembers class * { @com.getcapacitor.PluginMethod <methods>; }
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
 -keepattributes RuntimeVisibleAnnotations,AnnotationDefault
 # You can control the set of applied configuration files using the

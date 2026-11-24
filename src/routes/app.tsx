@@ -17,7 +17,7 @@ export const Route = createFileRoute("/app")({ component: AppLayout });
 
 function AppLayout() {
   const navigate = useNavigate();
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
   const [locked, setLocked] = useState(false);
   const [connection, setConnection] = useState("");
   const [ready, setReady] = useState(false);
@@ -28,7 +28,7 @@ function AppLayout() {
     let removeNative: (() => void) | undefined;
     let verifying = false;
     const appState = async (foreground: boolean) => {
-      if (!active) return;
+      if (!active || verifying) return;
       if (!foreground) {
         setResourcesPaused(true);
         if (await getItem("biometric") === "1" && active) setLocked(true);
@@ -60,9 +60,9 @@ function AppLayout() {
       const biometric = await getItem("biometric");
       if (!active) return;
       if (biometric === "1") {
-        setLocked(true); setResourcesPaused(true);
+        verifying = true; setLocked(true); setResourcesPaused(true);
         const unlocked = await biometricVerify(t("unlockDesc"));
-        if (!active) return;
+        verifying = false; if (!active) return;
         setLocked(!unlocked); setResourcesPaused(!unlocked);
       } else setResourcesPaused(false);
       setReady(true);
@@ -74,7 +74,7 @@ function AppLayout() {
       }
       stop = startOrderWatch((list) => toast.success(`طلب جديد وصل (${list.length})`, { action: { label: "عرض", onClick: () => navigate({ to: "/app/orders", search: { order: list[0]?._id } }) }, duration: 10000 }));
       void initPush((order) => navigate({ to: "/app/orders", search: { order } })).catch(() => {});
-    })();
+    })().catch(() => { if (active) void navigate({ to: "/login", replace: true }); });
     return () => { active = false; stop?.(); removeNative?.(); document.removeEventListener("visibilitychange", visibility); window.removeEventListener("order-connection", status); window.removeEventListener("merchant-session-cleared", sessionCleared); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -96,7 +96,7 @@ function AppLayout() {
   );
   return (
     <div className="flex h-dvh flex-col bg-background">
-      {connection && <p role="status" className="bg-destructive/10 px-4 py-2 text-sm text-destructive">{connection}</p>}
+      {connection && <p role="status" className="bg-destructive/10 px-4 py-2 text-sm text-destructive">{tx(connection)}</p>}
       <main className="min-h-0 flex-1"><Outlet /></main>
       <TabBar />
     </div>

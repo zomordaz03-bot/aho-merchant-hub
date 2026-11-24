@@ -18,12 +18,12 @@ const COLS = [
   { title: "جاهز", match: ["ready", "arriving_pickup"], tone: "border-chart-3" },
 ];
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const { data, loading, error, reload } = useStoreData<Order[]>("/store/orders");
   const [busy, setBusy] = useState("");
   const [, tick] = useState(0);
   useEffect(() => { const timer = setInterval(() => tick((n) => n + 1), 60000); return () => clearInterval(timer); }, []);
-  const act = async (id: string, f: () => Promise<unknown>) => { setBusy(id); try { await f(); await reload(); } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); } };
+  const act = async (id: string, f: () => Promise<unknown>) => { setBusy(id); try { await f(); await reload(); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); } };
   const age = (d: string) => Math.max(0, Math.round((Date.now() - Date.parse(d)) / 60000));
   return (
     <div className="flex h-full flex-col">
@@ -33,11 +33,11 @@ function Page() {
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto p-3 md:grid-cols-3">
         {COLS.map((c) => { const list = (data ?? []).filter((o) => c.match.includes(o.status)); return (
           <section key={c.title} className={`flex flex-col rounded-2xl border-t-4 bg-muted/50 p-2 ${c.tone}`}>
-            <h2 className="flex justify-between px-1 pb-2 font-extrabold"><span>{tx(c.title)}</span><span className="rounded-full bg-card px-2 text-sm">{list.length.toLocaleString("ar-EG")}</span></h2>
+            <h2 className="flex justify-between px-1 pb-2 font-extrabold"><span>{tx(c.title)}</span><span className="rounded-full bg-card px-2 text-sm">{list.length.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}</span></h2>
             <div className="space-y-2">{!list.length ? <p className="py-6 text-center text-sm text-muted-foreground">{tx("مفيش")}</p> : list.map((o) => (
               <article key={o._id} className="rounded-xl bg-card p-3 shadow-sm">
-                <div className="flex justify-between"><Link to="/app/order/$id" params={{ id: o._id }} className="font-extrabold text-primary">#{o.orderNumber}</Link><span className={`text-sm font-bold ${age(o.createdAt) > 20 ? "text-destructive" : "text-muted-foreground"}`}>{age(o.createdAt).toLocaleString("ar-EG")} {tx("د")}</span></div>
-                <ul className="my-2 text-sm">{o.items?.map((i, n) => <li key={n}><b>{i.quantity.toLocaleString("ar-EG")}×</b> {i.name}</li>)}</ul>
+                <div className="flex justify-between"><Link to="/app/order/$id" params={{ id: o._id }} className="font-extrabold text-primary">#{o.orderNumber}</Link><span className={`text-sm font-bold ${age(o.createdAt) > 20 ? "text-destructive" : "text-muted-foreground"}`}>{age(o.createdAt).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("د")}</span></div>
+                <ul className="my-2 text-sm">{o.items?.map((i, n) => <li key={n}><b>{i.quantity.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}×</b> {i.name}</li>)}</ul>
                 {c.match.includes("pending") && <Button disabled={busy === o._id} className="h-10 w-full font-bold" onClick={() => act(o._id, () => acceptWithPrep(o._id, 20))}>{tx("ابدأ التجهيز")}</Button>}
                 {c.match.includes("preparing") && <Button disabled={busy === o._id} variant="secondary" className="h-10 w-full font-bold" onClick={() => act(o._id, () => markReady(o._id))}>{tx("جاهز")}</Button>}
               </article>))}</div>

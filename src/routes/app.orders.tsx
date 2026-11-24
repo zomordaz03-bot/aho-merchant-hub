@@ -15,7 +15,7 @@ export const Route = createFileRoute("/app/orders")({
   component: Page,
 });
 function Page() {
-  const { tx } = useI18n();
+  const { tx, lang } = useI18n();
   const { t } = useI18n();
   const { order } = Route.useSearch();
   const { data, loading, error, reload } = useStoreData<Order[]>("/store/orders");
@@ -25,7 +25,7 @@ function Page() {
     if (a === "reject") { setRejectId(id); return; }
     setBusy(id);
     try { await orderAction(id, a); toast.success(a === "accept" ? tx("تم قبول الطلب.") : tx("تم رفض الطلب.")); await reload(); }
-    catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
+    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(null); }
   };
   return (
     <StoreScreen title={t("orders")} loading={loading} hasData={data !== null} error={error} onReload={reload}>
@@ -38,10 +38,10 @@ function Page() {
                 <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">{tx(STATUS_AR[x.status] ?? x.status)}</span>
               </div>
               <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-                {x.items?.map((i, n) => <li key={n}>{i.quantity.toLocaleString("ar-EG")} × {i.name}</li>)}
+                {x.items?.map((i, n) => <li key={n}>{i.quantity.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} × {i.name}</li>)}
               </ul>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-sm">
-                <span>{new Date(x.createdAt).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })}</span>
+                <span>{new Date(x.createdAt).toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
                 <span className="text-base font-extrabold text-primary">{egp(x.total)}</span>
               </div>
               <Link to="/app/order/$id" params={{ id: x._id }} className="mt-3 flex h-11 items-center justify-center rounded-xl bg-muted text-sm font-bold text-primary">{tx("التفاصيل وتتبع المندوب")}</Link>
