@@ -20,8 +20,15 @@ function Page() {
   const { t } = useI18n();
   const { data, loading, error, reload } = useStoreData<ProProduct[]>("/store/products");
   const [order, setOrder] = useState<string[] | null>(null);
-  const list = data ? (order ? order.map((id) => data.find((p) => p._id === id)!).filter(Boolean) : sortProducts(data)) : [];
-  const shift = async (i: number, dir: -1 | 1) => { const n = move(list.map((p) => p._id), i, dir); setOrder(n); try { await saveOrder(n); } catch { toast.error("الترتيب هيتحفظ أول ما السيرفر يفعّل الخدمة."); } };
+  const list = data ? (order ? order.flatMap((id) => { const p = data.find((item) => item._id === id); return p ? [p] : []; }) : sortProducts(data)) : [];
+  const [sorting, setSorting] = useState(false);
+  const shift = async (i: number, dir: -1 | 1) => {
+    if (sorting) return;
+    const previous = order;
+    const n = move(list.map((p) => p._id), i, dir); setOrder(n); setSorting(true);
+    try { await saveOrder(n); } catch { setOrder(previous); toast.error(t("sortFailed")); }
+    finally { setSorting(false); }
+  };
   const badge = async (p: ProProduct, b: Badge) => { const cur = p.badges ?? []; const next = cur.includes(b) ? cur.filter((x) => x !== b) : [...cur, b]; try { await setBadges(p._id, next); await reload(); } catch (e) { toast.error((e as Error).message); } };
   const outToday = async (p: ProProduct) => { setBusy(p._id); try { await outUntilTomorrow(p._id); setOver((o) => ({ ...o, [p._id]: false })); toast.success(`«${p.name}» هيرجع متاح بكرة الصبح.`); } catch (e) { toast.error((e as Error).message); } finally { setBusy(null); } };
   const [over, setOver] = useState<Record<string, boolean>>({});
@@ -40,14 +47,14 @@ function Page() {
     if (code) toast.success(`${t("scanned")}: ${code}`);
   };
   return (
-    <StoreScreen title={t("products")} loading={loading} error={error} onReload={reload}
+    <StoreScreen title={t("products")} loading={loading} hasData={data !== null} error={error} onReload={reload}
       action={<div className="flex gap-1"><Button size="icon" className="size-11 bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90" aria-label="إضافة منتج" onClick={() => openForm(null)}><Plus /></Button><Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label={t("scan")} onClick={onScan}><ScanLine /></Button></div>}>
       <ProductForm product={edit} open={open} onOpenChange={setOpen} onSaved={() => { setOver({}); setOrder(null); reload(); }} />
       {!data?.length ? <div className="space-y-3"><Empty text="مفيش منتجات لسه." /><Button className="h-12 w-full" onClick={() => openForm(null)}><Plus /> أضف أول منتج</Button></div> : (
         <div className="space-y-3">
           {list.map((x, i) => (
             <article key={x._id} className="rounded-2xl border border-border bg-card p-3 shadow-sm"><div className="flex items-center gap-3">
-              <div className="flex flex-col"><button type="button" aria-label="لفوق" disabled={i === 0} className="disabled:opacity-30" onClick={() => shift(i, -1)}><ChevronUp className="size-5" /></button><button type="button" aria-label="لتحت" disabled={i === list.length - 1} className="disabled:opacity-30" onClick={() => shift(i, 1)}><ChevronDown className="size-5" /></button></div>
+              <div className="flex flex-col"><Button variant="ghost" size="icon" type="button" aria-label="لفوق" disabled={sorting || i === 0} onClick={() => shift(i, -1)}><ChevronUp className="size-5" /></Button><Button variant="ghost" size="icon" type="button" aria-label="لتحت" disabled={sorting || i === list.length - 1} onClick={() => shift(i, 1)}><ChevronDown className="size-5" /></Button></div>
               {(x.image || x.images?.[0]) && <img src={x.image || x.images?.[0]} alt={x.name} className="size-16 rounded-xl object-cover" />}
               <button type="button" className="min-w-0 flex-1 text-start" onClick={() => openForm(x)} aria-label={`تعديل ${x.name}`}>
                 <p className="truncate font-bold">{x.name}</p>

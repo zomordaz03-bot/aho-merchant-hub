@@ -34,7 +34,7 @@ function Page() {
     { icon: Package, label: "المنتجات", value: (p.data?.length ?? 0).toLocaleString("ar-EG") },
   ];
   return (
-    <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
+    <StoreScreen title={t("dashboard")} loading={o.loading || p.loading} hasData={o.data !== null && p.data !== null} error={o.error || p.error} onReload={() => { void o.reload(); void p.reload(); }}>
       {(() => { const r = dailyReport((o.data ?? []) as ReportOrder[]); return (
         <Link to="/app/reports" className="mb-4 flex items-center gap-3 rounded-2xl bg-brand p-4 text-brand-foreground shadow-brand">
           <BarChart3 className="size-8 text-brand-accent" />

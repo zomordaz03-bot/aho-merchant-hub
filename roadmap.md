@@ -1,4 +1,6 @@
 # Roadmap
+- [ ] Audit and repair the uploaded security/UX report: session storage, authenticated deletion, upload validation, single-order reads, resume lock, screen protection, polling/errors, honest unavailable states, translations, rejection dialog, version/build consistency and regression checks.
+- [ ] External-server authorization, deletion reauthentication/audit/revocation and upload decoding need the Aho server owner; background push and iOS protection need native-device verification before enabling.
 - [x] Update the previous GitHub handoff to final 1.0.6 screens and platform/publishing instructions; nine updates verified on main at f632df8, all 38 tests passed, history preserved and signing secrets/build output excluded.
 - [x] Restore bundled merchant screens, single sign-in and safe local app links; 31 tests pass. Live server reads, five viewport sizes, product form dismissal, settings back, session reload and logout guard verified with test-only CORS forwarding (preview origins are denied by Aho; native origins are allowed).
 - [ ] Build and verify the converted Android test APK: Android SDK/JDK and compiled client output are unavailable in this session; physical-device back/app-link checks await the built app.

@@ -1,8 +1,10 @@
 import { APP_CONFIG } from "@/config/app";
 import { getItem, setItem, removeItem } from "./storage";
 import { DEMO_TOKEN, demoApi } from "./demo";
+import { ApiError, responseError, timedFetch } from "./api-error";
+import { prepareImage } from "./image-validation";
 
-export class SessionExpired extends Error {}
+export class SessionExpired extends ApiError { constructor() { super("session", 401, "الجلسة انتهت. سجّل دخولك تاني."); } }
 
 type Session = { user?: unknown; tokens?: { accessToken?: string; refreshToken?: string } };
 async function readSession(): Promise<Session | null> {
@@ -16,7 +18,7 @@ function refresh(s: Session) {
   inflight ??= (async () => {
     const rt = s.tokens?.refreshToken;
     if (!rt) return "invalid" as const;
-    const res = await fetch(`${APP_CONFIG.apiBase}/auth/refresh`, {
+    const res = await timedFetch(`${APP_CONFIG.apiBase}/auth/refresh`, {
       method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: rt }),
     }).catch(() => null);
     if (!res) return "offline" as const;
@@ -25,6 +27,8 @@ function refresh(s: Session) {
     const tokens = j?.data?.tokens ?? j?.tokens ?? j?.data ?? j;
     if (!res.ok || !tokens?.accessToken) return "offline" as const;
     const next = { ...s, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken ?? rt } };
+    const current = await readSession();
+    if (current?.tokens?.refreshToken !== rt) return "invalid" as const;
     await setItem("session", JSON.stringify(next));
     return next;
   })().finally(() => { inflight = null; });
@@ -49,15 +53,17 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
     s = r;
   };
   if (expiresSoon(s.tokens.accessToken)) await renew();
-  const call = (tok: string) => fetch(`${APP_CONFIG.apiBase}${path}`, {
+  if (!path.startsWith("/store/") && !path.startsWith("/auth/")) throw new Error("Invalid merchant API path");
+  const call = (tok: string) => timedFetch(`${APP_CONFIG.apiBase}${path}`, {
     ...init, credentials: "include",
-    headers: { "content-type": "application/json", authorization: `Bearer ${tok}`, ...(init.headers || {}) },
-  }).catch(() => { throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني."); });
+    headers: { ...Object.fromEntries(new Headers(init.headers)), "content-type": "application/json", authorization: `Bearer ${tok}` },
+  });
   const token = () => { const value = s?.tokens?.accessToken; if (!value) throw new SessionExpired(); return value; };
   let res = await call(token());
   if (res.status === 401) { await renew(); res = await call(token()); }
   const j = await res.json().catch(() => ({}));
-  if (!res.ok || j?.ok === false) throw new Error(j?.error?.message || j?.message || "تعذر تحميل البيانات. حاول تاني.");
+  if (res.status === 401) { await removeItem("session"); throw new SessionExpired(); }
+  if (!res.ok || j?.ok === false) throw responseError(res.status);
   return (j?.data ?? j) as T;
 }
 
@@ -81,22 +87,33 @@ export const STATUS_AR: Record<string, string> = {
   on_the_way: "في الطريق", delivered: "اتسلّم", cancelled: "ملغي", rejected: "مرفوض",
 };
 
-/** Merchant account deletion on the shared server (same flow as aho-eg.com/delete-account). */
+/** The server must bind deletion and cancellation to the bearer identity and verify the password. */
 export type DeletionTicket = { requestId: string; receipt: string };
-async function publicPost<T>(path: string, body: unknown): Promise<T> {
-  const res = await fetch(`${APP_CONFIG.apiBase}/public/account-deletion${path}`, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
-  }).catch(() => { throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني."); });
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok || j?.ok === false) throw new Error(j?.message || j?.error?.message || "تعذر إرسال الطلب. حاول تاني.");
-  return (j?.data ?? {}) as T;
+export const requestDeletion = (reason: string, password: string) => {
+  if (!password.trim()) throw new Error("اكتب كلمة المرور لتأكيد هويتك.");
+  return storeApi<{ status: string; requestId?: string; receipt?: string; executionDays?: number }>("/store/account-deletion", {
+    method: "POST", body: JSON.stringify({ reason, password }),
+  });
+};
+export const cancelDeletion = (t: DeletionTicket) => storeApi<{ status: string }>("/store/account-deletion/cancel", { method: "POST", body: JSON.stringify(t) });
+export async function logoutMerchant() {
+  const s = await readSession();
+  let revoked = false;
+  try {
+    if (s?.tokens?.accessToken && s.tokens.accessToken !== DEMO_TOKEN) {
+      const res = await timedFetch(`${APP_CONFIG.apiBase}/auth/logout`, { method: "POST", credentials: "include",
+        headers: { "content-type": "application/json", authorization: `Bearer ${s.tokens.accessToken}` },
+        body: JSON.stringify({ refreshToken: s.tokens.refreshToken }) });
+      revoked = res.ok;
+    }
+  } catch { /* Local logout must work even when the server cannot revoke. */ }
+  finally { await Promise.all(["session", "biometric", "inbox", "pushToken", "deletionTicket"].map(removeItem)); }
+  return revoked;
 }
-export const requestDeletion = (phone: string, reason: string) =>
-  publicPost<{ status: string; requestId?: string; receipt?: string; executionDays?: number }>("", { role: "merchant", phone, reason });
-export const cancelDeletion = (t: DeletionTicket) => publicPost<{ status: string }>("/cancel", t);
-
-export const orderAction = (id: string, action: "accept" | "reject") =>
-  storeApi<{ status: string }>(`/store/orders/${id}/${action}`, { method: "POST", body: "{}" });
+export const orderAction = (id: string, action: "accept" | "reject") => {
+  if (action === "reject") throw new Error("اختار سبب رفض الطلب.");
+  return storeApi<{ status: string }>(`/store/orders/${encodeURIComponent(id)}/accept`, { method: "POST", body: "{}" });
+};
 export const setProductAvailable = (id: string, isAvailable: boolean) =>
   storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
 
@@ -114,10 +131,9 @@ export const updateProduct = (id: string, p: Partial<ProductInput>) => storeApi<
 export const deleteProduct = (id: string) => storeApi<unknown>(`/store/products/${id}`, { method: "DELETE" });
 /** Uploads a photo via POST /store/uploads (JSON data URL); returns the stored URL. */
 export async function uploadImage(file: File, kind: "product" | "handover" | "logo" | "cover"): Promise<string> {
-  if (file.size > 8 * 1024 * 1024) throw new Error("الصورة كبيرة جدًا. اختار صورة أقل من ٨ ميجا.");
-  const dataUrl = await new Promise<string>((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = bad; r.readAsDataURL(file); });
-  const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind, fileName: file.name, contentType: file.type, data: dataUrl }) });
-  if (!r?.url) throw new Error("تعذر رفع الصورة، حاول مرة أخرى");
+  const prepared = await prepareImage(file);
+  const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind, ...prepared }) });
+  if (!r?.url || new URL(r.url).protocol !== "https:") throw new Error("تعذر رفع الصورة، حاول مرة أخرى");
   return r.url;
 }
 export const uploadProductImage = (file: File) => uploadImage(file, "product");
@@ -128,9 +144,7 @@ export type OrderDetail = Order & {
   subtotal?: number; deliveryFee?: number; address?: { label?: string; line1?: string; zoneNameAr?: string };
   statusHistory?: { status: string; at: string }[]; acceptedAt?: string; readyAt?: string; pickedUpAt?: string; deliveredAt?: string;
 };
-export const getOrder = (id: string) => storeApi<OrderDetail[]>("/store/orders").then((l) => {
-  const o = l.find((x) => x._id === id); if (!o) throw new Error("الطلب ده مش موجود."); return o;
-});
+export const getOrder = (id: string) => storeApi<OrderDetail>(`/store/orders/${encodeURIComponent(id)}`);
 /** Rider position for an order; needs GET /store/orders/:id/tracking on the server. */
 export const getTracking = (id: string) => storeApi<{ rider?: Rider; location?: { lat: number; lng: number }; etaMinutes?: number; status?: string }>(`/store/orders/${id}/tracking`);
 export const markReady = (id: string) => storeApi<{ status: string }>(`/store/orders/${id}/ready`, { method: "POST", body: "{}" });

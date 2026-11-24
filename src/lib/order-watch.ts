@@ -1,6 +1,7 @@
-import { storeApi, type Order } from "./api";
+import { type Order } from "./api";
 import { getItem, setItem } from "./storage";
 import { getInbox, saveInbox, isNative } from "./native";
+import { subscribeResource } from "./store-resource";
 import { shouldRing } from "./merchant-extras";
 
 /** Returns pending orders not seen before. First run only records ids (no alert flood). */
@@ -21,20 +22,22 @@ function beep() {
       g.gain.setValueAtTime(0.4, ctx.currentTime + t); g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + t + 0.3);
       o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
     });
+    setTimeout(() => void ctx.close(), 1200);
   } catch { /* */ }
 }
 
 /** Direct-from-server watcher: polls orders while the app is open and alerts on new ones. */
-export function startOrderWatch(onNew: (orders: Order[]) => void, intervalMs = 15000) {
+export function startOrderWatch(onNew: (orders: Order[]) => void) {
   let seen: Set<string> | null = null;
   let stopped = false;
   let ringing = false;
   const alarm = window.setInterval(() => { if (ringing && !document.hidden) beep(); }, 4000);
-  const tick = async () => {
-    if (stopped || document.hidden || (await getItem("notificationsEnabled")) !== "1") return;
+  let processing = false;
+  const tick = async (orders: Order[]) => {
+    if (stopped || processing || document.hidden || (await getItem("notificationsEnabled")) !== "1") { ringing = false; return; }
+    processing = true;
     try {
-      const res = await storeApi<{ data?: Order[] } | Order[]>("/store/orders");
-      const orders = Array.isArray(res) ? res : res.data ?? [];
+
       const { fresh, next } = diffNewPending(orders, seen);
       seen = next;
       ringing = shouldRing(orders, (await getItem("loudAlarm")) !== "0" && (await getItem("sound")) !== "0");
@@ -47,10 +50,13 @@ export function startOrderWatch(onNew: (orders: Order[]) => void, intervalMs = 1
       list.forEach((o) => inbox.unshift({ id: `poll-${o._id}`, title: "طلب جديد", body: `طلب رقم ${o.orderNumber}`, date: new Date().toISOString(), read: false, orderId: o._id }));
       await saveInbox(inbox);
       onNew(list);
-    } catch { /* offline or session issue: retry next tick */ }
+    } catch { ringing = false; } finally { processing = false; }
   };
-  void tick();
-  const id = window.setInterval(tick, intervalMs);
-  return () => { stopped = true; window.clearInterval(id); window.clearInterval(alarm); };
+  const unsubscribe = subscribeResource("/store/orders", (s) => {
+    if (s.error) ringing = false;
+    window.dispatchEvent(new CustomEvent("order-connection", { detail: s.error?.message ?? "" }));
+    if (!s.error && Array.isArray(s.data)) void tick(s.data as Order[]);
+  });
+  return () => { stopped = true; unsubscribe(); window.clearInterval(alarm); };
 }
 export { setItem };

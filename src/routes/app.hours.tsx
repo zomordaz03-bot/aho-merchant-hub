@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
-import { DAYS_AR, defaultSchedule, getSchedule, isOpenAt, saveSchedule, type Schedule } from "@/lib/merchant-pro";
+import { DAYS_AR, getSchedule, isOpenAt, saveSchedule, type Schedule } from "@/lib/merchant-pro";
 
 export const Route = createFileRoute("/app/hours")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "مواعيد الشغل — أهو للتجار" }, { name: "description", content: "مواعيد فتح وقفل المحل والإجازات." }, { property: "og:title", content: "مواعيد الشغل — أهو للتجار" }, { property: "og:description", content: "مواعيد فتح وقفل المحل والإجازات." }] }),
@@ -18,7 +18,9 @@ function Page() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [holiday, setHoliday] = useState("");
-  useEffect(() => { getSchedule().then((v) => setS(v?.days ? v : defaultSchedule())).catch(() => { setS(defaultSchedule()); setNote("المواعيد هتتحفظ على السيرفر أول ما خدمة المواعيد تتفعّل."); }); }, []);
+  const load = () => { setNote(""); void getSchedule().then((v) => { if (!v?.days?.length) throw new Error("تعذر تحميل مواعيد المحل."); setS(v); }).catch((e) => setNote((e as Error).message)); };
+  useEffect(load, []);
+  if (note && !s) return <div className="flex h-full flex-col"><PageHeader title="مواعيد الشغل" back /><div role="alert" className="space-y-4 p-6 text-center"><p>{note}</p><Button onClick={load}>إعادة المحاولة</Button></div></div>;
   if (!s) return <div className="flex h-full flex-col"><PageHeader title="مواعيد الشغل" back /><div className="space-y-3 p-4">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-2xl" />)}</div></div>;
   const setDay = (day: number, p: Partial<Schedule["days"][number]>) => setS({ ...s, days: s.days.map((d) => (d.day === day ? { ...d, ...p } : d)) });
   const open = isOpenAt(s);

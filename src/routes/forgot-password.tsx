@@ -82,7 +82,7 @@ function Forgot() {
               </label>
               <label className="block text-sm font-semibold">{t("confirmPassword")}
                 <div className="relative">
-                  <input className={`${{inputCls}} pe-12`} type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} disabled={busy} />
+                  <input className={`${inputCls} pe-12`} type={show ? "text" : "password"} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} disabled={busy} />
                   <Button type="button" variant="ghost" size="icon" className="absolute bottom-1.5 end-1.5 size-9 text-primary hover:bg-primary/10 [&_svg]:size-5" onClick={() => setShow((v) => !v)} aria-pressed={show} aria-label={t("togglePass")}>{show ? <EyeOff /> : <Eye />}</Button>
                 </div>
               </label>

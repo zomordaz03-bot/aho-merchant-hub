@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { storeApi, SessionExpired } from "@/lib/api";
+import { SessionExpired } from "@/lib/api";
+import { subscribeResource, refreshResource } from "@/lib/store-resource";
 
 export function useStoreData<T>(path: string) {
   const navigate = useNavigate();
@@ -8,13 +9,11 @@ export function useStoreData<T>(path: string) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
-    setLoading(true); setError("");
-    try { setData(await storeApi<T>(path)); }
-    catch (e) {
-      if (e instanceof SessionExpired) { navigate({ to: "/login", replace: true }); return; }
-      setError(typeof navigator !== "undefined" && !navigator.onLine ? "مفيش اتصال بالإنترنت. اتأكد من الشبكة وحاول تاني." : (e as Error).message);
-    } finally { setLoading(false); }
-  }, [path, navigate]);
-  useEffect(() => { void load(); }, [load]);
+    await refreshResource(path);
+  }, [path]);
+  useEffect(() => subscribeResource(path, (s) => {
+    setData(s.data as T | null); setError(s.error?.message ?? ""); setLoading(s.loading);
+    if (s.error instanceof SessionExpired) void navigate({ to: "/login", replace: true });
+  }), [path, navigate]);
   return { data, error, loading, reload: load };
 }

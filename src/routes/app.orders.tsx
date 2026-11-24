@@ -24,7 +24,7 @@ function Page() {
     catch (e) { toast.error((e as Error).message); } finally { setBusy(null); }
   };
   return (
-    <StoreScreen title={t("orders")} loading={loading} error={error} onReload={reload}>
+    <StoreScreen title={t("orders")} loading={loading} hasData={data !== null} error={error} onReload={reload}>
       {!data?.length ? <Empty text="مفيش طلبات لسه." /> : (
         <div className="space-y-3">
           {data.map((x) => (

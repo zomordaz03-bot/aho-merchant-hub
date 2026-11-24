@@ -11,7 +11,7 @@ import { getItem, setItem, removeItem } from "@/lib/storage";
 import { biometricAvailable, biometricVerify, setOrderNotifications, tap } from "@/lib/native";
 import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app";
-import { requestDeletion, cancelDeletion, type DeletionTicket } from "@/lib/api";
+import { requestDeletion, cancelDeletion, logoutMerchant, type DeletionTicket } from "@/lib/api";
 
 export const Route = createFileRoute("/app/settings")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
@@ -60,9 +60,11 @@ function Settings() {
   };
   const logout = async () => {
     try { await setOrderNotifications(false, () => {}); } catch { toast.error("تعذر إيقاف إشعارات الجهاز. اقفلها من إعدادات الموبايل."); }
-    await Promise.all(["session", "biometric", "inbox", "pushToken"].map(removeItem));
+    const revoked = await logoutMerchant();
+    if (!revoked) toast.warning(t("revokeWarning"));
     navigate({ to: "/login", replace: true });
   };
+  const [password, setPassword] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
@@ -70,10 +72,8 @@ function Settings() {
   const deleteAccount = async () => {
     setBusy(true); setResult(null);
     try {
-      const raw = await getItem("session");
-      const phone = raw ? (JSON.parse(raw)?.user?.phone as string | undefined) : undefined;
-      if (!phone) { setResult({ ok: false, text: "مش لاقيين رقم موبايل الحساب. سجّل خروج وادخل تاني وجرّب." }); return; }
-      const r = await requestDeletion(phone.replace(/^\+20/, "0"), reason.trim());
+      const r = await requestDeletion(reason.trim(), password);
+      setPassword("");
       if (r.requestId && r.receipt) { const tk = { requestId: r.requestId, receipt: r.receipt }; setTicket(tk); await setItem("deletionTicket", JSON.stringify(tk)); }
       const days = r.executionDays ?? 7;
       setResult({ ok: true, text: `تم استلام طلب حذف حسابك. هيتحذف الحساب وبياناته نهائيًا خلال ${days.toLocaleString("ar-EG")} أيام، وتقدر تلغي الطلب قبلها.` });
@@ -138,7 +138,7 @@ function Settings() {
           <Row icon={<Trash2 />} label={t("deleteAccount")} danger onClick={() => setDel(true)} />
         </Group>
       </div>
-      <AlertDialog open={del} onOpenChange={(o) => { if (!busy) { setDel(o); if (!o) setResult(null); } }}>
+      <AlertDialog open={del} onOpenChange={(o) => { if (!busy) { setDel(o); if (!o) { setResult(null); setPassword(""); } } }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteAccount")}</AlertDialogTitle>
@@ -156,7 +156,7 @@ function Settings() {
               <button onClick={logout} className="h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t("logout")}</button>
             </>) : (<>
               <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>
-              <button disabled={busy} onClick={deleteAccount} className="h-11 rounded-xl bg-destructive px-4 font-bold text-destructive-foreground disabled:opacity-60">{busy ? "جاري الإرسال…" : "تأكيد الحذف"}</button>
+              <Button disabled={busy || !password.trim()} onClick={deleteAccount} className="h-11 rounded-xl bg-destructive px-4 font-bold text-destructive-foreground disabled:opacity-60">{busy ? t("loading") : t("confirm")}</Button>
             </>)}
           </AlertDialogFooter>
         </AlertDialogContent>

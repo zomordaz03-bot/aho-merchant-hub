@@ -67,6 +67,7 @@ export async function merchantLogin(identifier: string, password: string) {
   if (password.length < 6) throw new AuthError("كلمة المرور قصيرة. اتأكد إنك كتبتها كاملة.");
   const data = await post<LoginData>("/auth/login", { ...idField(id), password });
   if (data.user?.role !== "store") throw new AuthError("الحساب ده مش حساب تاجر. استخدم بيانات حساب محلك.");
+  if (!data.tokens?.accessToken || !data.tokens?.refreshToken) throw new AuthError("تعذر حفظ جلسة الدخول. حاول تاني.");
   await setItem("session", JSON.stringify({ user: data.user, tokens: data.tokens, at: Date.now() }));
   return data.user;
 }
