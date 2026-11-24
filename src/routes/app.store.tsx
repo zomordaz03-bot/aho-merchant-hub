@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, Camera, Store } from "lucide-react";
@@ -16,57 +17,59 @@ export const Route = createFileRoute("/app/store")({
 });
 
 function Page() {
+  const { tx } = useI18n();
   const router = useRouter();
-  const { data, loading, reload } = useStoreData<StoreProfile>("/store/profile");
+  const { data, loading, error, reload } = useStoreData<StoreProfile>("/store/profile");
   const [f, setF] = useState({ name: "", description: "", address: "", phone: "", deliveryFee: "", minOrder: "", etaMinutes: "", categories: "", isOpen: true, logo: "", cover: "" });
   const [busy, setBusy] = useState("");
   useEffect(() => { if (data) setF({ name: data.name ?? "", description: data.description ?? "", address: data.address ?? "", phone: data.phone ?? "", deliveryFee: data.deliveryFee != null ? String(data.deliveryFee / 100) : "", minOrder: data.minOrder != null ? String(data.minOrder / 100) : "", etaMinutes: data.etaMinutes != null ? String(data.etaMinutes) : "", categories: (data.categories ?? []).join("، "), isOpen: data.isOpen ?? true, logo: data.logo ?? "", cover: data.cover ?? "" }); }, [data]);
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
-  const pick = (kind: "logo" | "cover") => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const file = i.files?.[0]; if (!file) return; setBusy(kind); try { set({ [kind]: await uploadImage(file, kind) }); toast.success("الصورة اترفعت. اضغط حفظ."); } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); } }; i.click(); };
+  const pick = (kind: "logo" | "cover") => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const file = i.files?.[0]; if (!file) return; setBusy(kind); try { set({ [kind]: await uploadImage(file, kind) }); toast.success(tx("الصورة اترفعت. اضغط حفظ.")); } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); } }; i.click(); };
   const money = (v: string) => { const n = Number(v.replace(",", ".")); return v.trim() && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined; };
   const save = async () => {
-    if (f.name.trim().length < 2) { toast.error("اكتب اسم المحل."); return; }
+    if (f.name.trim().length < 2) { toast.error(tx("اكتب اسم المحل.")); return; }
     setBusy("save");
     try {
       await updateProfile({ name: f.name.trim(), description: f.description.trim(), address: f.address.trim(), isOpen: f.isOpen, deliveryFee: money(f.deliveryFee), minOrder: money(f.minOrder), etaMinutes: Number(f.etaMinutes) || undefined, categories: f.categories.split(/[،,]/).map((c) => c.trim()).filter(Boolean), logo: f.logo || undefined, cover: f.cover || undefined });
-      toast.success("بيانات المحل اتحفظت."); await reload();
+      toast.success(tx("بيانات المحل اتحفظت.")); await reload();
     } catch (e) { toast.error((e as Error).message); } finally { setBusy(""); }
   };
   const field = (label: string, el: ReactNode) => <label className="block space-y-1"><span className="text-sm font-bold">{label}</span>{el}</label>;
   return (
     <div className="flex h-full flex-col">
       <header className="safe-top flex items-center gap-2 border-b-4 border-brand-accent bg-brand px-2 py-2 text-brand-foreground shadow-brand">
-        <Button variant="ghost" size="icon" aria-label="رجوع" onClick={() => router.history.back()} className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground"><ArrowRight /></Button>
-        <h1 className="flex-1 text-lg font-bold">بيانات المحل</h1>
+        <Button variant="ghost" size="icon" aria-label={tx("رجوع")} onClick={() => router.history.back()} className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground"><ArrowRight /></Button>
+        <h1 className="flex-1 text-lg font-bold">{tx("بيانات المحل")}</h1>
       </header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 pb-8">
-        {loading && !data ? <Skeleton className="h-64 w-full rounded-2xl" /> : <>
+        {error && <p role="alert" className="text-destructive">{tx(error)} <Button onClick={reload}>{tx("إعادة المحاولة")}</Button></p>}
+        {!data ? <Skeleton className="h-64 w-full rounded-2xl" /> : <>
           <div className="relative">
-            <button type="button" onClick={() => pick("cover")} className="block h-36 w-full overflow-hidden rounded-2xl bg-muted" aria-label="تغيير صورة الغلاف">
-              {f.cover ? <img src={f.cover} alt="غلاف المحل" className="size-full object-cover" /> : <span className="grid size-full place-items-center text-sm text-muted-foreground"><Camera /> صورة الغلاف</span>}
+            <button type="button" onClick={() => pick("cover")} className="block h-36 w-full overflow-hidden rounded-2xl bg-muted" aria-label={tx("تغيير صورة الغلاف")}>
+              {f.cover ? <img src={f.cover} alt={tx("غلاف المحل")} className="size-full object-cover" /> : <span className="grid size-full place-items-center text-sm text-muted-foreground"><Camera /> {tx("صورة الغلاف")}</span>}
             </button>
-            <button type="button" onClick={() => pick("logo")} className="absolute -bottom-8 start-4 size-20 overflow-hidden rounded-2xl border-4 border-card bg-accent shadow" aria-label="تغيير لوجو المحل">
-              {f.logo ? <img src={f.logo} alt="لوجو المحل" className="size-full object-cover" /> : <Store className="m-auto size-8 text-accent-foreground" />}
+            <button type="button" onClick={() => pick("logo")} className="absolute -bottom-8 start-4 size-20 overflow-hidden rounded-2xl border-4 border-card bg-accent shadow" aria-label={tx("تغيير لوجو المحل")}>
+              {f.logo ? <img src={f.logo} alt={tx("لوجو المحل")} className="size-full object-cover" /> : <Store className="m-auto size-8 text-accent-foreground" />}
             </button>
-            {busy === "logo" || busy === "cover" ? <span className="absolute end-3 top-3 rounded-full bg-card px-3 py-1 text-xs font-bold">بيرفع الصورة...</span> : null}
+            {busy === "logo" || busy === "cover" ? <span className="absolute end-3 top-3 rounded-full bg-card px-3 py-1 text-xs font-bold">{tx("بيرفع الصورة...")}</span> : null}
           </div>
           <div className="flex items-center justify-between rounded-2xl border border-border bg-card p-4 pt-10">
-            <div><p className="font-bold">{f.isOpen ? "المحل مفتوح" : "المحل مقفول"}</p><p className="text-xs text-muted-foreground">لما تقفل المحل العملاء مش هيقدروا يطلبوا.</p></div>
-            <Switch checked={f.isOpen} onCheckedChange={(v) => set({ isOpen: v })} aria-label="المحل مفتوح" />
+            <div><p className="font-bold">{f.isOpen ? tx("المحل مفتوح") : tx("المحل مقفول")}</p><p className="text-xs text-muted-foreground">{tx("لما تقفل المحل العملاء مش هيقدروا يطلبوا.")}</p></div>
+            <Switch checked={f.isOpen} onCheckedChange={(v) => set({ isOpen: v })} aria-label={tx("المحل مفتوح")} />
           </div>
           <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-            {field("اسم المحل", <Input value={f.name} onChange={(e) => set({ name: e.target.value })} className="h-12" />)}
-            {field("وصف المحل", <Textarea value={f.description} onChange={(e) => set({ description: e.target.value })} rows={3} />)}
-            {field("العنوان", <Input value={f.address} onChange={(e) => set({ address: e.target.value })} className="h-12" />)}
-            {field("رقم التليفون", <Input value={f.phone} disabled dir="ltr" className="h-12 text-end" />)}
-            {field("الأقسام (افصل بينها بفاصلة)", <Input value={f.categories} onChange={(e) => set({ categories: e.target.value })} className="h-12" placeholder="برجر، مشروبات" />)}
+            {field(tx("اسم المحل"), <Input value={f.name} onChange={(e) => set({ name: e.target.value })} className="h-12" />)}
+            {field(tx("وصف المحل"), <Textarea value={f.description} onChange={(e) => set({ description: e.target.value })} rows={3} />)}
+            {field(tx("العنوان"), <Input value={f.address} onChange={(e) => set({ address: e.target.value })} className="h-12" />)}
+            {field(tx("رقم التليفون"), <Input value={f.phone} disabled dir="ltr" className="h-12 text-end" />)}
+            {field(tx("الأقسام (افصل بينها بفاصلة)"), <Input value={f.categories} onChange={(e) => set({ categories: e.target.value })} className="h-12" placeholder={tx("برجر، مشروبات")} />)}
             <div className="grid grid-cols-3 gap-2">
-              {field("التوصيل (ج.م)", <Input inputMode="decimal" value={f.deliveryFee} onChange={(e) => set({ deliveryFee: e.target.value })} className="h-12" />)}
-              {field("أقل طلب (ج.م)", <Input inputMode="decimal" value={f.minOrder} onChange={(e) => set({ minOrder: e.target.value })} className="h-12" />)}
-              {field("التجهيز (دقيقة)", <Input inputMode="numeric" value={f.etaMinutes} onChange={(e) => set({ etaMinutes: e.target.value })} className="h-12" />)}
+              {field(tx("التوصيل (ج.م)"), <Input inputMode="decimal" value={f.deliveryFee} onChange={(e) => set({ deliveryFee: e.target.value })} className="h-12" />)}
+              {field(tx("أقل طلب (ج.م)"), <Input inputMode="decimal" value={f.minOrder} onChange={(e) => set({ minOrder: e.target.value })} className="h-12" />)}
+              {field(tx("التجهيز (دقيقة)"), <Input inputMode="numeric" value={f.etaMinutes} onChange={(e) => set({ etaMinutes: e.target.value })} className="h-12" />)}
             </div>
           </div>
-          <Button disabled={!!busy} onClick={save} className="h-12 w-full text-base font-bold">{busy === "save" ? "بيحفظ..." : "حفظ بيانات المحل"}</Button>
+          <Button disabled={!!busy || !!error} onClick={save} className="h-12 w-full text-base font-bold">{busy === "save" ? tx("بيحفظ...") : tx("حفظ بيانات المحل")}</Button>
         </>}
       </div>
     </div>

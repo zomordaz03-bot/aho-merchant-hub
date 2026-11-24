@@ -8,6 +8,7 @@ import { useI18n } from "@/lib/i18n";
 
 /** Shared blue header with the AHO logo on a clean white tile, used by sign-in screens. */
 export function AuthShell({ title, desc, back, children }: { title: string; desc?: string | undefined; back?: boolean; children: ReactNode }) {
+  const { tx } = useI18n();
   const { lang, setLang, t } = useI18n();
   return (
     <main className="relative flex min-h-dvh flex-col overflow-hidden bg-brand">
@@ -25,13 +26,13 @@ export function AuthShell({ title, desc, back, children }: { title: string; desc
           ) : (
             <div className="flex items-center gap-2">
               <img src={logo} alt="AHO" className="size-11 rounded-2xl bg-card object-cover shadow-warm ring-2 ring-brand-accent" />
-              <span className="text-lg font-extrabold text-brand-foreground">أهو <span className="text-brand-accent">للتجار</span></span>
+              <span className="text-lg font-extrabold text-brand-foreground">{tx("أهو")}<span className="text-brand-accent">{tx("للتجار")}</span></span>
             </div>
           )}
           <Button variant="ghost" size="sm" className="h-9 rounded-full bg-brand-foreground/10 px-4 font-bold text-brand-foreground hover:bg-brand-foreground/20 hover:text-brand-foreground" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
         </div>
         <div className="mt-10 max-w-sm">
-          <span className="inline-block rounded-full bg-brand-accent px-3 py-1 text-xs font-extrabold text-brand-accent-foreground">لوحة التاجر</span>
+          <span className="inline-block rounded-full bg-brand-accent px-3 py-1 text-xs font-extrabold text-brand-accent-foreground">{tx("لوحة التاجر")}</span>
           <h1 className="mt-3 text-3xl font-extrabold leading-tight text-brand-foreground">{title}</h1>
           {desc && <p className="mt-2 text-sm leading-relaxed text-brand-foreground/80">{desc}</p>}
         </div>

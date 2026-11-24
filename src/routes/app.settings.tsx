@@ -1,3 +1,4 @@
+import { FeatureGate } from "@/components/FeatureGate";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type } from "lucide-react";
@@ -36,6 +37,7 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 function Settings() {
+  const { tx } = useI18n();
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const [sound, setSound] = useState(true);
@@ -59,7 +61,7 @@ function Settings() {
     setBio(v); await setItem("biometric", v ? "1" : "0");
   };
   const logout = async () => {
-    try { await setOrderNotifications(false, () => {}); } catch { toast.error("تعذر إيقاف إشعارات الجهاز. اقفلها من إعدادات الموبايل."); }
+    try { await setOrderNotifications(false, () => {}); } catch { toast.error(tx("تعذر إيقاف إشعارات الجهاز. اقفلها من إعدادات الموبايل.")); }
     const revoked = await logoutMerchant();
     if (!revoked) toast.warning(t("revokeWarning"));
     navigate({ to: "/login", replace: true });
@@ -84,7 +86,7 @@ function Settings() {
     const tk = ticket ?? JSON.parse((await getItem("deletionTicket")) || "null");
     if (!tk) return;
     setBusy(true);
-    try { await cancelDeletion(tk); await removeItem("deletionTicket"); setTicket(null); setResult(null); setDel(false); toast.success("تم إلغاء طلب حذف الحساب."); }
+    try { await cancelDeletion(tk); await removeItem("deletionTicket"); setTicket(null); setResult(null); setDel(false); toast.success(tx("تم إلغاء طلب حذف الحساب.")); }
     catch (e) { toast.error((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -92,20 +94,20 @@ function Settings() {
     <div className="flex h-full flex-col">
       <PageHeader title={t("settings")} />
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
-        <Group title="المحل">
-          <Link to="/app/store"><Row icon={<Store />} label="بيانات المحل والصور ومواعيد الشغل">{Chevron}</Row></Link>
-          <Link to="/app/wallet"><Row icon={<Wallet />} label="المحفظة وكشف الحساب">{Chevron}</Row></Link>
-          <Link to="/app/reviews"><Row icon={<Star />} label="تقييمات العملاء">{Chevron}</Row></Link>
-          <Link to="/app/hours"><Row icon={<Clock />} label="مواعيد الشغل والإجازات">{Chevron}</Row></Link>
-          <Link to="/app/kitchen"><Row icon={<ChefHat />} label="شاشة المطبخ">{Chevron}</Row></Link>
-          <Link to="/app/promos"><Row icon={<TicketPercent />} label="العروض والكوبونات والكومبو">{Chevron}</Row></Link>
-          <Link to="/app/reports"><Row icon={<BarChart3 />} label="التقارير والتحميل">{Chevron}</Row></Link>
-          <Link to="/app/complaints"><Row icon={<MessageSquareWarning />} label="الشكاوى والمرتجعات">{Chevron}</Row></Link>
-          <Link to="/app/share"><Row icon={<QrCode />} label="رابط المحل ورمز QR">{Chevron}</Row></Link>
+        <Group title={tx("المحل")}>
+          <Link to="/app/store"><Row icon={<Store />} label={tx("بيانات المحل والصور ومواعيد الشغل")}>{Chevron}</Row></Link>
+          <FeatureGate path="/store/wallet"><Link to="/app/wallet"><Row icon={<Wallet />} label={tx("المحفظة وكشف الحساب")}>{Chevron}</Row></Link></FeatureGate>
+          <FeatureGate path="/store/reviews"><Link to="/app/reviews"><Row icon={<Star />} label={tx("تقييمات العملاء")}>{Chevron}</Row></Link></FeatureGate>
+          <FeatureGate path="/store/hours"><Link to="/app/hours"><Row icon={<Clock />} label={tx("مواعيد الشغل والإجازات")}>{Chevron}</Row></Link></FeatureGate>
+          <Link to="/app/kitchen"><Row icon={<ChefHat />} label={tx("شاشة المطبخ")}>{Chevron}</Row></Link>
+          <FeatureGate path="/store/coupons"><Link to="/app/promos"><Row icon={<TicketPercent />} label={tx("العروض والكوبونات والكومبو")}>{Chevron}</Row></Link></FeatureGate>
+          <Link to="/app/reports"><Row icon={<BarChart3 />} label={tx("التقارير والتحميل")}>{Chevron}</Row></Link>
+          <FeatureGate path="/store/complaints"><Link to="/app/complaints"><Row icon={<MessageSquareWarning />} label={tx("الشكاوى والمرتجعات")}>{Chevron}</Row></Link></FeatureGate>
+          <Link to="/app/share"><Row icon={<QrCode />} label={tx("رابط المحل ورمز QR")}>{Chevron}</Row></Link>
         </Group>
-        <Group title="الشكل">
-          <Row icon={<Moon />} label="الوضع"><Seg value={theme} options={[["system", "تلقائي"], ["light", "فاتح"], ["dark", "ليلي"]]} onChange={(v) => { setTheme(v as Theme); void setItem("theme", v); applyAppearance(v as Theme, font); }} /></Row>
-          <Row icon={<Type />} label="حجم الخط"><Seg value={font} options={[["normal", "عادي"], ["large", "كبير"], ["xlarge", "أكبر"]]} onChange={(v) => { setFont(v as FontScale); void setItem("fontScale", v); applyAppearance(theme, v as FontScale); }} /></Row>
+        <Group title={tx("الشكل")}>
+          <Row icon={<Moon />} label={tx("الوضع")}><Seg value={theme} options={[["system", tx("تلقائي")], ["light", tx("فاتح")], ["dark", tx("ليلي")]]} onChange={(v) => { setTheme(v as Theme); void setItem("theme", v); applyAppearance(v as Theme, font); }} /></Row>
+          <Row icon={<Type />} label={tx("حجم الخط")}><Seg value={font} options={[["normal", tx("عادي")], ["large", tx("كبير")], ["xlarge", tx("أكبر")]]} onChange={(v) => { setFont(v as FontScale); void setItem("fontScale", v); applyAppearance(theme, v as FontScale); }} /></Row>
         </Group>
         <Group title={t("general")}>
           <Row icon={<Globe />} label={t("language")}>
@@ -115,16 +117,16 @@ function Settings() {
               ))}
             </div>
           </Row>
-          <Row icon={<BellRing />} label="إشعارات الطلبات الجديدة"><Switch checked={notifications} disabled={notificationBusy} aria-label="إشعارات الطلبات الجديدة" onCheckedChange={async (value) => {
+          <Row icon={<BellRing />} label={tx("إشعارات الطلبات الجديدة")}><Switch checked={notifications} disabled={notificationBusy} aria-label={tx("إشعارات الطلبات الجديدة")} onCheckedChange={async (value) => {
             setNotificationBusy(true); setNotificationError("");
-            try { await setOrderNotifications(value, (order) => navigate({ to: "/app/orders", search: { order } })); setNotifications(value); toast.success(value ? "تم تفعيل إشعارات الطلبات." : "تم إيقاف إشعارات الطلبات."); }
+            try { await setOrderNotifications(value, (order) => navigate({ to: "/app/orders", search: { order } })); setNotifications(value); toast.success(value ? tx("تم تفعيل إشعارات الطلبات.") : tx("تم إيقاف إشعارات الطلبات.")); }
             catch (error) { setNotificationError((error as Error).message); }
             finally { setNotificationBusy(false); }
           }} /></Row>
           {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{notificationError}</p>}
-          {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">التنبيه المباشر شغال والتطبيق مفتوح (رنة واهتزاز مع كل طلب جديد). الإشعارات والتطبيق مقفول هتشتغل بعد ربط Firebase.</p>}
+          {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">{tx("التنبيه المباشر شغال والتطبيق مفتوح (رنة واهتزاز مع كل طلب جديد). الإشعارات والتطبيق مقفول هتشتغل بعد ربط Firebase.")}</p>}
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
-          <Row icon={<BellRing />} label="رنة مستمرة لحد ما ترد على الطلب"><Switch checked={loud} onCheckedChange={(v) => { setLoud(v); void setItem("loudAlarm", v ? "1" : "0"); }} aria-label="رنة مستمرة" /></Row>
+          <Row icon={<BellRing />} label={tx("رنة مستمرة لحد ما ترد على الطلب")}><Switch checked={loud} onCheckedChange={(v) => { setLoud(v); void setItem("loudAlarm", v ? "1" : "0"); }} aria-label={tx("رنة مستمرة")} /></Row>
           <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>
         <Group title={t("about")}>
@@ -142,17 +144,17 @@ function Settings() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t("deleteAccount")}</AlertDialogTitle>
-            <AlertDialogDescription>{result ? "" : "هل أنت متأكد؟ هيتم حذف حساب المحل وكل بياناته نهائيًا، والخطوة دي مش ممكن الرجوع فيها بعد التنفيذ."}</AlertDialogDescription>
+            <AlertDialogDescription>{result ? "" : tx("هل أنت متأكد؟ هيتم حذف حساب المحل وكل بياناته نهائيًا، والخطوة دي مش ممكن الرجوع فيها بعد التنفيذ.")}</AlertDialogDescription>
           </AlertDialogHeader>
           {result ? (
             <p role="status" className={`rounded-xl p-3 text-sm font-semibold ${result.ok ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>{result.text}</p>
           ) : (
-            <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="سبب الحذف (اختياري)"
+            <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder={tx("سبب الحذف (اختياري)")}
               className="min-h-20 w-full rounded-xl border border-input bg-background p-3 text-sm" />
           )}
           <AlertDialogFooter>
             {result?.ok ? (<>
-              {ticket && <button disabled={busy} onClick={undoDelete} className="h-11 rounded-xl border border-border px-4 font-bold">إلغاء طلب الحذف</button>}
+              {ticket && <button disabled={busy} onClick={undoDelete} className="h-11 rounded-xl border border-border px-4 font-bold">{tx("إلغاء طلب الحذف")}</button>}
               <button onClick={logout} className="h-11 rounded-xl bg-primary px-4 font-bold text-primary-foreground">{t("logout")}</button>
             </>) : (<>
               <AlertDialogCancel disabled={busy}>{t("cancel")}</AlertDialogCancel>

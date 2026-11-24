@@ -17,6 +17,7 @@ export const Route = createFileRoute("/app/products")({
   component: Page,
 });
 function Page() {
+  const { tx } = useI18n();
   const { t } = useI18n();
   const { data, loading, error, reload } = useStoreData<ProProduct[]>("/store/products");
   const [order, setOrder] = useState<string[] | null>(null);
@@ -38,7 +39,7 @@ function Page() {
   const openForm = (p: ProProduct | null) => { setEdit(p); setOpen(true); };
   const toggle = async (p: ProProduct, v: boolean) => {
     setBusy(p._id); setOver((o) => ({ ...o, [p._id]: v }));
-    try { await setProductAvailable(p._id, v); toast.success(v ? "المنتج بقى متاح." : "المنتج بقى مش متاح."); }
+    try { await setProductAvailable(p._id, v); toast.success(v ? tx("المنتج بقى متاح.") : tx("المنتج بقى مش متاح.")); }
     catch (e) { setOver((o) => ({ ...o, [p._id]: !v })); toast.error((e as Error).message); } finally { setBusy(null); }
   };
   const onScan = async () => {
@@ -48,13 +49,13 @@ function Page() {
   };
   return (
     <StoreScreen title={t("products")} loading={loading} hasData={data !== null} error={error} onReload={reload}
-      action={<div className="flex gap-1"><Button size="icon" className="size-11 bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90" aria-label="إضافة منتج" onClick={() => openForm(null)}><Plus /></Button><Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label={t("scan")} onClick={onScan}><ScanLine /></Button></div>}>
+      action={<div className="flex gap-1"><Button size="icon" className="size-11 bg-brand-accent text-brand-accent-foreground hover:bg-brand-accent/90" aria-label={tx("إضافة منتج")} onClick={() => openForm(null)}><Plus /></Button><Button variant="ghost" size="icon" className="size-11 text-brand-foreground hover:bg-brand-foreground/10 hover:text-brand-foreground" aria-label={t("scan")} onClick={onScan}><ScanLine /></Button></div>}>
       <ProductForm product={edit} open={open} onOpenChange={setOpen} onSaved={() => { setOver({}); setOrder(null); reload(); }} />
-      {!data?.length ? <div className="space-y-3"><Empty text="مفيش منتجات لسه." /><Button className="h-12 w-full" onClick={() => openForm(null)}><Plus /> أضف أول منتج</Button></div> : (
+      {!data?.length ? <div className="space-y-3"><Empty text={tx("مفيش منتجات لسه.")} /><Button className="h-12 w-full" onClick={() => openForm(null)}><Plus /> {tx("أضف أول منتج")}</Button></div> : (
         <div className="space-y-3">
           {list.map((x, i) => (
             <article key={x._id} className="rounded-2xl border border-border bg-card p-3 shadow-sm"><div className="flex items-center gap-3">
-              <div className="flex flex-col"><Button variant="ghost" size="icon" type="button" aria-label="لفوق" disabled={sorting || i === 0} onClick={() => shift(i, -1)}><ChevronUp className="size-5" /></Button><Button variant="ghost" size="icon" type="button" aria-label="لتحت" disabled={sorting || i === list.length - 1} onClick={() => shift(i, 1)}><ChevronDown className="size-5" /></Button></div>
+              <div className="flex flex-col"><Button variant="ghost" size="icon" type="button" aria-label={tx("لفوق")} disabled={sorting || i === 0} onClick={() => shift(i, -1)}><ChevronUp className="size-5" /></Button><Button variant="ghost" size="icon" type="button" aria-label={tx("لتحت")} disabled={sorting || i === list.length - 1} onClick={() => shift(i, 1)}><ChevronDown className="size-5" /></Button></div>
               {(x.image || x.images?.[0]) && <img src={x.image || x.images?.[0]} alt={x.name} className="size-16 rounded-xl object-cover" />}
               <button type="button" className="min-w-0 flex-1 text-start" onClick={() => openForm(x)} aria-label={`تعديل ${x.name}`}>
                 <p className="truncate font-bold">{x.name}</p>
@@ -65,14 +66,14 @@ function Page() {
               {(() => { const on = over[x._id] ?? x.isAvailable !== false; return (
                 <label className="flex flex-col items-center gap-1 text-xs font-bold">
                   <Switch checked={on} disabled={busy === x._id} onCheckedChange={(v) => toggle(x, v)} aria-label={`توفر ${x.name}`} />
-                  <span className={on ? "text-primary" : "text-destructive"}>{on ? "متاح" : "مش متاح"}</span>
+                  <span className={on ? "text-primary" : "text-destructive"}>{on ? tx("متاح") : tx("مش متاح")}</span>
                 </label>); })()}
               </div>
               <div className="mt-2 flex flex-wrap gap-1 border-t border-border pt-2">
-                <Button size="sm" variant={x.badges?.includes("bestseller") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "bestseller")}><Flame className="size-3.5" /> الأكثر مبيعًا</Button>
-                <Button size="sm" variant={x.badges?.includes("new") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "new")}><Sparkle className="size-3.5" /> جديد</Button>
-                {(over[x._id] ?? x.isAvailable !== false) ? <Button size="sm" variant="outline" disabled={busy === x._id} className="ms-auto h-8 border-destructive text-xs text-destructive" onClick={() => outToday(x)}><MoonStar className="size-3.5" /> خلص النهارده</Button>
-                  : x.availableAt ? <span className="ms-auto self-center text-xs text-muted-foreground">يرجع {new Date(x.availableAt).toLocaleDateString("ar-EG", { weekday: "long" })}</span> : null}
+                <Button size="sm" variant={x.badges?.includes("bestseller") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "bestseller")}><Flame className="size-3.5" /> {tx("الأكثر مبيعًا")}</Button>
+                <Button size="sm" variant={x.badges?.includes("new") ? "default" : "outline"} className="h-8 text-xs" onClick={() => badge(x, "new")}><Sparkle className="size-3.5" /> {tx("جديد")}</Button>
+                {(over[x._id] ?? x.isAvailable !== false) ? <Button size="sm" variant="outline" disabled={busy === x._id} className="ms-auto h-8 border-destructive text-xs text-destructive" onClick={() => outToday(x)}><MoonStar className="size-3.5" /> {tx("خلص النهارده")}</Button>
+                  : x.availableAt ? <span className="ms-auto self-center text-xs text-muted-foreground">{tx("يرجع")}{new Date(x.availableAt).toLocaleDateString("ar-EG", { weekday: "long" })}</span> : null}
               </div>
             </article>
           ))}

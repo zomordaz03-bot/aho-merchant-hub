@@ -1,3 +1,4 @@
+import { useI18n } from "@/lib/i18n";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -15,28 +16,29 @@ export const Route = createFileRoute("/app/reports")({
   component: Page,
 });
 function Page() {
+  const { tx } = useI18n();
   const { data, loading, error, reload } = useStoreData<ReportOrder[]>("/store/orders");
   const [day, setDay] = useState(new Date().toISOString().slice(0, 10));
   const r = useMemo(() => dailyReport(data ?? [], new Date(`${day}T12:00:00`)), [data, day]);
   const dayOrders = (data ?? []).filter((o) => o.createdAt.slice(0, 10) === day);
   const stats = [
-    { label: "مبيعات اليوم", value: egp(r.sales) }, { label: "الطلبات", value: r.orders.toLocaleString("ar-EG") },
-    { label: "اتسلّمت", value: r.delivered.toLocaleString("ar-EG") }, { label: "مرفوضة", value: `${r.rejected.toLocaleString("ar-EG")} (${r.rejectRate.toLocaleString("ar-EG")}٪)` },
-    { label: "اتأخرت في التجهيز", value: r.late.toLocaleString("ar-EG") },
+    { label: tx("مبيعات اليوم"), value: egp(r.sales) }, { label: tx("الطلبات"), value: r.orders.toLocaleString("ar-EG") },
+    { label: tx("اتسلّمت"), value: r.delivered.toLocaleString("ar-EG") }, { label: tx("مرفوضة"), value: `${r.rejected.toLocaleString("ar-EG")} (${r.rejectRate.toLocaleString("ar-EG")}٪)` },
+    { label: tx("اتأخرت في التجهيز"), value: r.late.toLocaleString("ar-EG") },
   ];
-  const pdf = () => printTicket([`تقرير يوم ${new Date(day).toLocaleDateString("ar-EG")}`, "----------------", ...stats.map((s) => `${s.label}: ${s.value}`), "----------------", "الأكثر طلبًا:", ...r.top.map((t) => `${t.qty} × ${t.name}`), "----------------", "أسباب الرفض:", ...r.reasons.map((x) => `${x.reason}: ${x.count}`)].join("\n")).catch((e) => toast.error((e as Error).message));
+  const pdf = () => printTicket([`تقرير يوم ${new Date(day).toLocaleDateString("ar-EG")}`, "----------------", ...stats.map((s) => `${s.label}: ${s.value}`), "----------------", tx("الأكثر طلبًا:"), ...r.top.map((t) => `${t.qty} × ${t.name}`), "----------------", tx("أسباب الرفض:"), ...r.reasons.map((x) => `${x.reason}: ${x.count}`)].join("\n")).catch((e) => toast.error((e as Error).message));
   return (
-    <StoreScreen back title="التقارير" loading={loading} error={error} onReload={reload}>
-      <Input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="mb-4 h-11" aria-label="اليوم" />
+    <StoreScreen back title={tx("التقارير")} loading={loading} error={error} onReload={reload}>
+      <Input type="date" value={day} onChange={(e) => setDay(e.target.value)} className="mb-4 h-11" aria-label={tx("اليوم")} />
       <div className="grid grid-cols-2 gap-3">{stats.map((s, i) => <div key={s.label} className={`rounded-2xl border border-border bg-card p-4 ${i === 0 ? "col-span-2 bg-brand text-brand-foreground" : ""}`}><p className="text-sm opacity-80">{s.label}</p><p className="text-2xl font-extrabold">{s.value}</p></div>)}</div>
       <section className="mt-4 rounded-2xl border border-border bg-card p-4">
-        <h2 className="mb-2 font-bold">الأكثر طلبًا</h2>
-        {!r.top.length ? <p className="text-sm text-muted-foreground">مفيش طلبات اتسلّمت في اليوم ده.</p> : r.top.map((t) => { const max = r.top[0]!.qty; return (
+        <h2 className="mb-2 font-bold">{tx("الأكثر طلبًا")}</h2>
+        {!r.top.length ? <p className="text-sm text-muted-foreground">{tx("مفيش طلبات اتسلّمت في اليوم ده.")}</p> : r.top.map((t) => { const max = r.top[0]!.qty; return (
           <div key={t.name} className="mb-2"><div className="flex justify-between text-sm"><span>{t.name}</span><b>{t.qty.toLocaleString("ar-EG")}</b></div><div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-brand-accent" style={{ width: `${(t.qty / max) * 100}%` }} /></div></div>); })}
       </section>
       <section className="mt-4 rounded-2xl border border-border bg-card p-4">
-        <h2 className="mb-2 font-bold">أسباب الرفض</h2>
-        {!r.reasons.length ? <p className="text-sm text-muted-foreground">مفيش طلبات مرفوضة 👏</p> : r.reasons.map((x) => <p key={x.reason} className="flex justify-between text-sm"><span>{x.reason}</span><b>{x.count.toLocaleString("ar-EG")}</b></p>)}
+        <h2 className="mb-2 font-bold">{tx("أسباب الرفض")}</h2>
+        {!r.reasons.length ? <p className="text-sm text-muted-foreground">{tx("مفيش طلبات مرفوضة 👏")}</p> : r.reasons.map((x) => <p key={x.reason} className="flex justify-between text-sm"><span>{x.reason}</span><b>{x.count.toLocaleString("ar-EG")}</b></p>)}
       </section>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Button variant="outline" className="h-12 font-bold" onClick={() => exportFile(`aho-orders-${day}.csv`, ordersCsv(dayOrders), "text/csv;charset=utf-8").catch((e) => toast.error((e as Error).message))}><FileSpreadsheet /> Excel</Button>

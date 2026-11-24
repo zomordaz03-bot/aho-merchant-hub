@@ -1,8 +1,12 @@
+import { uiEnglish } from "./ui-translations";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getItem, setItem } from "./storage";
 
 const dict = {
   ar: {
+    revokeWarning: "تم تسجيل خروجك من الجهاز، لكن إلغاء الجلسة على السيرفر لم يتأكد.",
+    sortFailed: "الترتيب ماتحفظش. رجعنا الترتيب السابق؛ حاول تاني لما الاتصال يرجع.",
+    rejectOrder: "رفض الطلب", chooseRejectReason: "اختار سبب الرفض قبل التأكيد.", rejectReason: "سبب الرفض", reasonStock: "صنف خلص", reasonBusy: "زحمة جدًا", reasonClosing: "المحل هيقفل", reasonDistance: "العنوان بعيد", reasonOther: "سبب تاني",
     tagline: "إدارة محلك وطلباتك من مكان واحد",
     next: "التالي", skip: "تخطي", start: "ابدأ الآن",
     ob1t: "استقبل طلباتك فورًا", ob1d: "إشعار بصوت عالي مع كل طلب جديد عشان متفوتش ولا طلب.",
@@ -34,6 +38,9 @@ const dict = {
     bioUnavailable: "البصمة غير متاحة على هذا الجهاز", notifOnlyApp: "الإشعارات متاحة داخل تطبيق الموبايل",
   },
   en: {
+    revokeWarning: "You were signed out locally, but server session revocation could not be confirmed.",
+    sortFailed: "Order was not saved. Previous order restored; retry when connected.",
+    rejectOrder: "Reject order", chooseRejectReason: "Select a reason before confirming.", rejectReason: "Rejection reason", reasonStock: "Item sold out", reasonBusy: "Too busy", reasonClosing: "Store closing", reasonDistance: "Address too far", reasonOther: "Other reason",
     tagline: "Run your store and orders in one place",
     next: "Next", skip: "Skip", start: "Get started",
     ob1t: "Get orders instantly", ob1d: "Loud alerts for every new order so you never miss one.",
@@ -68,8 +75,8 @@ const dict = {
 export type Lang = keyof typeof dict;
 export type TKey = keyof typeof dict.ar;
 
-const Ctx = createContext<{ lang: Lang; t: (k: TKey) => string; setLang: (l: Lang) => void }>({
-  lang: "ar", t: (k) => dict.ar[k], setLang: () => {},
+const Ctx = createContext<{ lang: Lang; t: (k: TKey) => string; tx: (text: string) => string; setLang: (l: Lang) => void }>({
+  lang: "ar", t: (k) => dict.ar[k], tx: (text) => text, setLang: () => {},
 });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -80,6 +87,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
   const setLang = (l: Lang) => { setLangState(l); void setItem("lang", l); };
-  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k] }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k], tx: (text) => lang === "en" ? uiEnglish[text.trim().replace(/\s+/g, " ")] ?? text : text }}>{children}</Ctx.Provider>;
 }
 export const useI18n = () => useContext(Ctx);

@@ -11,9 +11,9 @@ export function useStoreData<T>(path: string) {
   const load = useCallback(async () => {
     await refreshResource(path);
   }, [path]);
-  useEffect(() => subscribeResource(path, (s) => {
+  useEffect(() => { if (!path) return; return subscribeResource(path, (s) => {
     setData(s.data as T | null); setError(s.error?.message ?? ""); setLoading(s.loading);
     if (s.error instanceof SessionExpired) void navigate({ to: "/login", replace: true });
-  }), [path, navigate]);
+  }); }, [path, navigate]);
   return { data, error, loading, reload: load };
 }
