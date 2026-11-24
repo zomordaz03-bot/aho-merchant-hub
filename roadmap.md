@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Sweep all remaining screens and shared/background paths for the same security and false-success rules; keep settled records and existing settings unchanged, document server/native limits, and run regression checks.
 - [x] Review the uploaded report and repair application-side protections and UX: 59 tests pass, mobile/desktop fixture flows verified; remaining server/native acceptance work is detailed in SECURITY_REVIEW_RESOLUTION_AR.md.
 - [ ] External server: protected deletion/cancellation return 404 and need publishing; old public deletion must be secured, ownership/upload validation/revocation need server-owner verification, and signed-in merchant checks need a designated real test session. Native R8/storage migration/resume/screenshot/background-push/iOS checks need compiled apps and physical devices before enabling push.
 - [ ] Permanent exclusion of signing secrets: removed from the current tracked snapshot while preserving local files; the platform manages ignore settings, so the project owner must prevent their re-addition and review historical access/upload-key rotation.
