@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { timedFetch } from "./api-error";
+import { failedEnvelope, parseApiJson } from "./api-response";
 
 // Merchant sign-up requests go to the same partner inbox the customer app uses.
 const PARTNER_ENDPOINT = "https://aho-2026-daqa.lovable.app/api/public/partner";
@@ -18,9 +20,10 @@ export const sendPartnerRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => PartnerSchema.parse(d))
   .handler(async ({ data }) => {
     try {
-      const res = await fetch(PARTNER_ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, notes: ["[تطبيق التاجر]", data.notes].filter(Boolean).join(" ") }) });
-      const json = (await res.json().catch(() => ({}))) as { message?: string };
-      return { ok: res.ok, message: json.message || (res.ok ? "استلمنا طلبك وهنتواصل معاك قريب." : "تعذر إرسال الطلب، حاول مرة أخرى.") };
+      const res = await timedFetch(PARTNER_ENDPOINT, { method: "POST", redirect: "manual", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...data, notes: ["[تطبيق التاجر]", data.notes].filter(Boolean).join(" ") }) });
+      const json = await parseApiJson<{ message?: string }>(res);
+      const ok = res.ok && !failedEnvelope(json);
+      return { ok, message: ok ? "استلمنا طلبك وهنتواصل معاك قريب." : "تعذر إرسال الطلب، حاول مرة أخرى." };
     } catch {
       return { ok: false, message: "تعذر الاتصال بالخادم، حاول مرة أخرى." };
     }

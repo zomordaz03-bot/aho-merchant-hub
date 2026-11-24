@@ -302,5 +302,7 @@ export const uiEnglish: Record<string, string> = {
   "الصنف ده خلص، أبدّله بحاجة تانية؟": "This item is sold out. Would you like a substitute?",
   "الطلب هيتأخر ١٠ دقايق، معلش.": "Sorry, the order will be delayed by 10 minutes.",
   "الطلب جاهز وفي الطريق.": "The order is ready and on its way.",
-  "PDF / طباعة": "PDF / Print", "مبالغ معلّقة:": "Pending balance:"
+  "PDF / طباعة": "PDF / Print", "مبالغ معلّقة:": "Pending balance:",
+  "رد الخدمة غير صالح. حاول تاني.": "The service returned an invalid response. Try again.",
+  "تعذر تأكيد تسجيل إشعارات الجهاز. حاول تاني.": "Device notification registration could not be confirmed. Try again."
 };

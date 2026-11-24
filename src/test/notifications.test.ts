@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ storage: {} as Record<string, string> }));
-vi.mock("@/lib/storage", () => ({ getItem: async (key: string) => state.storage[key] ?? null, setItem: async (key: string, value: string) => { state.storage[key] = value; } }));
+vi.mock("@/lib/storage", () => ({ getItem: async (key: string) => state.storage[key] ?? null, removeItem: async (key: string) => { delete state.storage[key]; }, setItem: async (key: string, value: string) => { state.storage[key] = value; } }));
 vi.mock("@capacitor/core", () => ({ Capacitor: { isNativePlatform: () => true } }));
 import { setOrderNotifications, initPush } from "@/lib/native";
 describe("merchant notification consent", () => {

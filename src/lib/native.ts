@@ -1,6 +1,6 @@
 import { Capacitor } from "@capacitor/core";
 import { APP_CONFIG } from "@/config/app";
-import { getItem, setItem } from "./storage";
+import { getItem, setItem, removeItem } from "./storage";
 
 export const isNative = () => Capacitor.isNativePlatform();
 
@@ -30,19 +30,37 @@ export async function saveInbox(items: InboxItem[]) {
 /** Registers for push, sends token to backend, stores incoming notifications in inbox. */
 export async function initPush(onOpenOrder: (orderId: string) => void) {
   if (!isNative() || !APP_CONFIG.pushEnabled || await getItem("notificationsEnabled") !== "1") return false;
+  const session = await getItem("session");
+  const ownerOf = (raw: string | null) => { try { const user = JSON.parse(raw || "null")?.user; return user?.role === "store" ? user.id || user.phone : null; } catch { return null; } };
+  const owner = ownerOf(session);
+  if (!owner) throw new Error("الجلسة انتهت. سجّل دخولك تاني.");
+  const sameOwner = async () => ownerOf(await getItem("session")) === owner && await getItem("notificationsEnabled") === "1";
   const { PushNotifications } = await import("@capacitor/push-notifications");
   const perm = await PushNotifications.requestPermissions();
   if (perm.receive !== "granted") return false;
-  await PushNotifications.createChannel?.({
-    id: "orders", name: "New orders", importance: 5, sound: "new_order", vibration: true, visibility: 1,
-  }).catch(() => {});
-  await PushNotifications.removeAllListeners();
-  await PushNotifications.addListener("registration", async ({ value }) => {
-    await setItem("pushToken", value);
-    const { storeApi } = await import("./api");
-    storeApi("/store/device-tokens", { method: "POST", body: JSON.stringify({ token: value, platform: Capacitor.getPlatform() }) }).catch(() => {});
+  if (Capacitor.getPlatform() === "android") await PushNotifications.createChannel({
+    id: "orders", name: "New orders", importance: 5, sound: "new_order", vibration: true, visibility: 0,
   });
+  await PushNotifications.removeAllListeners();
+  let resolveRegistration: (() => void) | undefined;
+  let rejectRegistration: ((error: Error) => void) | undefined;
+  const registered = new Promise<void>((resolve, reject) => { resolveRegistration = resolve; rejectRegistration = reject; });
+  void registered.catch(() => {});
+  const timeout = setTimeout(() => rejectRegistration?.(new Error("تعذر تأكيد تسجيل إشعارات الجهاز. حاول تاني.")), 20000);
+  try {
+  await PushNotifications.addListener("registration", async ({ value }) => {
+    try {
+      if (!(await sameOwner())) throw new Error("الجلسة انتهت. سجّل دخولك تاني.");
+      const { storeApi } = await import("./api");
+      await storeApi("/store/device-tokens", { method: "POST", body: JSON.stringify({ token: value, platform: Capacitor.getPlatform() }) });
+      if (!(await sameOwner())) throw new Error("الجلسة انتهت. سجّل دخولك تاني.");
+      await setItem("pushToken", value);
+      resolveRegistration?.();
+    } catch { rejectRegistration?.(new Error("تعذر تأكيد تسجيل إشعارات الجهاز. حاول تاني.")); }
+  });
+  await PushNotifications.addListener("registrationError", () => rejectRegistration?.(new Error("تعذر تأكيد تسجيل إشعارات الجهاز. حاول تاني.")));
   const add = async (n: { id?: string; title?: string; body?: string; data?: Record<string, string> }) => {
+    if (!(await sameOwner())) return;
     const items = await getInbox();
     items.unshift({ id: n.id || String(Date.now()), title: n.title || "", body: n.body || "", date: new Date().toISOString(), read: false, ...(n.data?.["orderId"] ? { orderId: String(n.data["orderId"]) } : {}) });
     await saveInbox(items);
@@ -50,20 +68,24 @@ export async function initPush(onOpenOrder: (orderId: string) => void) {
   await PushNotifications.addListener("pushNotificationReceived", (n) => { void add(n); void tap(); });
   await PushNotifications.addListener("pushNotificationActionPerformed", ({ notification }) => {
     void add(notification);
-    const id = notification.data?.orderId; if (id) onOpenOrder(String(id));
+    const id = notification.data?.orderId; if (id) void sameOwner().then((valid) => { if (valid) onOpenOrder(String(id)); });
   });
-  await PushNotifications.register();
+  await PushNotifications.register(); await registered;
+  }
+  catch (error) { await PushNotifications.removeAllListeners(); throw error; }
+  finally { clearTimeout(timeout); }
   return true;
 }
 
 export async function setOrderNotifications(enabled: boolean, onOpenOrder: (orderId: string) => void) {
   if (!enabled) {
+    await setItem("notificationsEnabled", "0");
     if (isNative() && APP_CONFIG.pushEnabled) {
       const { PushNotifications } = await import("@capacitor/push-notifications");
       await PushNotifications.unregister();
       await PushNotifications.removeAllListeners();
     }
-    await setItem("notificationsEnabled", "0");
+    await removeItem("pushToken");
     return;
   }
   // Live alerts from the server work everywhere; Firebase push is added on top when ready.

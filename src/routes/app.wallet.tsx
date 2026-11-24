@@ -18,7 +18,7 @@ function Page() {
     <div className="flex h-full flex-col">
       <PageHeader title={tx("المحفظة")} back />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        {w.error ? <div className="space-y-3 py-10 text-center"><p className="font-semibold">الخدمة غير متاحة حاليًا.</p><Button onClick={() => w.reload()}>{tx("حاول تاني")}</Button></div>
+        {w.error ? <div className="space-y-3 py-10 text-center"><p role="alert" className="font-semibold">{tx(w.error)}</p><Button onClick={() => w.reload()}>{tx("حاول تاني")}</Button></div>
         : !w.data ? <Skeleton className="h-32 w-full rounded-2xl" /> : <>
           <section className="rounded-2xl bg-brand p-5 text-brand-foreground shadow-brand">
             <p className="text-sm opacity-80">{tx("الرصيد المتاح")}</p>

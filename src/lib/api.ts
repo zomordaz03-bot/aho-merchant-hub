@@ -3,6 +3,7 @@ import { getItem, setItem, removeItem } from "./storage";
 import { DEMO_TOKEN, demoApi } from "./demo";
 import { ApiError, responseError, timedFetch } from "./api-error";
 import { prepareImage } from "./image-validation";
+import { failedEnvelope, parseApiJson, validateStoreRead } from "./api-response";
 
 export class SessionExpired extends ApiError { constructor() { super("session", 401, "الجلسة انتهت. سجّل دخولك تاني."); } }
 
@@ -12,7 +13,7 @@ async function readSession(): Promise<Session | null> {
   try { return s ? (JSON.parse(s) as Session) : null; } catch { return null; }
 }
 
-let inflight: Promise<Session | "invalid" | "offline"> | null = null;
+let inflight: Promise<Session | "invalid" | "offline" | "changed"> | null = null;
 /** Renews the 1-hour access token with the 30-day refresh token. Only a server rejection ends the session. */
 function refresh(s: Session) {
   inflight ??= (async () => {
@@ -22,13 +23,15 @@ function refresh(s: Session) {
       method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: rt }),
     }).catch(() => null);
     if (!res) return "offline" as const;
-    if (res.status === 401 || res.status === 403) return "invalid" as const;
-    const j = await res.json().catch(() => ({}));
-    const tokens = j?.data?.tokens ?? j?.tokens ?? j?.data ?? j;
-    if (!res.ok || !tokens?.accessToken) return "offline" as const;
-    const next = { ...s, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken ?? rt } };
     const current = await readSession();
-    if (current?.tokens?.refreshToken !== rt) return "invalid" as const;
+    if (current?.tokens?.refreshToken !== rt) return "changed" as const;
+    if (res.status === 401 || res.status === 403) return "invalid" as const;
+    const j = await parseApiJson<{ tokens?: { accessToken?: string; refreshToken?: string }; data?: { tokens?: { accessToken?: string; refreshToken?: string }; accessToken?: string; refreshToken?: string }; accessToken?: string; refreshToken?: string }>(res).catch(() => null);
+    if (!j || failedEnvelope(j)) return "offline" as const;
+    const tokens = j?.data?.tokens ?? j?.tokens ?? j?.data ?? j;
+    if (!res.ok || typeof tokens?.accessToken !== "string" || !tokens.accessToken) return "offline" as const;
+    const next = { ...s, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken ?? rt } };
+    if ((await readSession())?.tokens?.refreshToken !== rt) return "changed" as const;
     await setItem("session", JSON.stringify(next));
     return next;
   })().finally(() => { inflight = null; });
@@ -48,6 +51,7 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
   const renew = async () => {
     if (!s) throw new SessionExpired();
     const r = await refresh(s);
+    if (r === "changed") throw new SessionExpired(); // Never erase a newly signed-in account.
     if (r === "invalid") { await removeItem("session"); throw new SessionExpired(); }
     if (r === "offline") throw new Error("تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني.");
     s = r;
@@ -59,12 +63,19 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
     headers: { ...Object.fromEntries(new Headers(init.headers)), "content-type": "application/json", authorization: `Bearer ${tok}` },
   });
   const token = () => { const value = s?.tokens?.accessToken; if (!value) throw new SessionExpired(); return value; };
+  const ensureCurrent = async () => { if (s && (await readSession())?.tokens?.refreshToken !== s.tokens?.refreshToken) throw new SessionExpired(); };
   let res = await call(token());
-  if (res.status === 401) { await renew(); res = await call(token()); }
-  const j = await res.json().catch(() => ({}));
+  await ensureCurrent();
+  if (res.status === 401) { await renew(); res = await call(token()); await ensureCurrent(); }
   if (res.status === 401) { await removeItem("session"); throw new SessionExpired(); }
-  if (!res.ok || j?.ok === false) throw responseError(res.status);
-  return (j?.data ?? j) as T;
+  if (!res.ok) throw responseError(res.status);
+  if (res.status === 204 && (init.method ?? "GET").toUpperCase() !== "GET") return undefined as T;
+  const j = await parseApiJson<{ data?: T }>(res);
+  if (failedEnvelope(j)) throw responseError(res.status);
+  const data = (j?.data ?? j) as T;
+  if ((init.method ?? "GET").toUpperCase() === "GET") validateStoreRead(path, data);
+  await ensureCurrent();
+  return data;
 }
 
 /** Reuses the shared session and refresh without creating a second sign-in. */
@@ -104,7 +115,8 @@ export async function logoutMerchant() {
       const res = await timedFetch(`${APP_CONFIG.apiBase}/auth/logout`, { method: "POST", credentials: "include",
         headers: { "content-type": "application/json", authorization: `Bearer ${s.tokens.accessToken}` },
         body: JSON.stringify({ refreshToken: s.tokens.refreshToken }) });
-      revoked = res.ok;
+      const reply = res.status === 204 ? {} : await parseApiJson<unknown>(res);
+      revoked = res.ok && !failedEnvelope(reply);
     }
   } catch { /* Local logout must work even when the server cannot revoke. */ }
   finally { await Promise.all(["session", "biometric", "inbox", "pushToken", "deletionTicket"].map(removeItem)); }
@@ -115,7 +127,7 @@ export const orderAction = (id: string, action: "accept" | "reject") => {
   return storeApi<{ status: string }>(`/store/orders/${encodeURIComponent(id)}/accept`, { method: "POST", body: "{}" });
 };
 export const setProductAvailable = (id: string, isAvailable: boolean) =>
-  storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
+  storeApi<Product>(`/store/products/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
 
 export type ProductInput = { name: string; price: number; category?: string | undefined; description?: string | undefined; isAvailable: boolean; image?: string | undefined; addOns?: { name: string; price: number }[] };
 /** Validates merchant product input; price is entered in pounds and sent in piasters. */
@@ -127,8 +139,8 @@ export function productPayload(f: { name: string; price: string; category: strin
   return { name, price: Math.round(pounds * 100), category: f.category.trim() || undefined, description: f.description.trim() || undefined, isAvailable: f.isAvailable, image: f.image || undefined };
 }
 export const createProduct = (p: ProductInput) => storeApi<Product>("/store/products", { method: "POST", body: JSON.stringify(p) });
-export const updateProduct = (id: string, p: Partial<ProductInput>) => storeApi<Product>(`/store/products/${id}`, { method: "PATCH", body: JSON.stringify(p) });
-export const deleteProduct = (id: string) => storeApi<unknown>(`/store/products/${id}`, { method: "DELETE" });
+export const updateProduct = (id: string, p: Partial<ProductInput>) => storeApi<Product>(`/store/products/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(p) });
+export const deleteProduct = (id: string) => storeApi<unknown>(`/store/products/${encodeURIComponent(id)}`, { method: "DELETE" });
 /** Uploads a photo via POST /store/uploads (JSON data URL); returns the stored URL. */
 export async function uploadImage(file: File, kind: "product" | "handover" | "logo" | "cover"): Promise<string> {
   const prepared = await prepareImage(file);
@@ -146,11 +158,11 @@ export type OrderDetail = Order & {
 };
 export const getOrder = (id: string) => storeApi<OrderDetail>(`/store/orders/${encodeURIComponent(id)}`);
 /** Rider position for an order; needs GET /store/orders/:id/tracking on the server. */
-export const getTracking = (id: string) => storeApi<{ rider?: Rider; location?: { lat: number; lng: number }; etaMinutes?: number; status?: string }>(`/store/orders/${id}/tracking`);
-export const markReady = (id: string) => storeApi<{ status: string }>(`/store/orders/${id}/ready`, { method: "POST", body: "{}" });
+export const getTracking = (id: string) => storeApi<{ rider?: Rider; location?: { lat: number; lng: number }; etaMinutes?: number; status?: string }>(`/store/orders/${encodeURIComponent(id)}/tracking`);
+export const markReady = (id: string) => storeApi<{ status: string }>(`/store/orders/${encodeURIComponent(id)}/ready`, { method: "POST", body: "{}" });
 /** Handover proof photo when the rider picks up; needs POST /store/orders/:id/handover. */
 export const submitHandover = (id: string, photoUrl: string) =>
-  storeApi<{ status?: string }>(`/store/orders/${id}/handover`, { method: "POST", body: JSON.stringify({ photoUrl }) });
+  storeApi<{ status?: string }>(`/store/orders/${encodeURIComponent(id)}/handover`, { method: "POST", body: JSON.stringify({ photoUrl }) });
 
 export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; pausedUntil?: string | null; deliveryFee?: number | undefined; minOrder?: number | undefined; etaMinutes?: number | undefined; categories?: string[]; logo?: string | undefined; cover?: string | undefined };
 export const updateProfile = (p: Partial<StoreProfile>) => storeApi<StoreProfile>("/store/profile", { method: "PATCH", body: JSON.stringify(p) });

@@ -17,7 +17,7 @@ export function validPrep(m: number) {
   return m;
 }
 export const acceptWithPrep = (id: string, prepMinutes: number) =>
-  storeApi<{ status: string }>(`/store/orders/${id}/accept`, { method: "POST", body: JSON.stringify({ prepMinutes: validPrep(prepMinutes) }) });
+  storeApi<{ status: string }>(`/store/orders/${encodeURIComponent(id)}/accept`, { method: "POST", body: JSON.stringify({ prepMinutes: validPrep(prepMinutes) }) });
 
 /** Loud alarm keeps ringing while any order is still pending. */
 export const shouldRing = (orders: Pick<Order, "status">[], enabled: boolean) => enabled && orders.some((o) => o.status === "pending");
@@ -29,7 +29,7 @@ export const getReviews = () => storeApi<Review[]>("/store/reviews");
 export const replyReview = (id: string, reply: string) => {
   const r = reply.trim();
   if (r.length < 2) throw new Error("اكتب رد قصير على الأقل.");
-  return storeApi(`/store/reviews/${id}/reply`, { method: "POST", body: JSON.stringify({ reply: r.slice(0, 500) }) });
+  return storeApi(`/store/reviews/${encodeURIComponent(id)}/reply`, { method: "POST", body: JSON.stringify({ reply: r.slice(0, 500) }) });
 };
 export type Announcement = { _id: string; title: string; body: string; createdAt: string };
 export const getAnnouncements = () => storeApi<Announcement[]>("/store/announcements");
@@ -61,6 +61,6 @@ export async function printTicket(text: string) {
   if (isNative()) { const { Share } = await import("@capacitor/share"); await Share.share({ title: "بون الطلب", text }); return; }
   const w = window.open("", "_blank", "width=380,height=600");
   if (!w) throw new Error("المتصفح منع فتح نافذة الطباعة.");
-  w.document.write(`<pre dir="rtl" style="font:16px monospace;white-space:pre-wrap">${text.replace(/</g, "&lt;")}</pre>`);
+  w.document.write(`<pre dir="rtl" style="font:16px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`);
   w.document.close(); w.print();
 }

@@ -19,10 +19,12 @@ android {
     signingConfigs {
         release {
             def ksProps = new Properties()
-            def ksFile = rootProject.file('keystore.properties')
+            def externalProps = System.getenv('AHO_MERCHANT_SIGNING_PROPERTIES')
+            def ksFile = externalProps ? new File(externalProps) : rootProject.file('keystore.properties')
             if (ksFile.exists()) {
                 ksProps.load(new FileInputStream(ksFile))
-                storeFile file(ksProps['storeFile'])
+                def externalKey = System.getenv('AHO_MERCHANT_KEYSTORE_FILE')
+                storeFile externalKey ? new File(externalKey) : file(ksProps['storeFile'])
                 storePassword ksProps['storePassword']
                 keyAlias ksProps['keyAlias']
                 keyPassword ksProps['keyPassword']

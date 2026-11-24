@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "@/config/app";
-import { setItem } from "./storage";
+import { setItem, removeItem } from "./storage";
+import { parseApiJson, failedEnvelope } from "./api-response";
 
 export class AuthError extends Error {}
 
@@ -54,8 +55,8 @@ async function post<T = Record<string, unknown>>(path: string, body: unknown): P
       ? "السيرفر اتأخر في الرد. اتأكد من الإنترنت وحاول تاني."
       : "تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني.");
   } finally { clearTimeout(timer); }
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok || json?.ok === false) throw new AuthError(messageFor(res.status, json));
+  const json = await parseApiJson<{ data?: T; code?: string; message?: string; error?: { code?: string; message?: string } }>(res);
+  if (!res.ok || failedEnvelope(json)) throw new AuthError(messageFor(res.status, json));
   return (json?.data ?? json) as T;
 }
 
@@ -67,7 +68,8 @@ export async function merchantLogin(identifier: string, password: string) {
   if (password.length < 6) throw new AuthError("كلمة المرور قصيرة. اتأكد إنك كتبتها كاملة.");
   const data = await post<LoginData>("/auth/login", { ...idField(id), password });
   if (data.user?.role !== "store") throw new AuthError("الحساب ده مش حساب تاجر. استخدم بيانات حساب محلك.");
-  if (!data.tokens?.accessToken || !data.tokens?.refreshToken) throw new AuthError("تعذر حفظ جلسة الدخول. حاول تاني.");
+  if (typeof data.tokens?.accessToken !== "string" || !data.tokens.accessToken || typeof data.tokens.refreshToken !== "string" || !data.tokens.refreshToken) throw new AuthError("تعذر حفظ جلسة الدخول. حاول تاني.");
+  await removeItem("session"); // A new sign-in must never inherit another merchant's private inbox or receipt.
   await setItem("session", JSON.stringify({ user: data.user, tokens: data.tokens, at: Date.now() }));
   return data.user;
 }

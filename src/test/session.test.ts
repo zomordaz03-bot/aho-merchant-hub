@@ -31,4 +31,16 @@ describe("long-lived merchant session", () => {
     await expect(storeApi("/store/orders")).rejects.toBeInstanceOf(SessionExpired);
     expect(store["session"]).toBeUndefined();
   });
+  it.each([200, 401])("never erases a new session when an old refresh finishes with %s", async (status) => {
+    store["session"] = JSON.stringify({ tokens: { accessToken: jwt(-10), refreshToken: "old-owner" } });
+    const newer = JSON.stringify({ tokens: { accessToken: jwt(3600), refreshToken: "new-owner" } });
+    vi.stubGlobal("fetch", vi.fn(async () => { store["session"] = newer; return ok({ data: { accessToken: jwt(3600), refreshToken: "old-rotated" } }, status); }));
+    await expect(storeApi("/store/orders")).rejects.toBeInstanceOf(SessionExpired); expect(store["session"]).toBe(newer);
+  });
+  it("never erases a new session after an old request receives 401", async () => {
+    store["session"] = JSON.stringify({ tokens: { accessToken: jwt(3600), refreshToken: "old-owner" } });
+    const newer = JSON.stringify({ tokens: { accessToken: jwt(3600), refreshToken: "new-owner" } });
+    vi.stubGlobal("fetch", vi.fn(async () => { store["session"] = newer; return ok({ ok: false }, 401); }));
+    await expect(storeApi("/store/orders")).rejects.toBeInstanceOf(SessionExpired); expect(store["session"]).toBe(newer);
+  });
 });

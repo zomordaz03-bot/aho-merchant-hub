@@ -46,3 +46,8 @@ use the editor.
 - Optional feature entry points require their own authenticated read to succeed, and failed reads never create editable fake merchant data; this avoids advertising unavailable operations as ready.
 - Interface strings use the shared Arabic/English dictionaries and user-generated text remains unchanged; this prevents translated status labels from changing workflow semantics.
 - Bun with bun.lock is the package-manager authority; native dependency versions are exact and native generated integration files are updated by Capacitor rather than edited manually, for reproducible developer setup.
+
+- Shared API response validation rejects invalid JSON, failure envelopes and malformed collection/wallet reads; HTTP status alone must not fabricate successful actions or merchant data.
+- Session invalidation purges account-owned secure items without altering preferences, and stale requests must not erase a newer session or publish its predecessor's data.
+- Exported CSV cells neutralize formulas, resource IDs are URL-encoded, and update links accept only official HTTPS hosts; protect derived output without changing merchant records.
+- Android release signing may load external properties and keystore paths through AHO_MERCHANT_SIGNING_PROPERTIES and AHO_MERCHANT_KEYSTORE_FILE; keep signing material outside source exports.

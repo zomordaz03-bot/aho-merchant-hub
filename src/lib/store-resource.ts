@@ -42,7 +42,8 @@ export function refreshResource(path: string): Promise<void> {
       r.snapshot = { data, error: null, loading: false }; r.failures = 0;
     } catch (error) {
       if (r.generation !== generation) return;
-      r.snapshot = { ...r.snapshot, error: error instanceof Error ? error : new Error("تعذر تحميل البيانات."), loading: false }; r.failures++;
+      const revoked = error instanceof ApiError && ["session", "permission"].includes(error.kind);
+      r.snapshot = { ...r.snapshot, ...(revoked ? { data: null } : {}), error: error instanceof Error ? error : new Error("تعذر تحميل البيانات."), loading: false }; r.failures++;
     }
   })().finally(() => {
     delete r.promise;

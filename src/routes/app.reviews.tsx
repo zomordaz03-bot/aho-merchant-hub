@@ -25,7 +25,7 @@ function Page() {
     <div className="flex h-full flex-col">
       <PageHeader title={tx("تقييمات العملاء")} back />
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-        {r.error ? <div className="space-y-3 py-10 text-center"><p className="font-semibold">الخدمة غير متاحة حاليًا.</p><Button onClick={() => r.reload()}>{tx("حاول تاني")}</Button></div>
+        {r.error ? <div className="space-y-3 py-10 text-center"><p role="alert" className="font-semibold">{tx(r.error)}</p><Button onClick={() => r.reload()}>{tx("حاول تاني")}</Button></div>
         : !r.data ? <Skeleton className="h-28 w-full rounded-2xl" /> : <>
           <section className="flex items-center gap-3 rounded-2xl bg-brand p-4 text-brand-foreground"><Star className="size-8 fill-current text-brand-accent" /><div><p className="text-2xl font-extrabold">{avg.toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { maximumFractionDigits: 1 })}</p><p className="text-sm">{tx("من")}{list.length.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("تقييم")}</p></div></section>
           {list.map((x) => (

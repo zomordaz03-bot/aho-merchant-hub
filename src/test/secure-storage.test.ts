@@ -11,4 +11,11 @@ describe("merchant secure storage", () => {
   it("never falls back to native plaintext writes", async () => { state.fail = true; await expect(setItem("session", "bearer")).rejects.toThrow(); expect(state.legacy["session"]).toBeUndefined(); });
   it("uses tab-scoped browser sessions instead of durable Preferences tokens", async () => { state.native = false; state.legacy["session"] = "old"; await setItem("session", "new"); expect(sessionStorage.getItem("aho.session")).toBe("new"); expect(state.legacy["session"]).toBeUndefined(); expect(await getItem("session")).toBe("new"); });
   it("purges both legacy and encrypted credentials", async () => { state.vault["session"] = "secret"; state.legacy["session"] = "old"; await removeItem("session"); expect(state.vault["session"]).toBeUndefined(); expect(state.legacy["session"]).toBeUndefined(); });
+  it("purges account-owned data without changing existing settings", async () => {
+    for (const key of ["session", "inbox", "deletionTicket", "pushToken"]) { state.vault[key] = "private"; state.legacy[key] = "old"; }
+    state.legacy["notificationsEnabled"] = "1"; state.legacy["theme"] = "dark";
+    await removeItem("session");
+    for (const key of ["session", "inbox", "deletionTicket", "pushToken"]) { expect(state.vault[key]).toBeUndefined(); expect(state.legacy[key]).toBeUndefined(); }
+    expect(state.legacy["notificationsEnabled"]).toBe("1"); expect(state.legacy["theme"]).toBe("dark");
+  });
 });

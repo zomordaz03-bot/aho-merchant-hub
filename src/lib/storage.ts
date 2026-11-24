@@ -38,6 +38,9 @@ export async function setItem(key: string, value: string) {
   await (await preferences()).Preferences.remove({ key });
 }
 export async function removeItem(key: string) {
+  if (key === "session") {
+    await Promise.all([...sensitive].filter((item) => item !== "session").map(removeItem));
+  }
   if (sensitive.has(key)) {
     if (Capacitor.isNativePlatform()) await (await secure()).vault.remove(key);
     else if (typeof window !== "undefined") window.sessionStorage.removeItem(`aho.${key}`);
