@@ -11,12 +11,12 @@ import { Switch } from "@/components/ui/switch";
 import { addOnsText, parseAddOns } from "@/lib/merchant-extras";
 import { createProduct, deleteProduct, productPayload, updateProduct, uploadProductImage, type Product } from "@/lib/api";
 
-export function ProductForm({ product, open, onOpenChange, onSaved }: { product: Product | null; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void }) {
+export function ProductForm({ product, open, onOpenChange, onSaved, categories = [], defaultCategory = "" }: { product: Product | null; open: boolean; onOpenChange: (v: boolean) => void; onSaved: () => void; categories?: string[]; defaultCategory?: string }) {
   const { tx } = useI18n();
-  const init = () => ({ name: product?.name ?? "", price: product ? String(product.price / 100) : "", category: product?.category ?? "", description: product?.description ?? "", isAvailable: product?.isAvailable !== false, image: product?.image || product?.images?.[0] || "", addOns: addOnsText(product?.addOns) });
+  const init = () => ({ name: product?.name ?? "", price: product ? String(product.price / 100) : "", category: product?.category ?? defaultCategory, description: product?.description ?? "", isAvailable: product?.isAvailable !== false, image: product?.image || product?.images?.[0] || "", addOns: addOnsText(product?.addOns) });
   const [f, setF] = useState(init);
   const [key, setKey] = useState<string | null>(null);
-  const k = product?._id ?? "new";
+  const k = product?._id ?? `new:${defaultCategory}`;
   if (open && key !== k) { setKey(k); setF(init()); }
   if (!open && key !== null) setKey(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +57,7 @@ export function ProductForm({ product, open, onOpenChange, onSaved }: { product:
           </label>
           <div className="space-y-1.5"><Label htmlFor="pn">{tx("اسم المنتج")}</Label><Input id="pn" value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder={tx("مثال: برجر كلاسيك")} /></div>
           <div className="space-y-1.5"><Label htmlFor="pp">{tx("السعر (جنيه)")}</Label><Input id="pp" inputMode="decimal" value={f.price} onChange={(e) => set({ price: e.target.value })} placeholder="85" /></div>
-          <div className="space-y-1.5"><Label htmlFor="pc">{tx("التصنيف")}</Label><Input id="pc" value={f.category} onChange={(e) => set({ category: e.target.value })} placeholder={tx("مثال: ساندوتشات")} /></div>
+          <div className="space-y-1.5"><Label htmlFor="pc">{tx("القسم")}</Label><Input id="pc" value={f.category} onChange={(e) => set({ category: e.target.value })} placeholder={tx("مثال: ساندوتشات")} />{!!categories.length && <div className="flex flex-wrap gap-1.5 pt-1">{categories.map((c) => <Button key={c} type="button" size="sm" variant={f.category === c ? "default" : "outline"} className="h-8 rounded-full text-xs" onClick={() => set({ category: c })}>{c}</Button>)}</div>}</div>
           <div className="space-y-1.5"><Label htmlFor="pd">{tx("الوصف")}</Label><Textarea id="pd" value={f.description} onChange={(e) => set({ description: e.target.value })} rows={3} /></div>
           <div className="space-y-1.5"><Label htmlFor="pa">{tx("الإضافات والأحجام (سطر لكل إضافة: الاسم - السعر)")}</Label><Textarea id="pa" value={f.addOns} onChange={(e) => set({ addOns: e.target.value })} rows={3} placeholder={tx("حجم كبير - 20 جبنة زيادة - 10 بدون بصل")} /></div>
           <label className="flex items-center justify-between rounded-2xl bg-muted/50 p-3 font-bold">{tx("متاح للبيع")}<Switch checked={f.isAvailable} onCheckedChange={(v) => set({ isAvailable: v })} /></label>

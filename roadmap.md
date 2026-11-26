@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Let merchants add categories (e.g. sandwiches) with products inside, plus offers, discounts and coupons.
 - [x] Sweep all remaining screens and shared/background paths for the same security and false-success rules; keep settled records and existing settings unchanged, document server/native limits, and run regression checks.
 - [x] Remove the extra strip shown above the bottom navigation bar (old portal-shell controls; current screens have none, needs a new APK to disappear on the phone).
 - [x] Review the uploaded report and repair application-side protections and UX: 59 tests pass, mobile/desktop fixture flows verified; remaining server/native acceptance work is detailed in SECURITY_REVIEW_RESOLUTION_AR.md.

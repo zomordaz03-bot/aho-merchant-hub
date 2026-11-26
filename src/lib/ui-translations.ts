@@ -304,5 +304,10 @@ export const uiEnglish: Record<string, string> = {
   "الطلب جاهز وفي الطريق.": "The order is ready and on its way.",
   "PDF / طباعة": "PDF / Print", "مبالغ معلّقة:": "Pending balance:",
   "رد الخدمة غير صالح. حاول تاني.": "The service returned an invalid response. Try again.",
-  "تعذر تأكيد تسجيل إشعارات الجهاز. حاول تاني.": "Device notification registration could not be confirmed. Try again."
+  "تعذر تأكيد تسجيل إشعارات الجهاز. حاول تاني.": "Device notification registration could not be confirmed. Try again.",
+  "الأقسام": "Categories", "القسم": "Category", "أضف قسم": "Add category", "أضف منتج": "Add product", "بدون قسم": "No category",
+  "اسم قسم جديد، مثال: سندوتشات": "New category name, e.g. Sandwiches",
+  "القسم اتضاف. ضيف منتجاته دلوقتي.": "Category added. Add its products now.",
+  "القسم فاضي. اضغط «أضف منتج».": "This category is empty. Tap “Add product”.",
+  "اسم القسم لازم يكون من ٢ لـ ٤٠ حرف.": "Category name must be 2–40 characters.", "القسم ده موجود بالفعل.": "This category already exists."
 };
