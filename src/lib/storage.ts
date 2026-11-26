@@ -39,7 +39,7 @@ export async function setItem(key: string, value: string) {
 }
 export async function removeItem(key: string) {
   if (key === "session") {
-    await Promise.all([...sensitive].filter((item) => item !== "session").map(removeItem));
+    for (const item of sensitive) if (item !== "session") await removeItem(item); // Sequential native vault writes avoid lost deletes.
   }
   if (sensitive.has(key)) {
     if (Capacitor.isNativePlatform()) await (await secure()).vault.remove(key);
