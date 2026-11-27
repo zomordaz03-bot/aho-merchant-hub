@@ -4,7 +4,7 @@ import { timedFetch } from "./api-error";
 import { failedEnvelope, parseApiJson } from "./api-response";
 
 // Merchant sign-up requests go to the same partner inbox the customer app uses.
-const PARTNER_ENDPOINT = "https://aho-2026-daqa.lovable.app/api/public/partner";
+const PARTNER_ENDPOINT = "https://aho-server.online/api/public/partner";
 const PHONE = /^\+?\d{10,15}$/;
 export const PartnerSchema = z.object({
   name: z.string().trim().min(2).max(80),

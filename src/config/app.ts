@@ -14,7 +14,7 @@ export const APP_CONFIG = {
   website: "https://www.aho-eg.com",
   // Shared Aho backend (same server as the customer and rider apps).
   apiBase: "https://www.aho-eg.com/api",
-  appServiceOrigin: "https://aho-merchant-hub.lovable.app",
+  appServiceOrigin: "https://aho-merchant-app.aho-server.online",
   supportEmail: "support@aho-eg.com",
   supportWhatsapp: "",
   // Backend endpoint that stores device push tokens (POST {token, platform}).
