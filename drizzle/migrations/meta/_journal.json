@@ -8,6 +8,13 @@
       "when": 1794527997727,
       "tag": "0000_merchant_ai_access_blocks",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795983284148,
+      "tag": "0001_create_merchant_contract_uploads",
+      "breakpoints": true
     }
   ]
 }

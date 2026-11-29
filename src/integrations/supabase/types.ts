@@ -35,6 +35,45 @@ export type Database = {
         }
         Relationships: []
       }
+      merchant_contract_uploads: {
+        Row: {
+          contract_version: string
+          created_at: string
+          file_name: string
+          file_path: string
+          id: string
+          merchant_id: string
+          mime_type: string
+          sha256: string
+          size_bytes: number
+          status: string
+        }
+        Insert: {
+          contract_version?: string
+          created_at?: string
+          file_name: string
+          file_path: string
+          id?: string
+          merchant_id: string
+          mime_type: string
+          sha256: string
+          size_bytes: number
+          status?: string
+        }
+        Update: {
+          contract_version?: string
+          created_at?: string
+          file_name?: string
+          file_path?: string
+          id?: string
+          merchant_id?: string
+          mime_type?: string
+          sha256?: string
+          size_bytes?: number
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
