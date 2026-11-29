@@ -1,7 +1,7 @@
 # Roadmap
-- [ ] Add merchant files and an on-screen contract review/signature preview with OTP step, return-home control, and deliver the draft/clauses for review; user chose drawn signature plus OTP, authoritative signing/storage is blocked by missing external contract API and approved terms.
+- [x] Add merchant files, on-screen contract/signature preview, blocked OTP step and return-home control; fixture UI flow and seven tests passed, draft/clauses and backend handoff delivered for review.
 - [x] Prepare a balanced merchant contract draft, editable form and printable/downloadable copy; validation, preview, download, print, responsive width, ephemeral data and browser back verified.
-- [ ] Activate merchant contract signing after the user chooses a provider, agrees final commercial terms and obtains legal approval; no contracts sent or signed yet.
+- [ ] Activate drawn-signature plus OTP contracts: external Aho contract/challenge/sign/file endpoints, approved commercial terms and legal review are required; true saved-contract/read-back/automatic-home flow remains blocked, no contracts sent or signed yet.
 - [x] Let merchants add categories (e.g. sandwiches) with products inside, plus offers, discounts and coupons.
 - [x] Sweep all remaining screens and shared/background paths for the same security and false-success rules; keep settled records and existing settings unchanged, document server/native limits, and run regression checks.
 - [x] Remove the extra strip shown above the bottom navigation bar (old portal-shell controls; current screens have none, needs a new APK to disappear on the phone).
