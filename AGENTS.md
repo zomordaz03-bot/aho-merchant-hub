@@ -53,3 +53,4 @@ use the editor.
 - Android release signing may load external properties and keystore paths through AHO_MERCHANT_SIGNING_PROPERTIES and AHO_MERCHANT_KEYSTORE_FILE; keep signing material outside source exports.
 - Every server response sets frame-ancestors 'none', X-Frame-Options DENY and a Permissions-Policy (no microphone; camera/geolocation self only); no local demo data path exists, so all merchant data comes from the server.
 - Merchant contract drafting is a public, memory-only tool with explicit unsigned status; never turn edited draft terms or a client-side acknowledgment into an executed contract, because authoritative terms and signature evidence require verified server/provider records.
+- Merchant files read validated contract records through the shared bearer resource scheduler; signature drawing is ephemeral preview only until an approved server/provider signing flow exists, preventing fabricated completed contracts.

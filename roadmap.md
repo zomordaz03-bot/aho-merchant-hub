@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Add merchant files and an on-screen contract review/signature preview with OTP step, return-home control, and deliver the draft/clauses for review; user chose drawn signature plus OTP, authoritative signing/storage is blocked by missing external contract API and approved terms.
 - [x] Prepare a balanced merchant contract draft, editable form and printable/downloadable copy; validation, preview, download, print, responsive width, ephemeral data and browser back verified.
 - [ ] Activate merchant contract signing after the user chooses a provider, agrees final commercial terms and obtains legal approval; no contracts sent or signed yet.
 - [x] Let merchants add categories (e.g. sandwiches) with products inside, plus offers, discounts and coupons.

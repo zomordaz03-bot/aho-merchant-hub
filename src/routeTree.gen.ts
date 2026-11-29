@@ -20,7 +20,9 @@ import { Route as RegisterRouteImport } from './routes/register'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AppComplaintsRouteImport } from './routes/app.complaints'
+import { Route as AppContractRouteImport } from './routes/app.contract'
 import { Route as AppDashboardRouteImport } from './routes/app.dashboard'
+import { Route as AppFilesRouteImport } from './routes/app.files'
 import { Route as AppHoursRouteImport } from './routes/app.hours'
 import { Route as AppKitchenRouteImport } from './routes/app.kitchen'
 import { Route as AppLoginPortalRouteImport } from './routes/app.login-portal'
@@ -91,9 +93,19 @@ const AppComplaintsRoute = AppComplaintsRouteImport.update({
   path: '/complaints',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContractRoute = AppContractRouteImport.update({
+  id: '/contract',
+  path: '/contract',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFilesRoute = AppFilesRouteImport.update({
+  id: '/files',
+  path: '/files',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHoursRoute = AppHoursRouteImport.update({
@@ -179,7 +191,9 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/complaints': typeof AppComplaintsRoute
+  '/app/contract': typeof AppContractRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/files': typeof AppFilesRoute
   '/app/hours': typeof AppHoursRoute
   '/app/kitchen': typeof AppKitchenRoute
   '/app/login-portal': typeof AppLoginPortalRoute
@@ -207,7 +221,9 @@ export interface FileRoutesByTo {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/complaints': typeof AppComplaintsRoute
+  '/app/contract': typeof AppContractRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/files': typeof AppFilesRoute
   '/app/hours': typeof AppHoursRoute
   '/app/kitchen': typeof AppKitchenRoute
   '/app/login-portal': typeof AppLoginPortalRoute
@@ -236,7 +252,9 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/app/complaints': typeof AppComplaintsRoute
+  '/app/contract': typeof AppContractRoute
   '/app/dashboard': typeof AppDashboardRoute
+  '/app/files': typeof AppFilesRoute
   '/app/hours': typeof AppHoursRoute
   '/app/kitchen': typeof AppKitchenRoute
   '/app/login-portal': typeof AppLoginPortalRoute
@@ -266,7 +284,9 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/complaints'
+    | '/app/contract'
     | '/app/dashboard'
+    | '/app/files'
     | '/app/hours'
     | '/app/kitchen'
     | '/app/login-portal'
@@ -294,7 +314,9 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/complaints'
+    | '/app/contract'
     | '/app/dashboard'
+    | '/app/files'
     | '/app/hours'
     | '/app/kitchen'
     | '/app/login-portal'
@@ -322,7 +344,9 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/app/complaints'
+    | '/app/contract'
     | '/app/dashboard'
+    | '/app/files'
     | '/app/hours'
     | '/app/kitchen'
     | '/app/login-portal'
@@ -431,11 +455,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppComplaintsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/contract': {
+      id: '/app/contract'
+      path: '/contract'
+      fullPath: '/app/contract'
+      preLoaderRoute: typeof AppContractRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/dashboard': {
       id: '/app/dashboard'
       path: '/dashboard'
       fullPath: '/app/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/files': {
+      id: '/app/files'
+      path: '/files'
+      fullPath: '/app/files'
+      preLoaderRoute: typeof AppFilesRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/hours': {
@@ -541,7 +579,9 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppComplaintsRoute: typeof AppComplaintsRoute
+  AppContractRoute: typeof AppContractRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppFilesRoute: typeof AppFilesRoute
   AppHoursRoute: typeof AppHoursRoute
   AppKitchenRoute: typeof AppKitchenRoute
   AppLoginPortalRoute: typeof AppLoginPortalRoute
@@ -560,7 +600,9 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppComplaintsRoute: AppComplaintsRoute,
+  AppContractRoute: AppContractRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppFilesRoute: AppFilesRoute,
   AppHoursRoute: AppHoursRoute,
   AppKitchenRoute: AppKitchenRoute,
   AppLoginPortalRoute: AppLoginPortalRoute,

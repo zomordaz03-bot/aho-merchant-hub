@@ -130,7 +130,8 @@ function Settings() {
           <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>
         <Group title={t("about")}>
-          <Link to="/merchant-contract"><Row icon={<FileText />} label={tx("عقد التعاون")}>{Chevron}</Row></Link>
+          <Link to="/app/files"><Row icon={<FileText />} label={tx("ملفات التاجر")}>{Chevron}</Row></Link>
+          <Link to="/app/contract"><Row icon={<FileText />} label={tx("عقد التعاون")}>{Chevron}</Row></Link>
           <Link to="/privacy"><Row icon={<Shield />} label={t("privacy")}>{Chevron}</Row></Link>
           <Link to="/terms"><Row icon={<FileText />} label={t("terms")}>{Chevron}</Row></Link>
           <Link to="/support"><Row icon={<Headphones />} label={t("support")}>{Chevron}</Row></Link>

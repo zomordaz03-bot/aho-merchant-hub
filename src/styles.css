@@ -161,6 +161,7 @@
 
 /* Paper roles are independent of the active screen theme. */
 :root { --contract-paper: oklch(1 0 0); --contract-ink: oklch(0.18 0 0); }
+.contract-signature-canvas { background: var(--contract-paper); color: var(--contract-ink); }
 @media print {
   body:has(.contract-workspace), html:has(.contract-workspace) { height: auto; overflow: visible; }
   .contract-no-print { display: none !important; }
