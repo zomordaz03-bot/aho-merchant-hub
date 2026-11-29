@@ -39,7 +39,7 @@ function ContractPage() {
     <div className="contract-no-print"><PageHeader title={tx("عقد التعاون")} back /></div>
     <div className="mx-auto max-w-6xl px-4 py-6 md:px-8">
       <header className="contract-no-print mb-6 space-y-3 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center gap-3 text-sm font-bold"><FileCheck2 className="size-6 text-primary" /><span className="text-primary">AHO / {tx("عقد التعاون")}</span><span className="border-s-2 border-brand-accent ps-3 text-muted-foreground">{tx("مسودة غير موقّعة")}</span></div>
+        <div className="flex flex-wrap items-center gap-3 text-sm font-bold"><FileCheck2 className="size-6 text-primary" /><span className="text-primary">AHO / {tx("عقد التعاون")}</span></div>
         <h1 className="text-2xl font-extrabold md:text-3xl">{tx("عقد تعاون متجر مع أهو")}</h1>
         <p className="max-w-3xl text-sm leading-7 text-muted-foreground">{tx("مراجعة قانونية مطلوبة قبل التوقيع؛ هذا النموذج لا يضمن الحجية القانونية وحده.")}</p>
         <div className="flex items-start gap-2 text-sm leading-7"><ShieldCheck className="mt-1 size-5 shrink-0 text-primary" /><p>{tx("التوقيع الإلكتروني غير مفعّل")} — {tx("يلزم اختيار مزود توقيع والتحقق من ممثلي الطرفين قبل إرسال أي عقد.")}</p></div>
@@ -72,9 +72,8 @@ function ContractPage() {
       </form>}
       <article id="contract-preview" role="tabpanel" aria-labelledby="contract-preview-tab" className={`contract-document mx-auto max-w-3xl space-y-6 border border-border bg-card p-5 leading-8 md:p-10 ${tab === "preview" ? "" : "hidden"}`} dir="rtl" lang="ar">
         <header className="border-b-4 border-brand-accent pb-5">
-          <p className="text-sm font-bold text-primary">أهو / اتفاق تعاون تجاري / إصدار النموذج 1.0</p>
+          <p className="text-sm font-bold text-primary">أهو / اتفاق تعاون تجاري</p>
           <h2 className="my-3 text-2xl font-extrabold">عقد تعاون متجر مع منصة أهو</h2>
-          <p className="font-bold text-destructive">مسودة غير موقّعة — للمراجعة القانونية فقط</p>
         </header>
         {sections.map(({ title, text }) => <section key={title} className="space-y-2"><h3 className="text-lg font-bold">{title}</h3><p className="whitespace-pre-line break-words text-sm leading-8">{text}</p></section>)}
         <footer className="border-t border-border pt-4 text-sm text-muted-foreground">لم يوقع أي طرف هذا المستند. بيانات التوقيع وسجل الإثبات تستكمل لدى مزود التوقيع بعد المراجعة.</footer>

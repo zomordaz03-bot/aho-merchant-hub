@@ -21,7 +21,7 @@ function Page() {
     <PageHeader title={tx("مراجعة عقد التعاون")} back />
     <div className="min-h-0 flex-1 overflow-y-auto p-4">
       <div className="mx-auto max-w-3xl space-y-6 pb-6">
-        <header className="space-y-3 border-b-4 border-brand-accent pb-5"><h1 className="text-xl font-extrabold">{tx("عقد تعاون متجر مع أهو")}</h1><p className="text-sm font-semibold text-destructive">{tx("مسودة غير موقّعة")}</p><p className="text-sm leading-7 text-muted-foreground">{tx("هذه بنود النموذج للمراجعة، وليست عقدًا صادرًا لحسابك. البيانات التجارية لم تعتمد بعد.")}</p></header>
+        <header className="space-y-3 border-b-4 border-brand-accent pb-5"><h1 className="text-xl font-extrabold">{tx("عقد تعاون متجر مع أهو")}</h1><p className="text-sm leading-7 text-muted-foreground">{tx("هذه بنود النموذج للمراجعة، وليست عقدًا صادرًا لحسابك. البيانات التجارية لم تعتمد بعد.")}</p></header>
         <article className="space-y-6" lang="ar" dir="rtl">{contractSections(emptyContract()).map(({ title, text }) => <section key={title}><h2 className="mb-2 font-bold">{title}</h2><p className="whitespace-pre-line break-words text-sm leading-8">{text}</p></section>)}</article>
         <ContractSignaturePreview />
         <div className="flex flex-wrap gap-3"><Button asChild><Link to="/app/dashboard" replace><Home />{tx("الرجوع للرئيسية")}</Link></Button><Button asChild variant="outline"><Link to="/app/files"><FolderOpen />{tx("ملفات التاجر")}</Link></Button></div>
