@@ -158,3 +158,18 @@
     color: var(--color-foreground);
   }
 }
+
+/* Paper roles are independent of the active screen theme. */
+:root { --contract-paper: oklch(1 0 0); --contract-ink: oklch(0.18 0 0); }
+@media print {
+  body:has(.contract-workspace), html:has(.contract-workspace) { height: auto; overflow: visible; }
+  .contract-no-print { display: none !important; }
+  .contract-workspace, .contract-document { background: var(--contract-paper); color: var(--contract-ink); }
+  .contract-workspace { min-height: auto; }
+  .contract-workspace > div { padding: 0; }
+  .contract-document { display: block !important; border: 0; max-width: none; padding: 0; }
+  .contract-document h3 { break-after: avoid; }
+  .contract-document p { orphans: 3; widows: 3; }
+  .contract-document header, .contract-document footer { break-inside: avoid; }
+  @page { size: A4; margin: 18mm; }
+}

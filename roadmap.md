@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Prepare a balanced merchant contract draft, editable form and printable/downloadable copy; signing activation waits for the user's provider choice and legal approval.
 - [x] Let merchants add categories (e.g. sandwiches) with products inside, plus offers, discounts and coupons.
 - [x] Sweep all remaining screens and shared/background paths for the same security and false-success rules; keep settled records and existing settings unchanged, document server/native limits, and run regression checks.
 - [x] Remove the extra strip shown above the bottom navigation bar (old portal-shell controls; current screens have none, needs a new APK to disappear on the phone).
