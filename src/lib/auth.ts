@@ -47,7 +47,7 @@ async function post<T = Record<string, unknown>>(path: string, body: unknown): P
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
     res = await fetch(`${APP_CONFIG.apiBase}${path}`, {
-      method: "POST", credentials: "include", signal: ctrl.signal,
+      method: "POST", signal: ctrl.signal,
       headers: { "content-type": "application/json" }, body: JSON.stringify(body),
     });
   } catch (e) {

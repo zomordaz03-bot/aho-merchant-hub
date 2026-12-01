@@ -19,7 +19,7 @@ function refresh(s: Session) {
     const rt = s.tokens?.refreshToken;
     if (!rt) return "invalid" as const;
     const res = await timedFetch(`${APP_CONFIG.apiBase}/auth/refresh`, {
-      method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: rt }),
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: rt }),
     }).catch(() => null);
     if (!res) return "offline" as const;
     const current = await readSession();
@@ -57,7 +57,7 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
   if (expiresSoon(s.tokens.accessToken)) await renew();
   if (!path.startsWith("/store/") && !path.startsWith("/auth/")) throw new Error("Invalid merchant API path");
   const call = (tok: string) => timedFetch(`${APP_CONFIG.apiBase}${path}`, {
-    ...init, credentials: "include",
+    ...init, 
     headers: { ...Object.fromEntries(new Headers(init.headers)), "content-type": "application/json", authorization: `Bearer ${tok}` },
   });
   const token = () => { const value = s?.tokens?.accessToken; if (!value) throw new SessionExpired(); return value; };
@@ -110,7 +110,7 @@ export async function logoutMerchant() {
   let revoked = false;
   try {
     if (s?.tokens?.accessToken) {
-      const res = await timedFetch(`${APP_CONFIG.apiBase}/auth/logout`, { method: "POST", credentials: "include",
+      const res = await timedFetch(`${APP_CONFIG.apiBase}/auth/logout`, { method: "POST", 
         headers: { "content-type": "application/json", authorization: `Bearer ${s.tokens.accessToken}` },
         body: JSON.stringify({ refreshToken: s.tokens.refreshToken }) });
       const reply = res.status === 204 ? {} : await parseApiJson<unknown>(res);
