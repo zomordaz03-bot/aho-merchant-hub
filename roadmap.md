@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Build Android test APK 1.0.7 (versionCode 8): 96 tests passed; signature, manifest, bundled startup/PDF/upload screen checked; browser startup and registration/reset back verified. Real merchant upload and Android hardware-back checks remain unverified without credentials/device access; MobSF scheduling is not enabled.
 - [x] Recheck backend requirements: live unauthenticated probes, official-origin browser CORS failure and Cloud contract-storage metadata reviewed; dated Arabic v2 handoff separates observed gaps from authenticated/device acceptance checks.
 - [x] Add merchant files, on-screen contract/signature preview, blocked OTP step and return-home control; fixture UI flow and seven tests passed, draft/clauses and backend handoff delivered for review.
 - [x] Prepare a balanced merchant contract draft, editable form and printable/downloadable copy; validation, preview, download, print, responsive width, ephemeral data and browser back verified.
