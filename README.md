@@ -1,28 +1,92 @@
-# Aho Merchant Hub
+# أهو للتجار | AHO Merchant
 
-Build an app that انا عامل ابليكيشن زي طلبات توصيل طلبات وعايز اعمل بقي للتاجر ابليكيشن ويب فيو على البورتال ده https://www.aho-eg.com/dashboard/store  ودول بيانات الدخول رقم 01000000002
+تطبيق إدارة المتاجر على منصة أهو، بواجهة عربية وإنجليزية ودعم Android وiOS عبر Capacitor.
 
- باسورد 201000000002  عايز بقي ابليكيشن احترافي بس عايزه يتقبل على جوجل وابل ستور علشان هرفعه عليهم فمش عايزه يترفض  ودي ايقونه الابليكيشن واقرا الموقع بتاعنا واستخدام اي بيانات عايزها منه aho-eg.com
+**الموقع الرسمي:** https://aho-merchant-app.aho-server.online  
+**معرّف التطبيق:** `com.ahoeg.merchant`
 
-This project was built with [Lovable](https://lovable.dev).
+## نطاق التطبيق
 
-**Live app**: https://aho-merchant-hub.lovable.app
+- متابعة الطلبات وتحديد وقت التحضير وتحديث حالتها.
+- إدارة المنتجات والأقسام والعروض وفق الخدمات المتاحة على الخادم.
+- عرض المحفظة وتقارير المبيعات وبيانات المتجر.
+- تنزيل عقد التعاون ورفع النسخة المكتملة والموقّعة للمراجعة.
+- متابعة تنبيهات الطلبات داخل التطبيق؛ تفعيل الإشعارات الأصلية مرتبط بتجهيز الخدمة والتحقق من وصولها على الأجهزة.
 
-## Build with Lovable
+البيانات تُقرأ من الخادم باستخدام جلسة التاجر، ولا يعتمد التطبيق على بيانات تجريبية. بعض العمليات تتطلب اكتمال خدمات الخادم وصلاحيات الحساب.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/10db70f4-2667-4ab5-8b00-ba80ff8ed760).
+## التقنيات
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+React 19 · TypeScript · TanStack Start / Router · Tailwind CSS 4 · Capacitor 8 · Vitest
 
-## Development
+## التشغيل المحلي
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+ثبّت Bun بالإصدار المحدد في `package.json`، ثم نفّذ من مجلد المشروع:
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
+
+تسجيل الدخول الحقيقي من المتصفح يتطلب السماح بعنوان التطوير المحلي ضمن إعدادات CORS على خادم أهو. لا تُضمّن بيانات حسابات التجار في الكود أو ملفات التوثيق.
+
+## الاختبارات والبناء
+
+```sh
+# تشغيل الاختبارات
+bun run test --maxWorkers=2
+
+# تجهيز ملفات التطبيق
+bun run build
+```
+
+## Android
+
+يتطلب البناء JDK 21 وAndroid SDK وفق إعدادات المشروع.
+
+```sh
+bun run build
+bunx cap sync android
+```
+
+لبناء حزمة النشر من مجلد `android`:
+
+```sh
+./gradlew bundleRelease
+```
+
+احفظ إعدادات التوقيع والمفتاح خارج المستودع. يدعم المشروع المسارين `AHO_MERCHANT_SIGNING_PROPERTIES` و`AHO_MERCHANT_KEYSTORE_FILE` لإعداد توقيع الإصدار. تحقّق من رقم البناء وشهادة الرفع المعتمدة قبل إرسال أي تحديث إلى Google Play.
+
+## iOS
+
+يتطلب تجهيز نسخة iOS جهاز macOS وXcode وحساب Apple Developer. جهّز منصة iOS عبر Capacitor، ثم اضبط التوقيع واختبر النسخة على جهاز فعلي وTestFlight قبل النشر. ملف Android AAB لا يصلح للرفع إلى App Store.
+
+## بنية المشروع
+
+| المسار | المحتوى |
+| --- | --- |
+| `src/routes/` | شاشات التطبيق ومساراته |
+| `src/components/` | عناصر الواجهة المشتركة |
+| `src/lib/` | الاتصال بالخادم والجلسات والتخزين والأدوات المشتركة |
+| `src/config/` | إعدادات التطبيق |
+| `android/` | مشروع Android |
+| `native-config/` | إعدادات الخدمات الأصلية |
+| `public/contracts/` | نسخة العقد القابلة للتنزيل والطباعة |
+| `docs/` | المتطلبات الفنية ومستندات العقود |
+
+شاشات تطبيق الهاتف تُحمّل محليًا من `dist/client`، وليس من صفحة ويب بعيدة. ملفات الواجهة المضمّنة لا تتضمن بيانات تاجر مصادَق عليه.
+
+## مستندات مرجعية
+
+- [متطلبات الخادم وحالة التنفيذ](docs/AHO-Backend-Status-and-Remaining-2026-12-01_ALL.md)
+- [متطلبات خدمات التاجر](docs/BACKEND_REQUIREMENTS_AR.md)
+- [بنود عقد التعاون](docs/MERCHANT_COOPERATION_CONTRACT_AR.md)
+- [متطلبات التوقيع الإلكتروني](docs/MERCHANT_CONTRACT_SIGNING_REQUIREMENTS_AR.md)
+
+## الأمان والنشر
+
+- لا تُرفع كلمات المرور أو جلسات الدخول أو مفاتيح التوقيع إلى المستودع.
+- تُحفظ جلسة الهاتف في التخزين الآمن، وتستخدم طلبات التاجر المصادقة عبر Bearer دون cookies.
+- تُرفع العقود إلى تخزين خاص وتظل قيد المراجعة حتى اعتمادها من جهة مخوّلة.
+- نجاح البناء لا يثبت جاهزية النشر؛ يلزم اختبار الدخول والطلبات والرجوع ورفع الملفات على الأجهزة الفعلية ومراجعة متطلبات المتاجر.
+- أبلغ مالك المشروع بشكل خاص عن أي ثغرة؛ لا تنشر بيانات حساسة في البلاغات العامة.
