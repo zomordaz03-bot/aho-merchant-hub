@@ -26,7 +26,7 @@ export function AuthShell({ title, desc, back, children }: { title: string; desc
           ) : (
             <div className="flex items-center gap-2">
               <img src={logo} alt="AHO" className="size-11 rounded-2xl bg-card object-cover shadow-warm ring-2 ring-brand-accent" />
-              <span className="text-lg font-extrabold text-brand-foreground">{tx("أهو")}<span className="text-brand-accent">{tx("للتجار")}</span></span>
+              <span className="text-lg font-extrabold text-brand-foreground">{tx("أهو")}{" "}<span className="text-brand-accent">{tx("للتجار")}</span></span>
             </div>
           )}
           <Button variant="ghost" size="sm" className="h-9 rounded-full bg-brand-foreground/10 px-4 font-bold text-brand-foreground hover:bg-brand-foreground/20 hover:text-brand-foreground" onClick={() => setLang(lang === "ar" ? "en" : "ar")}>{lang === "ar" ? "English" : "العربية"}</Button>
