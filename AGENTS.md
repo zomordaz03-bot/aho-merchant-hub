@@ -57,3 +57,5 @@ use the editor.
 - Signed contract uploads go through server functions that verify the merchant bearer against the Aho /store/profile endpoint, sniff file bytes (PDF/JPG/PNG, 10 MB), and store into the private merchant-contracts bucket plus merchant_contract_uploads (service-role only, no client policies); uploaded files start as under_review and are never shown as approved without a server-side status change.
 - The printable contract lives at public/contracts/aho-merchant-contract.pdf so the bundled app and the hosted site serve the same file; native opens it from the hosted origin.
 - Merchant API calls use credentials "omit" and authenticate only with the Bearer header; the Aho API does not send Allow-Credentials, so cookie mode makes WebView block responses.
+
+- Android FileProvider exposes only cache/shared/ and release builds set debuggable false explicitly; this keeps production packages from exposing storage roots or debug access.
