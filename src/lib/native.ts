@@ -99,23 +99,20 @@ export async function setOrderNotifications(enabled: boolean, onOpenOrder: (orde
   }
 }
 
-export async function biometricAvailable() {
-  if (!isNative()) return false;
-  try { const { BiometricAuth } = await import("@aparajita/capacitor-biometric-auth"); return (await BiometricAuth.checkBiometry()).isAvailable; } catch { return false; }
-}
-export async function biometricVerify(reason: string) {
-  try {
-    const { BiometricAuth } = await import("@aparajita/capacitor-biometric-auth");
-    await BiometricAuth.authenticate({ reason, allowDeviceCredential: true });
-    return true;
-  } catch { return false; }
-}
-
 export async function scanBarcode(): Promise<string | null> {
   if (!isNative()) return null;
   const { BarcodeScanner } = await import("@capacitor-mlkit/barcode-scanning");
-  const p = await BarcodeScanner.requestPermissions();
-  if (p.camera !== "granted" && p.camera !== "limited") return null;
+  if (!(await BarcodeScanner.isSupported()).supported) throw new Error("مسح الباركود غير مدعوم على الجهاز ده.");
+  if (Capacitor.getPlatform() === "android") {
+    if (!(await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()).available) {
+      await BarcodeScanner.installGoogleBarcodeScannerModule();
+      if (!(await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable()).available)
+        throw new Error("جاري تجهيز ماسح الباركود. اتأكد من الإنترنت وحاول تاني بعد شوية.");
+    }
+  } else {
+    const p = await BarcodeScanner.requestPermissions();
+    if (p.camera !== "granted" && p.camera !== "limited") throw new Error("اسمح باستخدام الكاميرا من إعدادات الموبايل لمسح الباركود.");
+  }
   const { barcodes } = await BarcodeScanner.scan();
   return barcodes[0]?.rawValue ?? null;
 }

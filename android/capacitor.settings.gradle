@@ -2,9 +2,6 @@
 include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('../../persist/node_modules/@capacitor/android/capacitor')
 
-include ':aparajita-capacitor-biometric-auth'
-project(':aparajita-capacitor-biometric-auth').projectDir = new File('../../persist/node_modules/@aparajita/capacitor-biometric-auth/android')
-
 include ':aparajita-capacitor-secure-storage'
 project(':aparajita-capacitor-secure-storage').projectDir = new File('../../persist/node_modules/@aparajita/capacitor-secure-storage/android')
 
@@ -13,6 +10,9 @@ project(':capacitor-mlkit-barcode-scanning').projectDir = new File('../../persis
 
 include ':capacitor-app'
 project(':capacitor-app').projectDir = new File('../../persist/node_modules/@capacitor/app/android')
+
+include ':capacitor-filesystem'
+project(':capacitor-filesystem').projectDir = new File('../../persist/node_modules/@capacitor/filesystem/android')
 
 include ':capacitor-haptics'
 project(':capacitor-haptics').projectDir = new File('../../persist/node_modules/@capacitor/haptics/android')

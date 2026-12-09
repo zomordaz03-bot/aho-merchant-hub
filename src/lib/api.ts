@@ -3,6 +3,7 @@ import { getItem, setItem, removeItem } from "./storage";
 import { ApiError, responseError, timedFetch } from "./api-error";
 import { prepareImage } from "./image-validation";
 import { failedEnvelope, parseApiJson, validateStoreRead } from "./api-response";
+import { formatMoney } from "./interface-language";
 
 export class SessionExpired extends ApiError { constructor() { super("session", 401, "الجلسة انتهت. سجّل دخولك تاني."); } }
 
@@ -57,8 +58,8 @@ export async function storeApi<T>(path: string, init: RequestInit = {}): Promise
   if (expiresSoon(s.tokens.accessToken)) await renew();
   if (!path.startsWith("/store/") && !path.startsWith("/auth/")) throw new Error("Invalid merchant API path");
   const call = (tok: string) => timedFetch(`${APP_CONFIG.apiBase}${path}`, {
-    ...init, 
-    headers: { ...Object.fromEntries(new Headers(init.headers)), "content-type": "application/json", authorization: `Bearer ${tok}` },
+    ...init, credentials: "omit",
+    headers: { ...Object.fromEntries(new Headers(init.headers)), ...(init.body instanceof FormData ? {} : { "content-type": "application/json" }), authorization: `Bearer ${tok}` },
   });
   const token = () => { const value = s?.tokens?.accessToken; if (!value) throw new SessionExpired(); return value; };
   const ensureCurrent = async () => { if (s && (await readSession())?.tokens?.refreshToken !== s.tokens?.refreshToken) throw new SessionExpired(); };
@@ -85,11 +86,11 @@ export async function merchantAccessToken(): Promise<string> {
   return token;
 }
 
-export const egp = (piasters: number) => `${(piasters / 100).toLocaleString("ar-EG")} ج.م`;
+export const egp = formatMoney;
 
 export type Order = { _id: string; orderNumber: string; status: string; total: number; createdAt: string; paymentMethod?: string;
   items: { name: string; quantity: number; price: number }[]; customerId?: { phone?: string } };
-export type Product = { _id: string; name: string; description?: string; price: number; category?: string; isAvailable?: boolean; image?: string; images?: string[]; addOns?: { name: string; price: number }[] };
+export type Product = { _id: string; name: string; description?: string; price: number; category?: string; categoryId?: string | null; isAvailable?: boolean; image?: string; images?: string[]; addOns?: { name: string; price: number }[] };
 
 export const STATUS_AR: Record<string, string> = {
   pending: "جديد", accepted: "مقبول", confirmed: "مؤكد", preparing: "بيتجهز", ready: "جاهز", picked_up: "مع المندوب",
@@ -127,7 +128,7 @@ export const orderAction = (id: string, action: "accept" | "reject") => {
 export const setProductAvailable = (id: string, isAvailable: boolean) =>
   storeApi<Product>(`/store/products/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ isAvailable }) });
 
-export type ProductInput = { name: string; price: number; category?: string | undefined; description?: string | undefined; isAvailable: boolean; image?: string | undefined; addOns?: { name: string; price: number }[] };
+export type ProductInput = { name: string; price: number; category?: string | undefined; categoryId?: string | null; description?: string | undefined; isAvailable: boolean; image?: string | undefined; addOns?: { name: string; price: number }[] };
 /** Validates merchant product input; price is entered in pounds and sent in piasters. */
 export function productPayload(f: { name: string; price: string; category: string; description: string; isAvailable: boolean; image?: string }): ProductInput {
   const name = f.name.trim();
@@ -140,9 +141,10 @@ export const createProduct = (p: ProductInput) => storeApi<Product>("/store/prod
 export const updateProduct = (id: string, p: Partial<ProductInput>) => storeApi<Product>(`/store/products/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify(p) });
 export const deleteProduct = (id: string) => storeApi<unknown>(`/store/products/${encodeURIComponent(id)}`, { method: "DELETE" });
 /** Uploads a photo via POST /store/uploads (JSON data URL); returns the stored URL. */
-export async function uploadImage(file: File, kind: "product" | "handover" | "logo" | "cover"): Promise<string> {
+export async function uploadImage(file: File, kind: "product" | "handover" | "logo" | "cover", orderId?: string): Promise<string> {
+  if (kind === "handover" && !orderId) throw new Error("تعذر ربط صورة التسليم بالطلب");
   const prepared = await prepareImage(file);
-  const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind, ...prepared }) });
+  const r = await storeApi<{ url?: string }>("/store/uploads", { method: "POST", body: JSON.stringify({ kind, ...(kind === "handover" ? { orderId } : {}), ...prepared }) });
   if (!r?.url || new URL(r.url).protocol !== "https:") throw new Error("تعذر رفع الصورة، حاول مرة أخرى");
   return r.url;
 }
@@ -150,6 +152,7 @@ export const uploadProductImage = (file: File) => uploadImage(file, "product");
 
 export type Rider = { _id?: string; name?: string; phone?: string; vehicle?: string; location?: { coordinates?: [number, number] }; lat?: number; lng?: number };
 export type OrderDetail = Order & {
+  fulfillment?: "pickup" | "delivery"; pickupConfirmation?: { enabled: boolean };
   riderId?: string | Rider; rider?: Rider; proofs?: { type?: string; url?: string; at?: string }[]; notes?: string; etaMinutes?: number;
   subtotal?: number; deliveryFee?: number; address?: { label?: string; line1?: string; zoneNameAr?: string };
   statusHistory?: { status: string; at: string }[]; acceptedAt?: string; readyAt?: string; pickedUpAt?: string; deliveredAt?: string;
@@ -162,5 +165,5 @@ export const markReady = (id: string) => storeApi<{ status: string }>(`/store/or
 export const submitHandover = (id: string, photoUrl: string) =>
   storeApi<{ status?: string }>(`/store/orders/${encodeURIComponent(id)}/handover`, { method: "POST", body: JSON.stringify({ photoUrl }) });
 
-export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; pausedUntil?: string | null; deliveryFee?: number | undefined; minOrder?: number | undefined; etaMinutes?: number | undefined; categories?: string[]; logo?: string | undefined; cover?: string | undefined };
+export type StoreProfile = { name?: string; description?: string; address?: string; phone?: string; isOpen?: boolean; pausedUntil?: string | null; deliveryFee?: number | undefined; minOrder?: number | undefined; etaMinutes?: number | undefined; categories?: string[]; logo?: string | undefined; cover?: string | undefined; location?: { type: "Point"; coordinates: [number, number] } | null };
 export const updateProfile = (p: Partial<StoreProfile>) => storeApi<StoreProfile>("/store/profile", { method: "PATCH", body: JSON.stringify(p) });

@@ -4,9 +4,9 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 // so always use the app's own login screen.
 export const Route = createFileRoute("/app/login-portal")({
   head: () => ({ meta: [
-    { title: "أهو للتجار — الانتقال لتسجيل الدخول" },
+    { title: "AHO Partner — الانتقال لتسجيل الدخول" },
     { name: "description", content: "الانتقال إلى تسجيل الدخول لحساب تاجر أهو." },
-    { property: "og:title", content: "أهو للتجار — تسجيل الدخول" },
+    { property: "og:title", content: "AHO Partner — تسجيل الدخول" },
     { property: "og:description", content: "تسجيل الدخول لإدارة متجر أهو وطلباته." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },

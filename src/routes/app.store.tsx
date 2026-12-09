@@ -1,6 +1,6 @@
 import { useI18n } from "@/lib/i18n";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Camera, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,29 +10,36 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useStoreData } from "@/hooks/use-store-data";
 import { updateProfile, uploadImage, type StoreProfile } from "@/lib/api";
+import { StoreLocationPicker } from "@/components/StoreLocationPicker";
+import { fromGeo, toGeo, type LatLng } from "@/lib/store-location";
 
 export const Route = createFileRoute("/app/store")({
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "بيانات المحل — أهو للتجار" }, { name: "description", content: "عدّل اسم محلك وصوره ومواعيده." }, { property: "og:title", content: "بيانات المحل — أهو للتجار" }, { property: "og:description", content: "عدّل اسم محلك وصوره ومواعيده." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "بيانات المحل — AHO Partner" }, { name: "description", content: "عدّل اسم محلك وصوره ومواعيده." }, { property: "og:title", content: "بيانات المحل — AHO Partner" }, { property: "og:description", content: "عدّل اسم محلك وصوره ومواعيده." }] }),
   component: Page,
 });
 
 function Page() {
-  const { tx, lang } = useI18n();
+  const { tx, lang, te } = useI18n();
   const router = useRouter();
   const { data, loading, error, reload } = useStoreData<StoreProfile>("/store/profile");
-  const [f, setF] = useState({ name: "", description: "", address: "", phone: "", deliveryFee: "", minOrder: "", etaMinutes: "", categories: "", isOpen: true, logo: "", cover: "" });
+  const [f, setF] = useState({ name: "", description: "", address: "", phone: "", deliveryFee: "", minOrder: "", etaMinutes: "", isOpen: true, logo: "", cover: "", location: null as LatLng | null });
   const [busy, setBusy] = useState("");
-  useEffect(() => { if (data) setF({ name: data.name ?? "", description: data.description ?? "", address: data.address ?? "", phone: data.phone ?? "", deliveryFee: data.deliveryFee != null ? String(data.deliveryFee / 100) : "", minOrder: data.minOrder != null ? String(data.minOrder / 100) : "", etaMinutes: data.etaMinutes != null ? String(data.etaMinutes) : "", categories: (data.categories ?? []).join("، "), isOpen: data.isOpen ?? true, logo: data.logo ?? "", cover: data.cover ?? "" }); }, [data]);
-  const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
-  const pick = (kind: "logo" | "cover") => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const file = i.files?.[0]; if (!file) return; setBusy(kind); try { set({ [kind]: await uploadImage(file, kind) }); toast.success(tx("الصورة اترفعت. اضغط حفظ.")); } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); } }; i.click(); };
+  const dirty = useRef(false);
+  const revision = useRef(0);
+  useEffect(() => { if (data && !dirty.current) setF({ name: data.name ?? "", description: data.description ?? "", address: data.address ?? "", phone: data.phone ?? "", deliveryFee: data.deliveryFee != null ? String(data.deliveryFee / 100) : "", minOrder: data.minOrder != null ? String(data.minOrder / 100) : "", etaMinutes: data.etaMinutes != null ? String(data.etaMinutes) : "", isOpen: data.isOpen ?? true, logo: data.logo ?? "", cover: data.cover ?? "", location: fromGeo(data.location) }); }, [data]);
+  const set = (p: Partial<typeof f>) => { dirty.current = true; revision.current++; setF((x) => ({ ...x, ...p })); };
+  const pick = (kind: "logo" | "cover") => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.onchange = async () => { const file = i.files?.[0]; if (!file) return; setBusy(kind); try { set({ [kind]: await uploadImage(file, kind) }); toast.success(tx("الصورة اترفعت. اضغط حفظ.")); } catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(""); } }; i.click(); };
   const money = (v: string) => { const n = Number(v.replace(",", ".")); return v.trim() && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : undefined; };
   const save = async () => {
     if (f.name.trim().length < 2) { toast.error(tx("اكتب اسم المحل.")); return; }
+    const savedRevision = revision.current;
     setBusy("save");
     try {
-      await updateProfile({ name: f.name.trim(), description: f.description.trim(), address: f.address.trim(), isOpen: f.isOpen, deliveryFee: money(f.deliveryFee), minOrder: money(f.minOrder), etaMinutes: Number(f.etaMinutes) || undefined, categories: f.categories.split(/[،,]/).map((c) => c.trim()).filter(Boolean), logo: f.logo || undefined, cover: f.cover || undefined });
+      await updateProfile({ name: f.name.trim(), description: f.description.trim(), address: f.address.trim(), isOpen: f.isOpen, deliveryFee: money(f.deliveryFee), minOrder: money(f.minOrder), etaMinutes: Number(f.etaMinutes) || undefined, logo: f.logo || undefined, cover: f.cover || undefined, ...(f.location ? { location: toGeo(f.location) } : {}) });
+      // Only a successful save of the current draft may resume form synchronization.
+      if (revision.current === savedRevision) dirty.current = false;
       toast.success(tx("بيانات المحل اتحفظت.")); await reload();
-    } catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); }
+    } catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(""); }
   };
   const field = (label: string, el: ReactNode) => <label className="block space-y-1"><span className="text-sm font-bold">{label}</span>{el}</label>;
   return (
@@ -42,7 +49,7 @@ function Page() {
         <h1 className="flex-1 text-lg font-bold">{tx("بيانات المحل")}</h1>
       </header>
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 pb-8">
-        {error && <p role="alert" className="text-destructive">{tx(error)} <Button onClick={reload}>{tx("إعادة المحاولة")}</Button></p>}
+        {error && <p role="alert" className="text-destructive">{te(error)} <Button onClick={reload}>{tx("إعادة المحاولة")}</Button></p>}
         {!data ? <Skeleton className="h-64 w-full rounded-2xl" /> : <>
           <div className="relative">
             <button type="button" onClick={() => pick("cover")} className="block h-36 w-full overflow-hidden rounded-2xl bg-muted" aria-label={tx("تغيير صورة الغلاف")}>
@@ -62,13 +69,14 @@ function Page() {
             {field(tx("وصف المحل"), <Textarea value={f.description} onChange={(e) => set({ description: e.target.value })} rows={3} />)}
             {field(tx("العنوان"), <Input value={f.address} onChange={(e) => set({ address: e.target.value })} className="h-12" />)}
             {field(tx("رقم التليفون"), <Input value={f.phone} disabled dir="ltr" className="h-12 text-end" />)}
-            {field(tx("الأقسام (افصل بينها بفاصلة)"), <Input value={f.categories} onChange={(e) => set({ categories: e.target.value })} className="h-12" placeholder={tx("برجر، مشروبات")} />)}
-            <div className="grid grid-cols-3 gap-2">
+            <Button asChild variant="outline"><Link to="/app/products">{tx("الأقسام")}</Link></Button>
+            <div className="grid grid-cols-3 items-end gap-2 [&_input]:text-center [&_span]:block [&_span]:truncate [&_span]:text-center [&_span]:text-xs">
               {field(tx("التوصيل (ج.م)"), <Input inputMode="decimal" value={f.deliveryFee} onChange={(e) => set({ deliveryFee: e.target.value })} className="h-12" />)}
               {field(tx("أقل طلب (ج.م)"), <Input inputMode="decimal" value={f.minOrder} onChange={(e) => set({ minOrder: e.target.value })} className="h-12" />)}
               {field(tx("التجهيز (دقيقة)"), <Input inputMode="numeric" value={f.etaMinutes} onChange={(e) => set({ etaMinutes: e.target.value })} className="h-12" />)}
             </div>
           </div>
+          <StoreLocationPicker value={f.location} onChange={(location) => set({ location })} />
           <Button disabled={!!busy || !!error} onClick={save} className="h-12 w-full text-base font-bold">{busy === "save" ? tx("بيحفظ...") : tx("حفظ بيانات المحل")}</Button>
         </>}
       </div>

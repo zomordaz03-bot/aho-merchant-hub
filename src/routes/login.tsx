@@ -1,3 +1,4 @@
+import { PROMOS } from "@/lib/promo-images";
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Eye, EyeOff, Loader2, Store, Smartphone, Lock, ArrowLeft } from "lucide-react";
@@ -10,15 +11,16 @@ import { merchantAppLink } from "@/lib/app-navigation";
 
 export const Route = createFileRoute("/login")({
   head: () => ({ meta: [
-    { title: "تسجيل الدخول — أهو للتجار" }, { name: "description", content: "سجّل دخولك بحساب محلك على أهو." },
-    { property: "og:title", content: "تسجيل الدخول — أهو للتجار" }, { property: "og:description", content: "سجّل دخولك بحساب محلك على أهو." },
+    { title: "تسجيل الدخول — AHO Partner" }, { name: "description", content: "سجّل دخولك بحساب محلك على أهو." },
+    { property: "og:title", content: "تسجيل الدخول — AHO Partner" }, { property: "og:description", content: "سجّل دخولك بحساب محلك على أهو." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+    ...PROMOS.slice(1, 2).flatMap(({ src }) => [{ property: "og:image", content: src }, { name: "twitter:image", content: src }]),
   ] }),
   component: Login,
 });
 
 function Login() {
-  const { t } = useI18n();
+  const { t, te } = useI18n();
   const navigate = useNavigate();
   const [id, setId] = useState("");
   const [pass, setPass] = useState("");
@@ -59,7 +61,7 @@ function Login() {
         <div className="flex justify-end">
           <Link to="/forgot-password" className="text-sm font-bold text-primary">{t("forgot")}</Link>
         </div>
-        {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
+        {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{te(error)}</p>}
         <Button type="submit" size="lg" className="h-14 w-full rounded-2xl text-base font-extrabold shadow-brand" disabled={busy}>
           {busy && <Loader2 className="animate-spin" />}{busy ? t("loading") : t("login")}{!busy && <ArrowLeft className="ms-auto" />}
         </Button>

@@ -1,27 +1,32 @@
+import { Button } from "@/components/ui/button";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Outlet, Link, createRootRouteWithContext, useRouter, HeadContent, Scripts, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { I18nProvider } from "@/lib/i18n";
+import { I18nProvider, useI18n } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { merchantAppLink, merchantStartPath } from "@/lib/app-navigation";
 import { getItem, setItem } from "@/lib/storage";
 import { applyAppearance, type FontScale, type Theme } from "@/lib/merchant-pro";
 
-function NotFoundComponent() {
+function NotFoundComponent() { return <I18nProvider><LocalizedNotFound /></I18nProvider>; }
+function LocalizedNotFound() {
+  const { tx, lang } = useI18n();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4" dir="rtl">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4" dir={lang === "en" ? "ltr" : "rtl"}>
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-primary">404</h1>
-        <h2 className="mt-4 text-xl font-semibold">الصفحة غير موجودة</h2>
-        <Link to="/" className="mt-6 inline-flex h-12 items-center rounded-xl bg-primary px-6 font-bold text-primary-foreground">الرئيسية</Link>
+        <h2 className="mt-4 text-xl font-semibold">{tx("الصفحة غير موجودة")}</h2>
+        <Link to="/" className="mt-6 inline-flex h-12 items-center rounded-xl bg-primary px-6 font-bold text-primary-foreground">{tx("الرئيسية")}</Link>
       </div>
     </div>
   );
 }
 
-function ErrorComponent({ error, reset }: ErrorComponentProps) {
+function ErrorComponent(props: ErrorComponentProps) { return <I18nProvider><LocalizedError {...props} /></I18nProvider>; }
+function LocalizedError({ error, reset }: ErrorComponentProps) {
+  const { tx, lang } = useI18n();
   const router = useRouter();
   useEffect(() => {
     void Promise.all([getItem("theme"), getItem("fontScale")]).then(([t, f]) =>
@@ -29,13 +34,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, []);
   useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4" dir="rtl">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4" dir={lang === "en" ? "ltr" : "rtl"}>
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-bold">حصلت مشكلة</h1>
-        <p className="mt-2 text-muted-foreground">حاول تاني أو ارجع للرئيسية.</p>
+        <h1 className="text-xl font-bold">{tx("حصلت مشكلة")}</h1>
+        <p className="mt-2 text-muted-foreground">{tx("حاول تاني أو ارجع للرئيسية.")}</p>
         <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="h-12 rounded-xl bg-primary px-6 font-bold text-primary-foreground">إعادة المحاولة</button>
-          <a href="/" className="flex h-12 items-center rounded-xl border border-input px-6 font-bold">الرئيسية</a>
+          <Button onClick={() => { router.invalidate(); reset(); }} className="h-12 rounded-xl bg-primary px-6 font-bold text-primary-foreground">{tx("إعادة المحاولة")}</Button>
+          <a href="/" className="flex h-12 items-center rounded-xl border border-input px-6 font-bold">{tx("الرئيسية")}</a>
         </div>
       </div>
     </div>
@@ -48,7 +53,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#1D4ED8" },
-      { title: "أهو للتجار — AHO Merchant" },
+      { title: "AHO Partner — AHO Partner" },
       { name: "description", content: "تطبيق التجار على منصة أهو لإدارة الطلبات والمنتجات." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -102,7 +107,7 @@ function RootComponent() {
           return;
         }
         const p = window.location.pathname;
-        if (["/app/dashboard", "/login", "/"].includes(p)) void App.minimizeApp();
+        if (["/app/dashboard", "/login", "/onboarding", "/"].includes(p)) void App.minimizeApp();
         else if (["/app/orders", "/app/products", "/app/notifications", "/app/settings"].includes(p)) void router.navigate({ to: "/app/dashboard", replace: true });
         else if (window.history.length > 1) router.history.back();
         else void router.navigate({ to: p === "/forgot-password" || p === "/register" ? "/login" : "/app/settings" });

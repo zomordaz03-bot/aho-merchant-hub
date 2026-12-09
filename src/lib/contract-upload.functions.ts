@@ -6,7 +6,7 @@ import { verifyMerchant } from "./contract-upload.server";
 const token = z.string().min(20).max(4096);
 
 export const uploadSignedContract = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => {
+  .validator((d: unknown) => {
     if (!(d instanceof FormData)) throw new Error("طلب غير صالح");
     const file = d.get("file");
     if (!(file instanceof File)) throw new Error("اختار ملف العقد");
@@ -35,7 +35,7 @@ export const uploadSignedContract = createServerFn({ method: "POST" })
   });
 
 export const listContractUploads = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ token }).parse(d))
+  .validator((d: unknown) => z.object({ token }).parse(d))
   .handler(async ({ data }): Promise<{ ok: true; uploads: ContractUpload[] } | { ok: false; message: string }> => {
     try {
       const merchantId = await verifyMerchant(data.token);

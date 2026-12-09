@@ -1,7 +1,7 @@
 import { FeatureGate } from "@/components/FeatureGate";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, Globe, Volume2, Fingerprint, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type } from "lucide-react";
+import { ChevronLeft, Globe, Volume2, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type } from "lucide-react";
 import { applyAppearance, type FontScale, type Theme } from "@/lib/merchant-pro";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
@@ -9,13 +9,13 @@ import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useI18n } from "@/lib/i18n";
 import { getItem, setItem, removeItem } from "@/lib/storage";
-import { biometricAvailable, biometricVerify, setOrderNotifications, tap } from "@/lib/native";
+import { setOrderNotifications, tap } from "@/lib/native";
 import { Button } from "@/components/ui/button";
 import { APP_CONFIG } from "@/config/app";
 import { requestDeletion, cancelDeletion, logoutMerchant, type DeletionTicket } from "@/lib/api";
 
 export const Route = createFileRoute("/app/settings")({
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإعدادات — أهو للتجار" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — أهو للتجار" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإعدادات — AHO Partner" }, { name: "description", content: "إعدادات تطبيق التجار." }, { property: "og:title", content: "الإعدادات — AHO Partner" }, { property: "og:description", content: "إعدادات تطبيق التجار." }] }),
   component: Settings,
 });
 
@@ -37,29 +37,21 @@ const Group = ({ title, children }: { title: string; children: ReactNode }) => (
 );
 
 function Settings() {
-  const { tx } = useI18n();
+  const { tx, te } = useI18n();
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const [sound, setSound] = useState(true);
   const [loud, setLoud] = useState(true);
-  const [bio, setBio] = useState(false);
   const [del, setDel] = useState(false);
   const [notifications, setNotifications] = useState(false);
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [notificationError, setNotificationError] = useState("");
-  useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("loudAlarm").then((v) => setLoud(v !== "0")); getItem("biometric").then((v) => setBio(v === "1")); getItem("notificationsEnabled").then((v) => setNotifications(v === "1")); }, []);
+  useEffect(() => { getItem("sound").then((v) => setSound(v !== "0")); getItem("loudAlarm").then((v) => setLoud(v !== "0")); getItem("notificationsEnabled").then((v) => setNotifications(v === "1")); }, []);
   const [theme, setTheme] = useState<Theme>("system");
   const [font, setFont] = useState<FontScale>("normal");
   useEffect(() => { void getItem("theme").then((v) => v && setTheme(v as Theme)); void getItem("fontScale").then((v) => v && setFont(v as FontScale)); }, []);
   const Chevron = <ChevronLeft className={`size-5 text-muted-foreground ${lang === "en" ? "rotate-180" : ""}`} />;
 
-  const toggleBio = async (v: boolean) => {
-    if (v) {
-      if (!(await biometricAvailable())) { toast.error(t("bioUnavailable")); return; }
-      if (!(await biometricVerify(t("unlockDesc")))) return;
-    }
-    setBio(v); await setItem("biometric", v ? "1" : "0");
-  };
   const logout = async () => {
     try { await setOrderNotifications(false, () => {}); } catch { toast.error(tx("تعذر إيقاف إشعارات الجهاز. اقفلها من إعدادات الموبايل.")); }
     const revoked = await logoutMerchant();
@@ -79,7 +71,7 @@ function Settings() {
       if (r.requestId && r.receipt) { const tk = { requestId: r.requestId, receipt: r.receipt }; setTicket(tk); await setItem("deletionTicket", JSON.stringify(tk)); }
       const days = r.executionDays ?? 7;
       setResult({ ok: true, text: lang === "en" ? `Deletion request received. Your account will be deleted within ${days} days; you can cancel before then.` : `تم استلام طلب حذف حسابك. هيتحذف الحساب وبياناته نهائيًا خلال ${days.toLocaleString("ar-EG")} أيام، وتقدر تلغي الطلب قبلها.` });
-    } catch (e) { setResult({ ok: false, text: tx((e as Error).message) }); }
+    } catch (e) { setResult({ ok: false, text: te((e as Error).message) }); }
     finally { setBusy(false); }
   };
   const undoDelete = async () => {
@@ -87,7 +79,7 @@ function Settings() {
     if (!tk) return;
     setBusy(true);
     try { await cancelDeletion(tk); await removeItem("deletionTicket"); setTicket(null); setResult(null); setDel(false); toast.success(tx("تم إلغاء طلب حذف الحساب.")); }
-    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); }
+    catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(false); }
   };
 
   return (
@@ -113,7 +105,7 @@ function Settings() {
           <Row icon={<Globe />} label={t("language")}>
             <div className="flex rounded-xl bg-muted p-1">
               {(["ar", "en"] as const).map((l) => (
-                <button key={l} onClick={() => { void tap(); setLang(l); }} className={`h-9 rounded-lg px-4 text-sm font-bold ${lang === l ? "bg-card shadow" : "text-muted-foreground"}`}>{l === "ar" ? "العربية" : "English"}</button>
+                <button key={l} onClick={() => { void tap(); setLang(l); }} className={`h-9 rounded-lg px-4 text-sm font-bold ${lang === l ? "bg-card shadow" : "text-muted-foreground"}`}>{l === "ar" ? (lang === "en" ? "Arabic" : "العربية") : "English"}</button>
               ))}
             </div>
           </Row>
@@ -123,14 +115,12 @@ function Settings() {
             catch (error) { setNotificationError((error as Error).message); }
             finally { setNotificationBusy(false); }
           }} /></Row>
-          {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{tx(notificationError)}</p>}
+          {notificationError && <p role="alert" className="px-4 py-3 text-sm text-destructive">{te(notificationError)}</p>}
           {!APP_CONFIG.pushEnabled && <p className="px-4 py-3 text-sm text-muted-foreground">{tx("التنبيه المباشر شغال والتطبيق مفتوح (رنة واهتزاز مع كل طلب جديد). الإشعارات والتطبيق مقفول هتشتغل بعد ربط Firebase.")}</p>}
           <Row icon={<Volume2 />} label={t("sound")}><Switch checked={sound} onCheckedChange={(v) => { setSound(v); void setItem("sound", v ? "1" : "0"); }} aria-label={t("sound")} /></Row>
           <Row icon={<BellRing />} label={tx("رنة مستمرة لحد ما ترد على الطلب")}><Switch checked={loud} onCheckedChange={(v) => { setLoud(v); void setItem("loudAlarm", v ? "1" : "0"); }} aria-label={tx("رنة مستمرة")} /></Row>
-          <Row icon={<Fingerprint />} label={t("biometric")}><Switch checked={bio} onCheckedChange={toggleBio} aria-label={t("biometric")} /></Row>
         </Group>
         <Group title={t("about")}>
-          <Link to="/app/files"><Row icon={<FileText />} label={tx("ملفات التاجر")}>{Chevron}</Row></Link>
           <Link to="/app/contract"><Row icon={<FileText />} label={tx("عقد التعاون")}>{Chevron}</Row></Link>
           <Link to="/privacy"><Row icon={<Shield />} label={t("privacy")}>{Chevron}</Row></Link>
           <Link to="/terms"><Row icon={<FileText />} label={t("terms")}>{Chevron}</Row></Link>

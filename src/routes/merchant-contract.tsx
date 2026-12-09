@@ -10,9 +10,9 @@ import { contractFields, contractIssues, contractMarkdown, contractSections, emp
 
 export const Route = createFileRoute("/merchant-contract")({
   head: () => ({ meta: [
-    { title: "عقد تعاون المتجر — أهو للتجار" },
+    { title: "عقد تعاون المتجر — AHO Partner" },
     { name: "description", content: "مسودة عقد تعاون متوازن بين متجر ومنصة أهو للمراجعة القانونية قبل التوقيع الإلكتروني." },
-    { property: "og:title", content: "عقد تعاون المتجر — أهو للتجار" },
+    { property: "og:title", content: "عقد تعاون المتجر — AHO Partner" },
     { property: "og:description", content: "تجهيز بيانات الاتفاق والعمولة والتسويات ومسودة حقوق والتزامات الطرفين." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -27,9 +27,9 @@ function ContractPage() {
   const [native, setNative] = useState(false);
   useEffect(() => { setNative(isNative()); }, []);
   const issues = contractIssues(draft);
-  const sections = contractSections(draft);
+  const sections = contractSections(draft, lang);
   const download = () => {
-    const url = URL.createObjectURL(new Blob(["\ufeff", contractMarkdown(draft)], { type: "text/markdown;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob(["\ufeff", contractMarkdown(draft, lang)], { type: "text/markdown;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url; link.download = "AHO-Merchant-Contract-DRAFT.md";
     document.body.append(link); link.click(); link.remove();
@@ -70,13 +70,13 @@ function ContractPage() {
         {checked && issues.length > 0 && <p id="contract-errors" role="alert" className="text-sm font-semibold text-destructive">{tx("استكمل أو صحح الحقول المحددة قبل تجهيز النسخة للمراجعة.")}</p>}
         <Button type="submit" className="min-h-12"><FileText />{tx("معاينة العقد")}</Button>
       </form>}
-      <article id="contract-preview" role="tabpanel" aria-labelledby="contract-preview-tab" className={`contract-document mx-auto max-w-3xl space-y-6 border border-border bg-card p-5 leading-8 md:p-10 ${tab === "preview" ? "" : "hidden"}`} dir="rtl" lang="ar">
+      <article id="contract-preview" role="tabpanel" aria-labelledby="contract-preview-tab" className={`contract-document mx-auto max-w-3xl space-y-6 border border-border bg-card p-5 leading-8 md:p-10 ${tab === "preview" ? "" : "hidden"}`} dir={lang === "en" ? "ltr" : "rtl"} lang={lang}>
         <header className="border-b-4 border-brand-accent pb-5">
-          <p className="text-sm font-bold text-primary">أهو / اتفاق تعاون تجاري</p>
-          <h2 className="my-3 text-2xl font-extrabold">عقد تعاون متجر مع منصة أهو</h2>
+          <p className="text-sm font-bold text-primary">{tx("أهو / اتفاق تعاون تجاري")}</p>
+          <h2 className="my-3 text-2xl font-extrabold">{tx("عقد تعاون متجر مع منصة أهو")}</h2>
         </header>
         {sections.map(({ title, text }) => <section key={title} className="space-y-2"><h3 className="text-lg font-bold">{title}</h3><p className="whitespace-pre-line break-words text-sm leading-8">{text}</p></section>)}
-        <footer className="border-t border-border pt-4 text-sm text-muted-foreground">لم يوقع أي طرف هذا المستند. بيانات التوقيع وسجل الإثبات تستكمل لدى مزود التوقيع بعد المراجعة.</footer>
+        <footer className="border-t border-border pt-4 text-sm text-muted-foreground">{tx("لم يوقع أي طرف هذا المستند. بيانات التوقيع وسجل الإثبات تستكمل لدى مزود التوقيع بعد المراجعة.")}</footer>
       </article>
       <aside className="contract-no-print mt-8 border-t border-border pt-6">
         <h2 className="mb-3 flex items-center gap-2 font-bold"><Scale className="size-5 text-primary" />{tx("اقتراحات قبل الاعتماد")}</h2>

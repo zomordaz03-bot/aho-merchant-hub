@@ -54,8 +54,10 @@ use the editor.
 - Every server response sets frame-ancestors 'none', X-Frame-Options DENY and a Permissions-Policy (no microphone; camera/geolocation self only); no local demo data path exists, so all merchant data comes from the server.
 - Merchant contract drafting is a public, memory-only tool with explicit unsigned status; never turn edited draft terms or a client-side acknowledgment into an executed contract, because authoritative terms and signature evidence require verified server/provider records.
 - Merchant files read validated contract records through the shared bearer resource scheduler; signature drawing is ephemeral preview only until an approved server/provider signing flow exists, preventing fabricated completed contracts.
-- Signed contract uploads go through server functions that verify the merchant bearer against the Aho /store/profile endpoint, sniff file bytes (PDF/JPG/PNG, 10 MB), and store into the private merchant-contracts bucket plus merchant_contract_uploads (service-role only, no client policies); uploaded files start as under_review and are never shown as approved without a server-side status change.
+- Printed-contract uploads and paginated records use the official Aho /store/contracts bearer endpoints, with multipart file uploads and client byte/10 MiB checks; never supply signing evidence or fabricate approval, and retain legacy Cloud storage only for authorized migration of old files.
+- Catalog categories use /store/categories with stable IDs and product categoryId; do not write profile category-name arrays, because that bypasses the server category ownership model.
 - The printable contract lives at public/contracts/aho-merchant-contract.pdf so the bundled app and the hosted site serve the same file; native opens it from the hosted origin.
 - Merchant API calls use credentials "omit" and authenticate only with the Bearer header; the Aho API does not send Allow-Credentials, so cookie mode makes WebView block responses.
 
 - Android FileProvider exposes only cache/shared/ and release builds set debuggable false explicitly; this keeps production packages from exposing storage roots or debug access.
+- Isolation probes use GET only to avoid changing merchant data.

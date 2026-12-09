@@ -1,5 +1,6 @@
 import { APP_CONFIG } from "@/config/app";
 import { storeApi, type Order, type Product } from "./api";
+import { localeFor, translateInterface, type InterfaceLanguage } from "./interface-language";
 
 /* ---------- Opening hours ---------- */
 export const DAYS_AR = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"] as const;
@@ -106,9 +107,10 @@ export const csvCell = (v: unknown) => {
   return `"${safe.replace(/"/g, '""')}"`;
 };
 /** CSV with a BOM so Excel opens Arabic correctly. */
-export function ordersCsv(list: ReportOrder[]) {
-  const rows = [["رقم الطلب", "التاريخ", "الحالة", "الإجمالي (ج.م)", "الدفع", "سبب الرفض"],
-    ...list.map((o) => [o.orderNumber, new Date(o.createdAt).toLocaleString("ar-EG"), o.status, (o.total / 100).toFixed(2), o.paymentMethod ?? "", o.rejectReason ?? ""])];
+export function ordersCsv(list: ReportOrder[], lang: InterfaceLanguage = "ar") {
+  const tx = (text: string) => translateInterface(text, lang);
+  const rows = [["رقم الطلب", "التاريخ", "الحالة", "الإجمالي (ج.م)", "الدفع", "سبب الرفض"].map(tx),
+    ...list.map((o) => [o.orderNumber, new Date(o.createdAt).toLocaleString(localeFor(lang)), o.status, (o.total / 100).toFixed(2), o.paymentMethod ?? "", tx(o.rejectReason ?? "")])];
   return "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
 }
 export async function exportFile(name: string, content: string, mime: string) {

@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n";
 import { getInbox, tap } from "@/lib/native";
 
 export function TabBar() {
-  const { t } = useI18n();
+  const { t, tx } = useI18n();
   const { pathname } = useLocation();
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -21,18 +21,26 @@ export function TabBar() {
     { to: "/app/settings", label: t("settings"), Icon: Settings },
   ] as const;
   return (
-    <nav className="safe-bottom grid shrink-0 grid-cols-5 border-t border-border bg-card" aria-label="التنقل الرئيسي">
-      {tabs.map(({ to, label, Icon, ...rest }) => {
-        const active = pathname.startsWith(to);
-        const badge = "badge" in rest ? rest.badge : 0;
-        return (
-          <Link key={to} to={to} onClick={() => tap()} className={`relative flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 text-center text-xs font-semibold transition-colors ${active ? "text-primary" : "text-muted-foreground"}`}>
-            <span className={`rounded-full px-3 py-1 transition-colors ${active ? "bg-brand-accent text-brand-accent-foreground" : ""}`}><Icon className="size-5" /></span>
-            {label}
-            {badge > 0 && <span className="absolute top-1.5 start-1/2 ms-2 min-w-5 rounded-full bg-destructive px-1 text-center text-[11px] text-destructive-foreground">{badge > 99 ? "99+" : badge}</span>}
-          </Link>
-        );
-      })}
-    </nav>
+    <div className="merchant-tabbar-shell shrink-0">
+      <nav className="merchant-tabbar mx-auto grid w-full max-w-xl grid-cols-5" aria-label={tx("التنقل الرئيسي")}>
+        {tabs.map(({ to, label, Icon, ...rest }) => {
+          const active = pathname === to || pathname.startsWith(`${to}/`) || (to === "/app/orders" && pathname.startsWith("/app/order/"));
+          const badge = "badge" in rest ? rest.badge : 0;
+          return (
+            <Link
+              key={to}
+              to={to}
+              aria-current={active ? "page" : undefined}
+              onClick={() => tap()}
+              className={`merchant-tab relative flex min-w-0 flex-col items-center justify-center text-center ${active ? "merchant-tab-active" : ""}`}
+            >
+              <Icon aria-hidden="true" className="merchant-tab-icon size-6 shrink-0" strokeWidth={active ? 2.8 : 2.2} />
+              <span className="merchant-tab-label max-w-full">{label}</span>
+              {badge > 0 && <span className="merchant-tab-badge absolute rounded-full bg-destructive text-center text-destructive-foreground">{badge > 99 ? "99+" : badge}</span>}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

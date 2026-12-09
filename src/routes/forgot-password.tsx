@@ -1,3 +1,4 @@
+import { PROMOS } from "@/lib/promo-images";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
@@ -8,15 +9,16 @@ import { isEmail, isPhone, normalizeId, requestResetCode, resetPassword } from "
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({ meta: [
-    { title: "نسيت كلمة المرور — أهو للتجار" }, { name: "description", content: "استعد كلمة مرور حساب محلك على أهو بكود تحقق." },
-    { property: "og:title", content: "نسيت كلمة المرور — أهو للتجار" }, { property: "og:description", content: "استعد كلمة مرور حساب محلك على أهو بكود تحقق." },
+    { title: "نسيت كلمة المرور — AHO Partner" }, { name: "description", content: "استعد كلمة مرور حساب محلك على أهو بكود تحقق." },
+    { property: "og:title", content: "نسيت كلمة المرور — AHO Partner" }, { property: "og:description", content: "استعد كلمة مرور حساب محلك على أهو بكود تحقق." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+    ...PROMOS.slice(1, 2).flatMap(({ src }) => [{ property: "og:image", content: src }, { name: "twitter:image", content: src }]),
   ] }),
   component: Forgot,
 });
 
 function Forgot() {
-  const { t } = useI18n();
+  const { t, te } = useI18n();
   const [step, setStep] = useState<"id" | "code" | "done">("id");
   const [id, setId] = useState("");
   const [code, setCode] = useState("");
@@ -88,7 +90,7 @@ function Forgot() {
               </label>
             </>
           )}
-          {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{te(error)}</p>}
           <Button type="submit" size="lg" className="h-12 w-full text-base font-bold" disabled={busy}>
             {busy && <Loader2 className="animate-spin" />}{step === "id" ? t("sendCode") : t("savePassword")}
           </Button>

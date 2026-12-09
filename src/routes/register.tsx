@@ -1,20 +1,19 @@
+import { PROMOS } from "@/lib/promo-images";
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { AuthShell, inputCls } from "@/components/AuthShell";
 import { useI18n, type TKey } from "@/lib/i18n";
 import { isPhone, normalizeId } from "@/lib/auth";
-import { sendPartnerRequest } from "@/lib/partner.functions";
-import { isNative } from "@/lib/native";
-import { APP_CONFIG } from "@/config/app";
+import { submitPartnerRequest } from "@/lib/partner";
 
 export const Route = createFileRoute("/register")({
   head: () => ({ meta: [
-    { title: "سجّل محلك — أهو للتجار" }, { name: "description", content: "قدّم طلب انضمام محلك أو مطعمك أو صيدليتك لأهو." },
-    { property: "og:title", content: "سجّل محلك — أهو للتجار" }, { property: "og:description", content: "قدّم طلب انضمام محلك أو مطعمك أو صيدليتك لأهو." },
+    { title: "سجّل محلك — AHO Partner" }, { name: "description", content: "قدّم طلب انضمام محلك أو مطعمك أو صيدليتك لأهو." },
+    { property: "og:title", content: "سجّل محلك — AHO Partner" }, { property: "og:description", content: "قدّم طلب انضمام محلك أو مطعمك أو صيدليتك لأهو." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+    ...PROMOS.slice(1, 2).flatMap(({ src }) => [{ property: "og:image", content: src }, { name: "twitter:image", content: src }]),
   ] }),
   component: Register,
 });
@@ -22,8 +21,7 @@ export const Route = createFileRoute("/register")({
 const TYPES = ["restaurant", "market", "pharmacy", "cafe", "bakery", "other"] as const;
 
 function Register() {
-  const { t } = useI18n();
-  const hostedSend = useServerFn(sendPartnerRequest);
+  const { t, tx, te } = useI18n();
   const [f, setF] = useState({ businessName: "", name: "", phone: "", whatsapp: "", city: "", businessType: "restaurant" as (typeof TYPES)[number] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,10 +36,7 @@ function Register() {
     if (!isPhone(phone) || !isPhone(whatsapp)) return setError(t("badPhone"));
     setBusy(true); setError("");
     try {
-      const r = await hostedSend({
-        data: { ...f, phone, whatsapp, city: f.city || undefined },
-        fetch: (url, init) => fetch(isNative() ? new URL(String(url), APP_CONFIG.appServiceOrigin).href : url, init),
-      });
+      const r = await submitPartnerRequest({ ...f, phone, whatsapp, city: f.city || undefined });
       if (r.ok) setDone(r.message); else setError(r.message);
     } catch { setError(t("genericError")); }
     finally { setBusy(false); }
@@ -52,7 +47,7 @@ function Register() {
       {done ? (
         <div className="space-y-4 text-center">
           <CheckCircle2 className="mx-auto size-14 text-primary" />
-          <p className="text-muted-foreground">{done}</p>
+          <p className="text-muted-foreground">{tx(done)}</p>
           <Button asChild size="lg" className="h-12 w-full font-bold"><Link to="/login">{t("backToLogin")}</Link></Button>
         </div>
       ) : (
@@ -67,7 +62,7 @@ function Register() {
           <label className="block text-sm font-semibold">{t("phone")}<input className={inputCls} dir="ltr" inputMode="tel" autoComplete="tel" placeholder="01xxxxxxxxx" value={f.phone} onChange={set("phone")} disabled={busy} /></label>
           <label className="block text-sm font-semibold">{t("whatsapp")}<input className={inputCls} dir="ltr" inputMode="tel" placeholder={t("sameAsPhone")} value={f.whatsapp} onChange={set("whatsapp")} disabled={busy} /></label>
           <label className="block text-sm font-semibold">{t("city")}<input className={inputCls} value={f.city} onChange={set("city")} disabled={busy} /></label>
-          {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{error}</p>}
+          {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{te(error)}</p>}
           <Button type="submit" size="lg" className="h-12 w-full text-base font-bold" disabled={busy}>{busy && <Loader2 className="animate-spin" />}{t("sendRequest")}</Button>
         </form>
       )}

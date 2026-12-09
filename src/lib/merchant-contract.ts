@@ -1,3 +1,5 @@
+import { englishContractSections } from "./contract-sections-en";
+import type { InterfaceLanguage } from "./interface-language";
 /** Draft-only contract data. Never persist these values or treat them as a signature. */
 export const contractFields = [
   { key: "company", label: "الاسم القانوني للشركة المشغلة", group: "الأطراف", type: "text" },
@@ -41,7 +43,8 @@ export function contractIssues(draft: ContractDraft): ContractKey[] {
   }).map(({ key }) => key);
 }
 
-export function contractSections(draft: ContractDraft) {
+export function contractSections(draft: ContractDraft, lang: InterfaceLanguage = "ar") {
+  if (lang === "en") return englishContractSections(draft, Object.fromEntries(contractFields.map(({ key, label }) => [key, label])) as Record<ContractKey, string>);
   const v = (key: ContractKey) => draft[key].trim() || `[يستكمل: ${contractFields.find((field) => field.key === key)?.label}]`;
   return [
     { title: "١. أطراف الاتفاق وصفة الموقّعين", text: `الطرف الأول: ${v("company")}، مشغّل منصة أهو؛ السجل والرقم الضريبي: ${v("companyRegistration")}؛ العنوان: ${v("companyAddress")}؛ يمثله: ${v("companySigner")}؛ الإخطارات: ${v("companyContact")}.
@@ -61,6 +64,7 @@ export function contractSections(draft: ContractDraft) {
   ];
 }
 
-export function contractMarkdown(draft: ContractDraft): string {
+export function contractMarkdown(draft: ContractDraft, lang: InterfaceLanguage = "ar"): string {
+  if (lang === "en") return `# AHO merchant cooperation agreement — UNSIGNED REVIEW DRAFT\n\nFor review only. The original agreement file is the authoritative reference.\n\n${contractSections(draft, lang).map(({ title, text }) => `## ${title}\n\n${text}`).join("\n\n")}\n\n## Signature details (to be completed by the signing provider)\n\n- Company representative: __________________\n- Merchant representative: __________________\n- Document reference, version and hash: __________________\n- Signature times and verification references: __________________\n- Attached annexes: __________________\n`;
   return `# عقد تعاون متجر مع منصة أهو\n\n${contractSections(draft).map(({ title, text }) => `## ${title}\n\n${text}`).join("\n\n")}\n\n## بيانات التوقيع (تستكمل بواسطة مزود التوقيع)\n\n- ممثل الشركة: __________________\n- ممثل التاجر: __________________\n- مرجع المستند وإصداره وبصمته: __________________\n- توقيت توقيع كل طرف ومرجع التحقق: __________________\n- الملاحق المرفقة: __________________\n`;
 }

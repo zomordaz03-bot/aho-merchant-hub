@@ -1,4 +1,5 @@
 import { storeApi, egp, type Order } from "./api";
+import { localeFor, translateInterface, type InterfaceLanguage } from "./interface-language";
 
 /** Busy mode: allowed pause lengths in minutes. */
 export const PAUSE_OPTIONS = [15, 30, 60] as const;
@@ -23,6 +24,21 @@ export const acceptWithPrep = (id: string, prepMinutes: number) =>
 export const shouldRing = (orders: Pick<Order, "status">[], enabled: boolean) => enabled && orders.some((o) => o.status === "pending");
 
 export type Wallet = { balance: number; pending: number; nextPayoutAt?: string; payouts: { _id: string; amount: number; method: string; status: string; at: string }[] };
+export const WITHDRAW_METHODS = ["vodafone_cash", "instapay", "bank"] as const;
+export type WithdrawMethod = (typeof WITHDRAW_METHODS)[number];
+export const WITHDRAW_METHOD_AR: Record<WithdrawMethod, string> = { vodafone_cash: "محفظة إلكترونية", instapay: "إنستاباي", bank: "تحويل بنكي" };
+/** Merchant asks for a payout; the server verifies balance and the admin dashboard approves it. */
+export function validateWithdrawal(amount: number, balance: number, method: string, account: string) {
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error("اكتب مبلغ صحيح أكبر من صفر.");
+  if (Math.round(amount * 100) !== amount * 100) throw new Error("المبلغ لازم يكون بحد أقصى قرشين بعد العلامة.");
+  if (amount > balance) throw new Error("المبلغ أكبر من الرصيد المتاح.");
+  if (!(WITHDRAW_METHODS as readonly string[]).includes(method)) throw new Error("اختار طريقة التحويل.");
+  const acc = account.trim();
+  if (acc.length < 5 || acc.length > 64) throw new Error("اكتب رقم المحفظة أو الحساب صح.");
+  return { amount, method: method as WithdrawMethod, account: acc };
+}
+export const requestWithdrawal = (amount: number, balance: number, method: string, account: string) =>
+  storeApi<{ _id?: string; status?: string }>("/store/wallet/withdrawals", { method: "POST", body: JSON.stringify(validateWithdrawal(amount, balance, method, account)) });
 export const getWallet = () => storeApi<Wallet>("/store/wallet");
 export type Review = { _id: string; rating: number; comment?: string; customerName?: string; createdAt: string; reply?: string; orderNumber?: string };
 export const getReviews = () => storeApi<Review[]>("/store/reviews");
@@ -51,16 +67,17 @@ export const addOnsText = (a?: AddOn[]) => (a ?? []).map((x) => (x.price ? `${x.
 export const waLink = (phone: string, text = "") => `https://wa.me/${phone.replace(/\D/g, "").replace(/^0/, "20")}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 
 /** Kitchen ticket text for printing or sharing to a printer app. */
-export function kitchenTicket(o: Order & { notes?: string }, store = "أهو للتجار") {
-  return [store, `طلب رقم ${o.orderNumber}`, new Date(o.createdAt).toLocaleString("ar-EG"), "----------------",
-    ...o.items.map((i) => `${i.quantity} × ${i.name}  ${egp(i.price * i.quantity)}`), "----------------",
-    o.notes ? `ملاحظة: ${o.notes}` : "", `الإجمالي: ${egp(o.total)} (${o.paymentMethod === "cash" ? "كاش" : "أونلاين"})`].filter(Boolean).join("\n");
+export function kitchenTicket(o: Order & { notes?: string }, store?: string, lang: InterfaceLanguage = "ar") {
+  const tx = (text: string) => translateInterface(text, lang);
+  return [store ?? (lang === "en" ? "AHO Partner" : "AHO Partner"), `${tx("طلب رقم")} ${o.orderNumber}`, new Date(o.createdAt).toLocaleString(localeFor(lang)), "----------------",
+    ...o.items.map((i) => `${i.quantity.toLocaleString(localeFor(lang))} × ${i.name}  ${egp(i.price * i.quantity, lang)}`), "----------------",
+    o.notes ? `${tx("ملاحظة:")} ${o.notes}` : "", `${tx("الإجمالي:")} ${egp(o.total, lang)} (${tx(o.paymentMethod === "cash" ? "كاش" : "أونلاين")})`].filter(Boolean).join("\n");
 }
-export async function printTicket(text: string) {
+export async function printTicket(text: string, lang: InterfaceLanguage = "ar") {
   const { isNative } = await import("./native");
-  if (isNative()) { const { Share } = await import("@capacitor/share"); await Share.share({ title: "بون الطلب", text }); return; }
+  if (isNative()) { const { Share } = await import("@capacitor/share"); await Share.share({ title: translateInterface("بون الطلب", lang), text }); return; }
   const w = window.open("", "_blank", "width=380,height=600");
   if (!w) throw new Error("المتصفح منع فتح نافذة الطباعة.");
-  w.document.write(`<pre dir="rtl" style="font:16px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`);
+  w.document.write(`<pre lang="${lang}" dir="${lang === "en" ? "ltr" : "rtl"}" style="font:16px monospace;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</pre>`);
   w.document.close(); w.print();
 }

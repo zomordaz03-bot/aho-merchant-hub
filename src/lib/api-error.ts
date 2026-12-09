@@ -12,7 +12,7 @@ export function responseError(status: number): ApiError {
 }
 export async function timedFetch(url: string, init: RequestInit = {}): Promise<Response> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20000);
+  const timer = setTimeout(() => ctrl.abort(), init.body instanceof FormData ? 90000 : 20000); // file uploads need longer on slow mobile data
   try { return await fetch(url, { ...init, signal: init.signal ? AbortSignal.any([init.signal, ctrl.signal]) : ctrl.signal }); }
   catch (error) {
     throw new ApiError((error as Error).name === "AbortError" ? "timeout" : "offline", 0,

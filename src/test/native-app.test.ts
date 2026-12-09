@@ -3,6 +3,14 @@ import config from "../../capacitor.config";
 import { merchantAppLink, merchantStartPath } from "@/lib/app-navigation";
 
 describe("Bundled merchant app", () => {
+  it("opens first-time users directly at sign-in with no onboarding", () => {
+    expect(merchantStartPath(null)).toBe("/login");
+    expect(merchantStartPath(JSON.stringify({ user: { role: "store" }, tokens: { accessToken: "abc" } }))).toBe("/app/dashboard");
+  });
+  it("does not hold the native launch screen or its fade animation", () => {
+    expect(config.plugins?.['SplashScreen']?.['launchShowDuration']).toBe(0);
+    expect(config.plugins?.['SplashScreen']?.['launchFadeOutDuration']).toBe(0);
+  });
   it("loads local screens rather than the external portal", () => {
     expect(config.webDir).toBe("dist/client");
     expect(config.server?.url).toBeUndefined();

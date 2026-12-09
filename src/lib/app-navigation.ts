@@ -1,3 +1,5 @@
+export const ONBOARD_KEY = "onboarding_seen";
+
 /** Stored sessions are checked structurally; the server remains authoritative on expiry. */
 export function merchantStartPath(raw: string | null): "/login" | "/app/dashboard" {
   try {

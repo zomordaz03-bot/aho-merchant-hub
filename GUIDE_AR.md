@@ -1,75 +1,60 @@
-# دليل تجهيز ورفع تطبيق «أهو للتجار» — خطوة بخطوة
+# دليل تجهيز ورفع AHO Partner
 
-## 0) المطلوب على جهازك
-- Node.js 20+ و Git.
-- أندرويد: Android Studio (أي جهاز).
-- آيفون: جهاز Mac عليه Xcode 16+، وحساب Apple Developer (99$ سنويًا).
-- حساب Google Play Console (25$ مرة واحدة).
+## المصدر المعتمد
+https://github.com/zomordaz03-bot/aho-merchant-hub
 
-## 1) انشر التطبيق من Lovable
-اضغط Publish. خد الرابط (مثلاً https://aho-merchant.lovable.app) وحطه في `capacitor.config.ts` مكان `https://YOUR-APP.lovable.app`.
-> كل تعديل بتعمله بعد كده في Lovable + Publish بيوصل للتطبيق من غير ما ترفع نسخة جديدة.
+آخر Android مبني: 1.0.11 / Build 12 (اختبار). إصدار الواجهة 1.0.11 أيضًا؛ لا يوجد IPA أو مشروع iOS في التسليم. تحديث المصدر: 9 ديسمبر 2026، ونجح 172 اختبارًا.
 
-## 2) نزّل الكود وجهّز المنصات
-من Lovable: GitHub → Export، وبعدين:
-```
-git clone <repo> && cd <repo>
-npm install
-npx cap add android
-npx cap add ios        # على الماك فقط
-```
+## التجهيز
+- Node.js 22 أو أحدث وBun وفق `packageManager` في `package.json` وGit.
+- Android Studio لبناء Android، وMac مع Xcode 26 أو أحدث لبناء iOS.
+- حساب نشر للمتجر المقصود وصلاحيات التوقيع، خارج المستودع.
 
-## 3) الأيقونة وشاشة البداية
-الأيقونة موجودة في `resources/icon.png` (1024×1024). شغّل:
-```
-npx @capacitor/assets generate --iconBackgroundColor "#ffffff" --splashBackgroundColor "#1c1a17"
+```sh
+git clone https://github.com/zomordaz03-bot/aho-merchant-hub.git
+cd aho-merchant-hub
+bun install --frozen-lockfile
+bun run test --maxWorkers=2
+bun run build
 ```
 
-## 4) الأذونات (مهم جدًا لعدم الرفض)
-**iOS – ملف `ios/App/App/Info.plist`** أضف:
-```
-<key>NSCameraUsageDescription</key><string>نستخدم الكاميرا لمسح باركود المنتجات وتصويرها عند إضافتها.</string>
-<key>NSFaceIDUsageDescription</key><string>لقفل التطبيق وفتحه بأمان باستخدام Face ID.</string>
-<key>NSPhotoLibraryUsageDescription</key><string>لاختيار صور المنتجات من معرض الصور.</string>
-```
-وفي Xcode → Signing & Capabilities أضف: Push Notifications و Background Modes ← Remote notifications.
+لـMapbox ضع المفتاح العام المصرح به في `.env.local` تحت `VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN` قبل البناء؛ من غيره تعمل OpenStreetMap. لا تنقل ملف بيئة المشروع أو أسرار الخدمات إلى المستودع.
 
-**Android – `android/app/src/main/AndroidManifest.xml`**: الأذونات بتتضاف تلقائيًا من الإضافات (CAMERA, POST_NOTIFICATIONS, USE_BIOMETRIC). متضيفش أذونات زيادة.
+الشاشات محلية من `dist/client`؛ تأكد من وجود `index.html` وassets والعقد القابل للطباعة. لا تضف عنوان خادم بعيد إلى Capacitor ولا تضمّن ملفات الخادم داخل التطبيق.
 
-## 5) الإشعارات (Firebase)
-1. firebase.google.com → مشروع جديد → أضف تطبيق Android بـ `com.ahoeg.merchant` ونزّل `google-services.json` في `android/app/`.
-2. أضف تطبيق iOS بنفس الـ ID ونزّل `GoogleService-Info.plist` وحطه في Xcode داخل App.
-3. في Apple Developer اعمل APNs Key (.p8) وارفعه في Firebase → Project Settings → Cloud Messaging.
-4. صوت الطلب الجديد: حط ملف `new_order.wav` في `android/app/src/main/res/raw/` وفي مشروع iOS (`new_order.caf`).
-5. **السيرفر بتاعك** محتاج endpoint:
-   `POST https://www.aho-eg.com/api/store/device-tokens` بجسم `{ "token": "...", "platform": "android|ios" }` (بكوكي جلسة التاجر). خزّن التوكن مع المحل.
-   ولما ييجي طلب جديد ابعت من السيرفر عبر FCM:
-   `{ "notification": {"title":"طلب جديد #1042","body":"..."}, "data": {"orderId":"1042"}, "android":{"notification":{"channel_id":"orders","sound":"new_order"}}, "apns":{"payload":{"aps":{"sound":"new_order.caf","badge":1}}} }`
-   (تقدر تغيّر الرابط من `src/config/app.ts`).
-
-## 6) بناء أندرويد
+## Android
+```sh
+bunx cap sync android
+bunx cap open android
 ```
-npm run build && npx cap sync android && npx cap open android
-```
-Android Studio → Build → Generate Signed Bundle → **AAB** → اعمل Keystore جديد (**احتفظ بيه وبالباسورد للأبد**). للتجربة على موبايلك: Build → Build APK.
 
-## 7) بناء iOS
-```
-npm run build && npx cap sync ios && npx cap open ios
-```
-Xcode → اختار Team → Product → Archive → Distribute → App Store Connect.
+لـGoogle Play استخدم Release AAB موقّعًا بمفتاح الرفع المعتمد، لا APK ولا مفتاحًا جديدًا عشوائيًا. المفاتيح وكلمات السر خارج المصدر، ويمكن تمرير إعداداتها عبر `AHO_MERCHANT_SIGNING_PROPERTIES` و`AHO_MERCHANT_KEYSTORE_FILE`. راجع رقم إصدار ورقم بناء جديدين قبل بناء حزمة جديدة.
 
-## 8) قائمة مراجعة قبل الرفع ✅
-- [ ] حساب تجريبي شغال (الرقم والباسورد) في خانة Demo/Sign-in في الكونسول — **مش جوه التطبيق**.
-- [ ] الصق محتوى `REVIEW_NOTES.md` في خانة ملاحظات المراجع.
-- [ ] رابط سياسة الخصوصية: `https://<رابطك>/privacy` — ورابط حذف الحساب: نفس الصفحة.
-- [ ] Google Data Safety: بنجمع رقم الهاتف، معرفات الجهاز (للإشعارات)، صور (اختياري). لا مشاركة مع طرف ثالث. البيانات مشفّرة أثناء النقل. يمكن طلب الحذف.
-- [ ] Apple App Privacy: Contact Info (Phone) + Identifiers (Device ID) + User Content (Photos) — مرتبطة بالمستخدم، ولا تُستخدم للتتبع.
-- [ ] التصنيف العمري: 4+ (أبل) / Everyone (جوجل).
-- [ ] صور الشاشة: آيفون 6.7" (1290×2796) و 6.5" (1242×2688)، أندرويد 1080×1920 على الأقل (2–8 صور).
-- [ ] الفئة: Business. وأيقونة المتجر 512×512 لجوجل.
-- [ ] جرّبت: الإشعار يوصل، البصمة، الباركود، زر الرجوع، بدون إنترنت، حذف الحساب.
+## iPhone
+المرجع الكامل: [IOS_HANDOFF_AR.md](IOS_HANDOFF_AR.md).
 
-## نصايح لتفادي الرفض
-- لو أبل قالت 4.2 (Minimum functionality): رد عليهم إن التطبيق فيه إشعارات أصلية، صندوق إشعارات، بصمة، ماسح باركود، وحذف حساب.
-- لازم البورتال يكون شغال ومفيهوش صفحات "قريبًا".
+```sh
+bunx cap add ios
+bunx cap sync ios
+bunx cap open ios
+```
+
+نفّذ `cap add ios` فقط إذا لم يكن مجلد iOS موجودًا. اضبط Team والتوقيع ورقم بناء غير مستخدم في Xcode، ثم Archive وApp Store Connect وTestFlight. المستودع لا يحتوي على IPA جاهز.
+
+## الأذونات والإشعارات
+- اطلب الموقع أثناء الاستخدام لتحديد المحل، والكاميرا لإثبات التسليم والباركود؛ راجع أوصاف Info.plist ودعم WKWebView في دليل iPhone. قفل البصمة وFace ID ملغى ولا يُعاد تفعيله.
+- لا تطلب الميكروفون أو الموقع في الخلفية أو وصولًا واسعًا للصور دون حاجة فعلية.
+- ملفات Firebase موجودة للأندرويد والآيفون؛ لا تنشئ مشروعًا جديدًا دون تنسيق مع الفريق.
+- `pushEnabled` يبقى `false` حتى التحقق من الإرسال والجهاز الحقيقي. توكن APNs ليس تلقائيًا توكن FCM؛ ملف Firebase وحده لا يكفي.
+
+## قبل المراجعة
+- حساب مراجعة صالح يُسلّم بشكل آمن في بيانات مراجعة المتجر، وليس في المستودع.
+- لقطات فعلية من التطبيق ووصف للميزات المتاحة فقط، لا صور تسويقية بدل الشاشات.
+- اختبار الدخول واستعادة الجلسة وتفاصيل الطلب والرجوع والتوفر والموقع ورفع الملفات وانقطاع الشبكة وحذف الحساب على حساب مخصص.
+- مراجعة Privacy Manifest وApp Privacy وData Safety وفق جمع البيانات ومشاركتها الفعليين، دون افتراضات جاهزة.
+- سياسة الخصوصية: https://www.aho-eg.com/privacy/merchant — تحقق من عملها ومطابقتها للنسخة.
+- الأيقونة الأصلية: `resources/icon.png`؛ جهّز أحجام المتجر المطلوبة دون شفافية لأيقونة Apple.
+- لا تعلن إشعارات الخلفية أو اكتمال ميزات الخادم قبل اختبارها فعليًا.
+
+حالة الخادم والمتبقي دون تكرار:
+[الملف الموحد v3](docs/AHO-Backend-Unified-Requirements-2026-12-08-v3.md).

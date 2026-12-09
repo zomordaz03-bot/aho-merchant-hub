@@ -11,11 +11,11 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/app/orders")({
   validateSearch: (s: Record<string, unknown>) => ({ order: typeof s["order"] === "string" ? (s["order"] as string) : undefined }),
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الطلبات — أهو للتجار" }, { name: "description", content: "طلبات محلك على أهو." }, { property: "og:title", content: "الطلبات — أهو للتجار" }, { property: "og:description", content: "طلبات محلك على أهو." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الطلبات — AHO Partner" }, { name: "description", content: "طلبات محلك على أهو." }, { property: "og:title", content: "الطلبات — AHO Partner" }, { property: "og:description", content: "طلبات محلك على أهو." }] }),
   component: Page,
 });
 function Page() {
-  const { tx, lang } = useI18n();
+  const { tx, lang, te } = useI18n();
   const { t } = useI18n();
   const { order } = Route.useSearch();
   const { data, loading, error, reload } = useStoreData<Order[]>("/store/orders");
@@ -25,7 +25,7 @@ function Page() {
     if (a === "reject") { setRejectId(id); return; }
     setBusy(id);
     try { await orderAction(id, a); toast.success(a === "accept" ? tx("تم قبول الطلب.") : tx("تم رفض الطلب.")); await reload(); }
-    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(null); }
+    catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(null); }
   };
   return (
     <StoreScreen title={t("orders")} loading={loading} hasData={data !== null} error={error} onReload={reload}>
@@ -42,7 +42,7 @@ function Page() {
               </ul>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-2 text-sm">
                 <span>{new Date(x.createdAt).toLocaleString(lang === "ar" ? "ar-EG" : "en-US", { dateStyle: "medium", timeStyle: "short" })}</span>
-                <span className="text-base font-extrabold text-primary">{egp(x.total)}</span>
+                <span className="text-base font-extrabold text-primary">{egp(x.total, lang)}</span>
               </div>
               <Link to="/app/order/$id" params={{ id: x._id }} className="mt-3 flex h-11 items-center justify-center rounded-xl bg-muted text-sm font-bold text-primary">{tx("التفاصيل وتتبع المندوب")}</Link>
               {x.status === "pending" && (
@@ -58,7 +58,7 @@ function Page() {
       <RejectOrderDialog open={rejectId !== null} onOpenChange={(open) => { if (!open) setRejectId(null); }} busy={busy !== null} onConfirm={async (reason) => {
         if (!rejectId) return; setBusy(rejectId);
         try { await rejectWithReason(rejectId, reason); setRejectId(null); await reload(); toast.success(tx("تم رفض الطلب.")); }
-        catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(null); }
+        catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(null); }
       }} />
     </StoreScreen>
   );

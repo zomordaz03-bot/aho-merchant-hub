@@ -1,4 +1,4 @@
-import { uiEnglish } from "./ui-translations";
+import { translateInterface, translateError } from "./interface-language";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getItem, setItem } from "./storage";
 
@@ -19,12 +19,12 @@ const dict = {
     loading: "جاري التحميل…", back: "رجوع", refresh: "تحديث", share: "مشاركة", scan: "مسح باركود",
     scanOnlyApp: "مسح الباركود متاح داخل تطبيق الموبايل", scanned: "تم مسح الكود",
     noNotif: "مفيش إشعارات لسه", noNotifDesc: "هتظهر هنا الطلبات الجديدة وتحديثاتها.", markAll: "تحديد الكل كمقروء",
-    language: "اللغة", sound: "صوت إشعار الطلبات", biometric: "قفل بالبصمة / Face ID", enableNotif: "تفعيل الإشعارات",
+    language: "اللغة", sound: "صوت إشعار الطلبات", enableNotif: "تفعيل الإشعارات",
     privacy: "سياسة الخصوصية", terms: "الشروط والأحكام", support: "تواصل مع الدعم", version: "الإصدار",
     logout: "تسجيل الخروج", deleteAccount: "حذف الحساب",
     deleteConfirm: "هل أنت متأكد؟ سيتم إرسال طلب حذف حسابك وكل بياناتك نهائيًا خلال 7 أيام.",
     cancel: "إلغاء", confirm: "تأكيد", deleteSent: "تم إرسال طلب الحذف وتسجيل خروجك",
-    unlock: "افتح التطبيق", unlockDesc: "استخدم البصمة أو Face ID للمتابعة", general: "عام", account: "الحساب", about: "عن التطبيق",
+    general: "عام", account: "الحساب", about: "عن التطبيق",
     idLabel: "رقم الموبايل أو الإيميل", password: "كلمة المرور", forgot: "نسيت كلمة المرور؟", or: "أو", togglePass: "إظهار/إخفاء كلمة المرور",
     fillAll: "من فضلك اكمل كل البيانات المطلوبة.", genericError: "حدث خطأ، حاول مرة أخرى.",
     forgotTitle: "استعادة كلمة المرور", forgotDesc: "اكتب رقم موبايل أو إيميل حساب محلك وهنبعتلك كود تحقق.", codeSent: "لو الحساب موجود، هيوصلك كود من 6 أرقام.",
@@ -35,7 +35,7 @@ const dict = {
     storeName: "اسم المحل", ownerName: "اسم صاحب المحل", bizType: "نوع النشاط", phone: "رقم الموبايل", whatsapp: "رقم واتساب", sameAsPhone: "نفس رقم الموبايل لو سبته فاضي", city: "المدينة / المنطقة",
     badPhone: "اكتب رقم موبايل مصري صحيح، مثال 01012345678.", sendRequest: "إرسال طلب الانضمام",
     type_restaurant: "مطعم", type_market: "سوبر ماركت / بقالة", type_pharmacy: "صيدلية", type_cafe: "كافيه", type_bakery: "مخبز / حلويات", type_other: "نشاط آخر",
-    bioUnavailable: "البصمة غير متاحة على هذا الجهاز", notifOnlyApp: "الإشعارات متاحة داخل تطبيق الموبايل",
+    notifOnlyApp: "الإشعارات متاحة داخل تطبيق الموبايل",
   },
   en: {
     revokeWarning: "You were signed out locally, but server session revocation could not be confirmed.",
@@ -53,12 +53,12 @@ const dict = {
     loading: "Loading…", back: "Back", refresh: "Refresh", share: "Share", scan: "Scan barcode",
     scanOnlyApp: "Barcode scanning is available in the mobile app", scanned: "Code scanned",
     noNotif: "No notifications yet", noNotifDesc: "New orders and updates will appear here.", markAll: "Mark all as read",
-    language: "Language", sound: "Order alert sound", biometric: "Biometric lock", enableNotif: "Enable notifications",
+    language: "Language", sound: "Order alert sound", enableNotif: "Enable notifications",
     privacy: "Privacy policy", terms: "Terms & conditions", support: "Contact support", version: "Version",
     logout: "Log out", deleteAccount: "Delete account",
     deleteConfirm: "Are you sure? A request to permanently delete your account and data will be processed within 7 days.",
     cancel: "Cancel", confirm: "Confirm", deleteSent: "Deletion request sent and you were logged out",
-    unlock: "Unlock app", unlockDesc: "Use fingerprint or Face ID to continue", general: "General", account: "Account", about: "About",
+    general: "General", account: "Account", about: "About",
     idLabel: "Phone or email", password: "Password", forgot: "Forgot password?", or: "or", togglePass: "Show/hide password",
     fillAll: "Please fill in all required fields.", genericError: "Something went wrong, try again.",
     forgotTitle: "Reset password", forgotDesc: "Enter your store's phone or email and we'll send a verification code.", codeSent: "If the account exists, you'll get a 6-digit code.",
@@ -69,24 +69,25 @@ const dict = {
     storeName: "Store name", ownerName: "Owner name", bizType: "Business type", phone: "Phone number", whatsapp: "WhatsApp number", sameAsPhone: "Same as phone if left empty", city: "City / area",
     badPhone: "Enter a valid Egyptian mobile, e.g. 01012345678.", sendRequest: "Send request",
     type_restaurant: "Restaurant", type_market: "Supermarket / grocery", type_pharmacy: "Pharmacy", type_cafe: "Cafe", type_bakery: "Bakery / sweets", type_other: "Other",
-    bioUnavailable: "Biometrics not available on this device", notifOnlyApp: "Notifications are available in the mobile app",
+    notifOnlyApp: "Notifications are available in the mobile app",
   },
 };
 export type Lang = keyof typeof dict;
 export type TKey = keyof typeof dict.ar;
 
-const Ctx = createContext<{ lang: Lang; t: (k: TKey) => string; tx: (text: string) => string; setLang: (l: Lang) => void }>({
-  lang: "ar", t: (k) => dict.ar[k], tx: (text) => text, setLang: () => {},
+const Ctx = createContext<{ lang: Lang; t: (k: TKey) => string; tx: (text: string) => string; te: (text: string) => string; setLang: (l: Lang) => void }>({
+  lang: "ar", t: (k) => dict.ar[k], tx: (text) => text, te: (text) => text, setLang: () => {},
 });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("ar");
-  useEffect(() => { getItem("lang").then((l) => { if (l === "en" || l === "ar") setLangState(l); }); }, []);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { void getItem("lang").then((l) => { if (l === "en" || l === "ar") setLangState(l); }).catch(() => {}).finally(() => setReady(true)); }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
   const setLang = (l: Lang) => { setLangState(l); void setItem("lang", l); };
-  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k], tx: (text) => lang === "en" ? uiEnglish[text.trim().replace(/\s+/g, " ")] ?? text : text }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[lang][k], tx: (text) => translateInterface(text, lang), te: (text) => translateError(text, lang) }}>{ready ? children : null}</Ctx.Provider>;
 }
 export const useI18n = () => useContext(Ctx);

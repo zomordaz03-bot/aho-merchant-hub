@@ -7,12 +7,12 @@ import { useI18n } from "@/lib/i18n";
 import { getInbox, saveInbox, type InboxItem } from "@/lib/native";
 
 export const Route = createFileRoute("/app/notifications")({
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإشعارات — أهو للتجار" }, { name: "description", content: "إشعارات الطلبات الجديدة." }, { property: "og:title", content: "الإشعارات — أهو للتجار" }, { property: "og:description", content: "إشعارات الطلبات الجديدة." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الإشعارات — AHO Partner" }, { name: "description", content: "إشعارات الطلبات الجديدة." }, { property: "og:title", content: "الإشعارات — AHO Partner" }, { property: "og:description", content: "إشعارات الطلبات الجديدة." }] }),
   component: Notifications,
 });
 
 function Notifications() {
-  const { t, lang } = useI18n();
+  const { t, tx, te, lang } = useI18n();
   const navigate = useNavigate();
   const [items, setItems] = useState<InboxItem[]>([]);
   useEffect(() => {
@@ -43,8 +43,8 @@ function Notifications() {
               <button onClick={() => open(it)} className={`flex w-full items-start gap-3 rounded-2xl border border-border p-4 text-start ${it.read ? "bg-card" : "bg-accent"}`}>
                 <Bell className="mt-1 size-5 shrink-0 text-primary" />
                 <span className="flex-1">
-                  <span className="block font-bold">{it.title}</span>
-                  <span className="block text-sm text-muted-foreground">{it.body}</span>
+                  <span className="block font-bold">{it.orderId && lang === "en" ? "Order notification" : tx(it.title)}</span>
+                  <span className="block text-sm text-muted-foreground">{it.orderId && lang === "en" && it.body.startsWith("طلب رقم ") ? `Order ${it.body.slice(8)}` : (lang === "en" && /[\u0600-\u06ff]/.test(it.body) ? "Open the order to view its latest update." : tx(it.body))}</span>
                   <span className="mt-1 block text-xs text-muted-foreground">{new Date(it.date).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}</span>
                 </span>
                 {!it.read && <span className="mt-2 size-2.5 rounded-full bg-primary" />}

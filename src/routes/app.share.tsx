@@ -11,11 +11,11 @@ import { storeLink } from "@/lib/merchant-pro";
 import logo from "@/assets/logo.png";
 
 export const Route = createFileRoute("/app/share")({
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "شارك محلك — أهو للتجار" }, { name: "description", content: "رابط ورمز QR لمحلك على أهو." }, { property: "og:title", content: "شارك محلك — أهو للتجار" }, { property: "og:description", content: "رابط ورمز QR لمحلك على أهو." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "شارك محلك — AHO Partner" }, { name: "description", content: "رابط ورمز QR لمحلك على أهو." }, { property: "og:title", content: "شارك محلك — AHO Partner" }, { property: "og:description", content: "رابط ورمز QR لمحلك على أهو." }] }),
   component: Page,
 });
 function Page() {
-  const { tx, lang } = useI18n();
+  const { tx, lang, te } = useI18n();
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
   const [qr, setQr] = useState("");
@@ -30,7 +30,7 @@ function Page() {
   }).catch(() => setError(tx("الخدمة غير متاحة حاليًا."))); }, []);
   const share = async () => {
     if (!link || !qr || error) return;
-    const text = `اطلب من ${name} على أهو 🛵\n${link}`;
+    const text = lang === "en" ? `Order from ${name} on AHO 🛵\n${link}` : `اطلب من ${name} على أهو 🛵\n${link}`;
     const { isNative } = await import("@/lib/native");
     if (isNative()) { const { Share } = await import("@capacitor/share"); await Share.share({ title: name, text, url: link }); }
     else if (navigator.share) await navigator.share({ title: name, text, url: link }).catch(() => {});
@@ -41,12 +41,12 @@ function Page() {
       <PageHeader title={tx("شارك محلك")} back />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <section className="rounded-3xl bg-brand p-6 text-center text-brand-foreground shadow-brand">
-          <img src={logo} alt="AHO" className="mx-auto size-14 rounded-2xl bg-card" />
+          {lang === "ar" ? <img src={logo} alt="AHO" className="mx-auto size-14 rounded-2xl bg-card" /> : <span className="text-xl font-extrabold text-brand-accent">AHO</span>}
           <p className="mt-2 text-xl font-extrabold">{name}</p>
           <p className="text-sm opacity-80">{tx("امسح الكود واطلب على أهو")}</p>
           <div className="mx-auto mt-4 w-56 rounded-2xl bg-card p-3 ring-4 ring-brand-accent">{qr ? <img src={qr} alt={tx("رمز QR لمحلك")} className="w-full" /> : <div className="aspect-square" />}</div>
         </section>
-        {error && <p role="alert" className="text-center text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-center text-sm text-destructive">{te(error)}</p>}
         <p className="break-all rounded-xl bg-muted p-3 text-center text-sm" dir="ltr">{link}</p>
         <div className="grid grid-cols-3 gap-2">
           <Button className="h-12 font-bold" disabled={!qr || !!error} onClick={() => void share().catch(() => toast.error(tx("الخدمة غير متاحة حاليًا.")))}><Share2 /> {tx("شارك")}</Button>

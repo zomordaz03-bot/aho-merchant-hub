@@ -1,6 +1,7 @@
+import { formatMoney } from "@/lib/interface-language";
 import { useStoreData } from "@/hooks/use-store-data";
 import { useI18n } from "@/lib/i18n";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { MessagesSquare, Send, PencilLine, Trash2, Replace } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,23 +11,33 @@ import { getMessages, proposeChanges, QUICK_MSGS, sendMessage, type ChatMsg, typ
 
 /** In-order chat with the customer (e.g. "item finished, swap it?"). */
 export function OrderChat({ id }: { id: string }) {
-  const { tx } = useI18n();
+  const { tx, lang, te } = useI18n();
+  const money = (value: number) => formatMoney(value, lang);
   const { data: msgs, error: chatError, reload: load } = useStoreData<ChatMsg[]>(`/store/orders/${encodeURIComponent(id)}/messages`);
   const off = !!chatError;
   const [text, setText] = useState("");
-  const send = async (t: string) => { try { await sendMessage(id, t); setText(""); await load(); } catch (e) { toast.error(tx((e as Error).message)); } };
+  const [sending, setSending] = useState(false);
+  const sendLock = useRef(false);
+  const send = async (t: string) => {
+    if (sendLock.current || !t.trim()) return;
+    sendLock.current = true;
+    setSending(true);
+    try { await sendMessage(id, t); setText(""); await load(); }
+    catch (e) { toast.error(te((e as Error).message)); }
+    finally { sendLock.current = false; setSending(false); }
+  };
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
       <h2 className="mb-2 flex items-center gap-2 font-bold"><MessagesSquare className="size-5 text-primary" /> {tx("كلّم العميل")}</h2>
-      {off ? <p className="text-sm text-muted-foreground">الخدمة غير متاحة حاليًا.</p> : <>
+      {off ? <div className="space-y-3"><p className="text-sm text-muted-foreground">{te(chatError)}</p><Button variant="outline" onClick={() => void load()}>{tx("حاول تاني")}</Button></div> : <>
         <div className="max-h-56 space-y-2 overflow-y-auto">
           {!msgs?.length ? <p className="text-sm text-muted-foreground">{tx("مفيش رسايل لسه.")}</p> : msgs.map((m) => (
             <p key={m._id} className={`w-fit max-w-[80%] rounded-2xl px-3 py-2 text-sm ${m.from === "store" ? "ms-auto bg-primary text-primary-foreground" : "bg-muted"}`}>{m.text}</p>))}
         </div>
-        <div className="mt-2 flex flex-wrap gap-1">{QUICK_MSGS.map((q) => <Button key={q} size="sm" variant="outline" className="h-auto whitespace-normal py-1 text-xs" onClick={() => send(q)}>{tx(q)}</Button>)}</div>
+        <div className="mt-2 flex flex-wrap gap-1">{QUICK_MSGS.map((q) => <Button key={q} size="sm" variant="outline" className="h-auto whitespace-normal py-1 text-xs" disabled={sending} onClick={() => void send(tx(q))}>{tx(q)}</Button>)}</div>
         <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(text); }}>
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={tx("اكتب رسالة…")} className="h-11" aria-label={tx("رسالة للعميل")} />
-          <Button size="icon" className="size-11 shrink-0" aria-label={tx("ابعت")}><Send className="rtl:rotate-180" /></Button>
+          <Input value={text} maxLength={500} disabled={sending} onChange={(e) => setText(e.target.value)} placeholder={tx("اكتب رسالة…")} className="h-11" aria-label={tx("رسالة للعميل")} />
+          <Button size="icon" className="size-11 shrink-0" disabled={sending || !text.trim()} aria-label={tx("ابعت")}><Send className="rtl:rotate-180" /></Button>
         </form>
       </>}
     </section>
@@ -35,7 +46,8 @@ export function OrderChat({ id }: { id: string }) {
 
 /** Remove a finished item or offer a substitute; the customer approves on their app. */
 export function OrderEdit({ id, items }: { id: string; items: { name: string; quantity: number; price: number }[] }) {
-  const { tx } = useI18n();
+  const { tx, lang, te } = useI18n();
+  const money = (value: number) => formatMoney(value, lang);
   const [open, setOpen] = useState(false);
   const [ch, setCh] = useState<Record<number, OrderChange>>({});
   const [busy, setBusy] = useState(false);
@@ -44,7 +56,7 @@ export function OrderEdit({ id, items }: { id: string; items: { name: string; qu
   const submit = async () => {
     setBusy(true);
     try { await proposeChanges(id, items, Object.values(ch).map((c) => ({ ...c, ...(c.price !== undefined ? { price: Math.round(c.price * 100) } : {}) }))); setSent(true); setOpen(false); toast.success(tx("التعديل اتبعت للعميل يوافق عليه.")); }
-    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(false); }
+    catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(false); }
   };
   return (
     <section className="rounded-2xl border border-border bg-card p-4">
@@ -54,7 +66,7 @@ export function OrderEdit({ id, items }: { id: string; items: { name: string; qu
       {open && <div className="mt-3 space-y-2">
         {items.map((it, i) => { const c = ch[i]; return (
           <div key={i} className="rounded-xl bg-muted/60 p-2">
-            <div className="flex items-center gap-2"><span className={`flex-1 text-sm ${c?.action === "remove" ? "line-through opacity-60" : ""}`}>{it.quantity}× {it.name} · {egp(it.price)}</span>
+            <div className="flex items-center gap-2"><span className={`flex-1 text-sm ${c?.action === "remove" ? "line-through opacity-60" : ""}`}>{it.quantity}× {it.name} · {money(it.price)}</span>
               <Button size="icon" variant={c?.action === "replace" ? "default" : "ghost"} aria-label={tx("بديل")} onClick={() => set(i, c?.action === "replace" ? null : { index: i, action: "replace", name: "", price: it.price / 100 })}><Replace /></Button>
               <Button size="icon" variant={c?.action === "remove" ? "destructive" : "ghost"} aria-label={tx("شيل")} onClick={() => set(i, c?.action === "remove" ? null : { index: i, action: "remove" })}><Trash2 /></Button></div>
             {c?.action === "replace" && <div className="mt-2 grid grid-cols-3 gap-2"><Input className="col-span-2 h-10" placeholder={tx("البديل")} value={c.name} onChange={(e) => set(i, { ...c, name: e.target.value })} aria-label={tx("اسم البديل")} /><Input className="h-10" type="number" value={c.price} onChange={(e) => set(i, { ...c, price: Number(e.target.value) })} aria-label={tx("سعر البديل")} /></div>}

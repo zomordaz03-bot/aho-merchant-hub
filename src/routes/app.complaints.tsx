@@ -9,25 +9,25 @@ import { useStoreData } from "@/hooks/use-store-data";
 import { COMPLAINT_STATUS_AR, updateComplaint, type Complaint } from "@/lib/merchant-pro";
 
 export const Route = createFileRoute("/app/complaints")({
-  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الشكاوى والمرتجعات — أهو للتجار" }, { name: "description", content: "متابعة شكاوى العملاء والمرتجعات لحد ما تتحل." }, { property: "og:title", content: "الشكاوى والمرتجعات — أهو للتجار" }, { property: "og:description", content: "متابعة شكاوى العملاء والمرتجعات لحد ما تتحل." }] }),
+  head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "الشكاوى والمرتجعات — AHO Partner" }, { name: "description", content: "متابعة شكاوى العملاء والمرتجعات لحد ما تتحل." }, { property: "og:title", content: "الشكاوى والمرتجعات — AHO Partner" }, { property: "og:description", content: "متابعة شكاوى العملاء والمرتجعات لحد ما تتحل." }] }),
   component: Page,
 });
 const TONE = { open: "bg-destructive/10 text-destructive", in_progress: "bg-accent text-accent-foreground", resolved: "bg-primary/10 text-primary" };
 function Page() {
-  const { tx, lang } = useI18n();
+  const { tx, lang, te } = useI18n();
   const { data, loading, error, reload } = useStoreData<Complaint[]>("/store/complaints");
   const [reply, setReply] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState("");
   const set = async (c: Complaint, status: Complaint["status"]) => {
     setBusy(c._id);
     try { await updateComplaint(c._id, { status, ...(reply[c._id]?.trim() ? { reply: reply[c._id]!.trim() } : {}) }); toast.success(status === "resolved" ? tx("الشكوى اتقفلت.") : tx("اتحدّثت.")); await reload(); }
-    catch (e) { toast.error(tx((e as Error).message)); } finally { setBusy(""); }
+    catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(""); }
   };
   return (
     <StoreScreen back title={tx("الشكاوى والمرتجعات")} loading={loading} hasData={data !== null} error={error} onReload={reload}>
       {!data?.length ? <Empty text={tx("مفيش شكاوى. شغل عالي 👏")} /> : <div className="space-y-3">{data.map((c) => (
         <article key={c._id} className="rounded-2xl border border-border bg-card p-4">
-          <div className="mb-1 flex items-center justify-between gap-2"><span className="font-bold">{c.type === "return" ? tx("مرتجع") : tx("شكوى")}{c.orderNumber ? ` · طلب ${c.orderNumber}` : ""}</span><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[c.status]}`}>{tx(COMPLAINT_STATUS_AR[c.status])}</span></div>
+          <div className="mb-1 flex items-center justify-between gap-2"><span className="font-bold">{c.type === "return" ? tx("مرتجع") : tx("شكوى")}{c.orderNumber ? ` · ${tx("طلب")} ${c.orderNumber}` : ""}</span><span className={`rounded-full px-2 py-0.5 text-xs font-bold ${TONE[c.status]}`}>{tx(COMPLAINT_STATUS_AR[c.status])}</span></div>
           <p className="text-sm">{c.text}</p>
           <p className="mt-1 text-xs text-muted-foreground">{new Date(c.createdAt).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")}</p>
           {c.reply && <p className="mt-2 rounded-lg bg-muted p-2 text-sm">{tx("ردك:")}{c.reply}</p>}
