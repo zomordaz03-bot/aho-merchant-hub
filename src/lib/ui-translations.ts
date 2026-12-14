@@ -1,12 +1,5 @@
 /* Shared merchant interface text. User-generated content is never translated. */
 export const uiEnglish: Record<string, string> = {
-  "الكود غلط. راجعه واكتبه تاني.": "Incorrect code. Check it and try again.",
-  "الكود خلصت صلاحيته. اطلب كود جديد.": "Code expired. Request another code.",
-  "محاولات كتير غلط. اطلب كود جديد.": "Too many incorrect attempts. Request another code.",
-  "استنى شوية قبل ما تطلب كود تاني.": "Wait before requesting a new code.",
-  "إرسال واتساب واقف دلوقتي. جرّب بعد شوية، أو استخدم الإيميل.": "WhatsApp is unavailable. Try again later or use email.",
-  "الاستعادة برقم الموبايل لسه بتتفعّل. استخدم الإيميل اللي سجّلت بيه دلوقتي.": "Mobile recovery is unavailable. Use your registered email.",
-  "محاولات كتير. استنى شوية وجرّب تاني.": "Too many attempts. Wait and try again.",
   "إنستاباي": "InstaPay",
   "تحويل بنكي": "Bank transfer",
   "اكتب مبلغ صحيح أكبر من صفر.": "Enter a valid amount above zero.",

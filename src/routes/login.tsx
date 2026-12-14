@@ -49,7 +49,7 @@ function Login() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         <label className="block text-sm font-semibold">{t("idLabel")}
           <div className="relative"><Smartphone aria-hidden="true" className="pointer-events-none absolute bottom-3.5 start-3.5 size-5 text-muted-foreground" />
-          <input className={`${inputCls} ps-11`} dir="ltr" inputMode="email" autoComplete="username" placeholder="name@example.com / 01xxxxxxxxx" value={id} onChange={(e) => setId(e.target.value)} disabled={busy} /></div>
+          <input className={`${inputCls} ps-11`} dir="ltr" inputMode="email" autoComplete="username" placeholder="01xxxxxxxxx" value={id} onChange={(e) => setId(e.target.value)} disabled={busy} /></div>
         </label>
         <label className="block text-sm font-semibold">{t("password")}
           <div className="relative">
