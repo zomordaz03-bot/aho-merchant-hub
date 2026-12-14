@@ -1,5 +1,7 @@
+import { useResetCooldown } from "@/lib/use-reset-cooldown";
+import { normalizeResetCode } from "@/lib/password-reset";
 import { PROMOS } from "@/lib/promo-images";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,21 +27,18 @@ function Forgot() {
   const [pass, setPass] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
+  const { cooldown, startCooldown } = useResetCooldown(id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [cooldown, setCooldown] = useState(0);
 
-  useEffect(() => {
-    if (!cooldown) return;
-    const tm = setTimeout(() => setCooldown((n) => n - 1), 1000);
-    return () => clearTimeout(tm);
-  }, [cooldown]);
+
 
   const send = async () => {
+    if (busy || cooldown) return;
     const v = normalizeId(id);
     if (!isEmail(v) && !isPhone(v)) return setError(t("badId"));
     setBusy(true); setError("");
-    try { const r = await requestResetCode(v); setCooldown(r.resend); setStep("code"); }
+    try { const r = await requestResetCode(v); startCooldown(r.resend); setCode(""); setStep("code"); }
     catch (e) { setError(e instanceof Error ? e.message : t("genericError")); }
     finally { setBusy(false); }
   };
@@ -51,7 +50,7 @@ function Forgot() {
     if (pass.length < 8) return setError(t("shortPass"));
     if (pass !== confirm) return setError(t("passMismatch"));
     setBusy(true); setError("");
-    try { await resetPassword(id, code, pass); setStep("done"); }
+    try { await resetPassword(id, code, pass); setCode(""); setPass(""); setConfirm(""); setStep("done"); }
     catch (e) { setError(e instanceof Error ? e.message : t("genericError")); }
     finally { setBusy(false); }
   };
@@ -68,13 +67,13 @@ function Forgot() {
         <form onSubmit={submit} className="space-y-4" noValidate>
           {step === "id" ? (
             <label className="block text-sm font-semibold">{t("idLabel")}
-              <input className={inputCls} dir="ltr" inputMode="email" placeholder="01xxxxxxxxx" value={id} onChange={(e) => setId(e.target.value)} disabled={busy} />
+              <input className={inputCls} dir="ltr" inputMode="email" placeholder="name@example.com / 01xxxxxxxxx" value={id} onChange={(e) => setId(e.target.value)} disabled={busy} />
             </label>
           ) : (
             <>
               <p dir="ltr" className="text-center text-sm font-bold text-primary">{normalizeId(id)}</p>
               <label className="block text-sm font-semibold">{t("code")}
-                <input className={`${inputCls} text-center tracking-[0.5em]`} dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(normalizeId(e.target.value).replace(/\D/g, "").slice(0, 6))} disabled={busy} />
+                <input className={`${inputCls} text-center tracking-[0.5em]`} dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(normalizeResetCode(e.target.value))} disabled={busy} />
               </label>
               <label className="block text-sm font-semibold">{t("newPassword")}
                 <div className="relative">
@@ -91,13 +90,13 @@ function Forgot() {
             </>
           )}
           {error && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive">{te(error)}</p>}
-          <Button type="submit" size="lg" className="h-12 w-full text-base font-bold" disabled={busy}>
-            {busy && <Loader2 className="animate-spin" />}{step === "id" ? t("sendCode") : t("savePassword")}
+          <Button type="submit" size="lg" className="h-12 w-full text-base font-bold" disabled={busy || (step === "id" && cooldown > 0)}>
+            {busy && <Loader2 className="animate-spin" />}{step === "id" ? (cooldown ? t("resendIn") + " " + cooldown : t("sendCode")) : t("savePassword")}
           </Button>
           {step === "code" && (
             <div className="flex justify-between">
               <Button type="button" variant="link" disabled={busy || cooldown > 0} onClick={send}>{cooldown > 0 ? `${t("resendIn")} ${cooldown}` : t("resend")}</Button>
-              <Button type="button" variant="ghost" disabled={busy} onClick={() => { setStep("id"); setError(""); setCode(""); }}>{t("changeId")}</Button>
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => { setStep("id"); setError(""); setCode(""); setPass(""); setConfirm(""); }}>{t("changeId")}</Button>
             </div>
           )}
         </form>
