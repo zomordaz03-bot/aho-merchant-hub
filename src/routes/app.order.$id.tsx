@@ -52,7 +52,7 @@ function Page() {
   const loc = tracking.data?.location ?? (typeof tracking.data?.rider?.lat === "number" && typeof tracking.data.rider.lng === "number" ? { lat: tracking.data.rider.lat, lng: tracking.data.rider.lng } : null);
   const trackNote = tracking.error;
   const run = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await load(); } catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(false); } };
-  const onPhoto = (f?: File) => f && run(async () => submitHandover(id, await uploadImage(f, "handover", id)), tx("صورة التسليم اترفعت والطلب اتسلّم للمندوب."));
+  const onPhoto = (f?: File) => f && run(async () => submitHandover(id, await uploadImage(f, "handover", id)), tx("صورة التسليم اترفعت. الطلب هيتعلّم مستلم بعد ما المندوب يأكد."));
   const rider = o ? riderOf(o) : null;
   const proof = o?.proofs?.find((p) => p.url);
   const back = () => (window.history.length > 1 ? router.history.back() : router.navigate({ to: "/app/orders", search: { order: undefined } }));

@@ -319,7 +319,7 @@ export const uiEnglish: Record<string, string> = {
   "شيل": "Remove",
   "شيل الإجازة": "Remove holiday",
   "صنف خلص؟": "Item sold out?",
-  "صورة التسليم اترفعت والطلب اتسلّم للمندوب.": "Handover photo uploaded and order handed to rider.",
+  "صورة التسليم اترفعت. الطلب هيتعلّم مستلم بعد ما المندوب يأكد.": "Handover photo uploaded. The order is marked picked up once the rider confirms.",
   "صورة التسليم للمندوب": "Rider handover photo",
   "صورة الغلاف": "Cover photo",
   "صورة تسليم الطلب": "Order handover photo",
