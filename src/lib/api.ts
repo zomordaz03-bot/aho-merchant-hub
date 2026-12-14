@@ -94,6 +94,8 @@ export type Product = { _id: string; name: string; description?: string; price: 
 
 export const STATUS_AR: Record<string, string> = {
   pending: "جديد", accepted: "مقبول", confirmed: "مؤكد", preparing: "بيتجهز", ready: "جاهز", picked_up: "مع المندوب",
+  arriving_pickup: "جاهز", arriving_at_pickup: "جاهز", arrived_pickup: "جاهز", arrived_at_pickup: "جاهز",
+  delivering: "في الطريق", arrived_customer: "في الطريق", arrived_at_customer: "في الطريق",
   on_the_way: "في الطريق", delivered: "اتسلّم", cancelled: "ملغي", rejected: "مرفوض",
 };
 

@@ -1,3 +1,4 @@
+import { readyStatuses } from "@/lib/order-stages";
 import { useI18n } from "@/lib/i18n";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/app/kitchen")({
 const COLS = [
   { title: "جديد", match: ["pending"], tone: "border-brand-accent" },
   { title: "بيتجهز", match: ["accepted", "confirmed", "preparing"], tone: "border-primary" },
-  { title: "جاهز", match: ["ready", "arriving_pickup"], tone: "border-chart-3" },
+  { title: "جاهز", match: readyStatuses, tone: "border-chart-3" },
 ];
 function Page() {
   const { tx, lang, te } = useI18n();
