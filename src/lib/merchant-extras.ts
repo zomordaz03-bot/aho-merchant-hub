@@ -30,12 +30,14 @@ export const WITHDRAW_METHOD_AR: Record<WithdrawMethod, string> = { vodafone_cas
 /** Merchant asks for a payout; the server verifies balance and the admin dashboard approves it. */
 export function validateWithdrawal(amount: number, balance: number, method: string, account: string) {
   if (!Number.isFinite(amount) || amount <= 0) throw new Error("اكتب مبلغ صحيح أكبر من صفر.");
-  if (Math.round(amount * 100) !== amount * 100) throw new Error("المبلغ لازم يكون بحد أقصى قرشين بعد العلامة.");
+  // amount * 100 is inexact in floating point (19.99 * 100 = 1998.9999...), so compare with a tolerance.
+  const piasters = Math.round(amount * 100);
+  if (Math.abs(piasters - amount * 100) > 1e-6) throw new Error("المبلغ لازم يكون بحد أقصى قرشين بعد العلامة.");
   if (amount > balance) throw new Error("المبلغ أكبر من الرصيد المتاح.");
   if (!(WITHDRAW_METHODS as readonly string[]).includes(method)) throw new Error("اختار طريقة التحويل.");
   const acc = account.trim();
   if (acc.length < 5 || acc.length > 64) throw new Error("اكتب رقم المحفظة أو الحساب صح.");
-  return { amount, method: method as WithdrawMethod, account: acc };
+  return { amount: piasters / 100, method: method as WithdrawMethod, account: acc };
 }
 export const requestWithdrawal = (amount: number, balance: number, method: string, account: string) =>
   storeApi<{ _id?: string; status?: string }>("/store/wallet/withdrawals", { method: "POST", body: JSON.stringify(validateWithdrawal(amount, balance, method, account)) });
