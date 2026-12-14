@@ -1,3 +1,4 @@
+import { orderRank as RANK } from "@/lib/order-stages";
 import { formatMoney } from "@/lib/interface-language";
 import { useStoreData } from "@/hooks/use-store-data";
 import { RejectOrderDialog } from "@/components/RejectOrderDialog";
@@ -30,7 +31,6 @@ const STEPS = [
   { key: "on_the_way", label: "في الطريق للعميل", at: "" },
   { key: "delivered", label: "اتسلّم للعميل", at: "deliveredAt" },
 ] as const;
-const RANK: Record<string, number> = { pending: 0, accepted: 1, confirmed: 1, preparing: 1, ready: 2, arriving_pickup: 2, picked_up: 3, on_the_way: 4, delivered: 5 };
 const riderOf = (o: OrderDetail): Rider | null => o.rider ?? (typeof o.riderId === "object" ? o.riderId : o.riderId ? {} : null);
 
 
