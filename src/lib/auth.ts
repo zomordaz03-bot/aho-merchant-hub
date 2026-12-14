@@ -1,17 +1,14 @@
-import { parseLoginIdentifier, toLatinDigits } from "./login-identifier";
-import { forgotPasswordBody, parseResetTarget, resetPasswordBody, resetTargetText, resetErrorText, resetDelay, RESET_FIELD, type ResetTarget } from "./password-reset";
 import { APP_CONFIG } from "@/config/app";
 import { setItem, removeItem } from "./storage";
 import { parseApiJson, failedEnvelope } from "./api-response";
 
 export class AuthError extends Error {}
 
-export function normalizeId(value: string) {
-  const id = parseLoginIdentifier(value);
-  return id ? resetTargetText(id) : toLatinDigits(value).trim();
-}
-export const isEmail = (v: string) => parseLoginIdentifier(v)?.kind === "email";
-export const isPhone = (v: string) => parseLoginIdentifier(v)?.kind === "phone";
+/** Arabic digits → Latin, trims spaces. */
+export const normalizeId = (v: string) =>
+  v.trim().replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/\s+/g, "");
+export const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+export const isPhone = (v: string) => /^(01\d{9}|\+?201\d{9})$/.test(v);
 /** Body field the shared server expects for an email or phone identifier. */
 export const idField = (v: string) => (isEmail(v) ? { email: v.toLowerCase() } : { phone: v });
 
@@ -42,7 +39,7 @@ export function messageFor(status: number, json: { code?: string; message?: stri
   return json?.message || json?.error?.message || "حصل خطأ غير متوقع. حاول تاني.";
 }
 
-async function post<T = Record<string, unknown>>(path: string, body: unknown, target?: ResetTarget): Promise<T> {
+async function post<T = Record<string, unknown>>(path: string, body: unknown): Promise<T> {
   if (typeof navigator !== "undefined" && navigator.onLine === false)
     throw new AuthError("مفيش اتصال بالإنترنت. اتأكد من الواي فاي أو الباقة وحاول تاني.");
   let res: Response;
@@ -50,7 +47,7 @@ async function post<T = Record<string, unknown>>(path: string, body: unknown, ta
   const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
     res = await fetch(`${APP_CONFIG.apiBase}${path}`, {
-      method: "POST", signal: ctrl.signal, credentials: target ? "omit" : "same-origin",
+      method: "POST", signal: ctrl.signal,
       headers: { "content-type": "application/json" }, body: JSON.stringify(body),
     });
   } catch (e) {
@@ -58,12 +55,8 @@ async function post<T = Record<string, unknown>>(path: string, body: unknown, ta
       ? "السيرفر اتأخر في الرد. اتأكد من الإنترنت وحاول تاني."
       : "تعذر الاتصال بالسيرفر. اتأكد من الإنترنت وحاول تاني.");
   } finally { clearTimeout(timer); }
-  const json = await parseApiJson<{ data?: T; reason?: string; code?: string; message?: string; error?: { reason?: string; code?: string; message?: string } }>(res);
-  if (!res.ok || failedEnvelope(json) || Array.isArray(json)) {
-    const reason = json.reason ?? json.error?.reason ?? json.code ?? json.error?.code;
-    const message = messageFor(res.status, json);
-    throw new AuthError(target ? resetErrorText(target, res.status, reason, message) : message);
-  }
+  const json = await parseApiJson<{ data?: T; code?: string; message?: string; error?: { code?: string; message?: string } }>(res);
+  if (!res.ok || failedEnvelope(json)) throw new AuthError(messageFor(res.status, json));
   return (json?.data ?? json) as T;
 }
 
@@ -82,14 +75,10 @@ export async function merchantLogin(identifier: string, password: string) {
 }
 
 export async function requestResetCode(identifier: string) {
-  const target = parseResetTarget(identifier);
-  if (!target) throw new AuthError(RESET_FIELD.invalid);
-  const d = await post<{ expiresInSeconds?: number; resendAfterSeconds?: number }>("/auth/forgot-password", forgotPasswordBody(target), target);
-  return { expires: d.expiresInSeconds ?? 600, resend: resetDelay(d.resendAfterSeconds) };
+  const d = await post<{ expiresInSeconds?: number; resendAfterSeconds?: number }>("/auth/forgot-password", idField(normalizeId(identifier)));
+  return { expires: d.expiresInSeconds ?? 600, resend: d.resendAfterSeconds ?? 45 };
 }
 
 export async function resetPassword(identifier: string, code: string, newPassword: string) {
-  const target = parseResetTarget(identifier);
-  if (!target) throw new AuthError(RESET_FIELD.invalid);
-  await post("/auth/reset-password", resetPasswordBody(target, code, newPassword), target);
+  await post("/auth/reset-password", { ...idField(normalizeId(identifier)), code, newPassword });
 }
