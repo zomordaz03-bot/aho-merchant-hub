@@ -25,6 +25,14 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Build the merchant interface
         run: bun run build
+      # The CI build (nitro preset) writes the static app to .output/public; Capacitor reads dist/client.
+      - name: Place the static app where Capacitor expects it
+        run: |
+          if [ ! -f dist/client/index.html ]; then
+            test -f .output/public/index.html
+            mkdir -p dist && rm -rf dist/client && cp -r .output/public dist/client
+          fi
+          ls dist/client | head
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
