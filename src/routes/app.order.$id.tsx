@@ -4,7 +4,7 @@ import { useStoreData } from "@/hooks/use-store-data";
 import { RejectOrderDialog } from "@/components/RejectOrderDialog";
 import { useI18n } from "@/lib/i18n";
 import { createFileRoute, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LiveHandoverCamera } from "@/components/LiveHandoverCamera";
 import { MapView } from "@/components/StoreLocationPicker";
 import { PickupConfirmation } from "@/components/PickupConfirmation";
@@ -16,7 +16,10 @@ import { rejectWithReason } from "@/lib/merchant-pro";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { egp, markReady, STATUS_AR, submitHandover, uploadImage, type OrderDetail, type Rider } from "@/lib/api";
+import { egp, markReady, merchantAccessToken, STATUS_AR, submitHandover, uploadImage, type OrderDetail, type Rider, type StoreProfile } from "@/lib/api";
+import { decodePolyline } from "@/lib/map-tiles";
+import { computeMerchantRoute } from "@/lib/maps-routes.functions";
+import { fromGeo, type LatLng } from "@/lib/store-location";
 
 export const Route = createFileRoute("/app/order/$id")({
   head: () => ({ meta: [{ property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { title: "تفاصيل الطلب — AHO Partner" }, { name: "description", content: "حالة الطلب ومكان المندوب وصورة التسليم." }, { property: "og:title", content: "تفاصيل الطلب — AHO Partner" }, { property: "og:description", content: "حالة الطلب ومكان المندوب وصورة التسليم." }] }),
@@ -48,8 +51,29 @@ function Page() {
   const rank = o ? (RANK[o.status] ?? -1) : -1;
   const pickup = o?.fulfillment === "pickup";
   const live = !!o && !pickup && !!riderOf(o) && rank >= 2 && rank < 5;
-  const tracking = useStoreData<{ location?: { lat: number; lng: number }; rider?: Rider }>(live ? `/store/orders/${encodeURIComponent(id)}/tracking` : "");
+  const tracking = useStoreData<{ location?: { lat: number; lng: number }; destination?: { lat: number; lng: number }; rider?: Rider }>(live ? `/store/orders/${encodeURIComponent(id)}/tracking` : "");
+  const storeProfile = useStoreData<StoreProfile>(live ? "/store/profile" : "");
   const loc = tracking.data?.location ?? (typeof tracking.data?.rider?.lat === "number" && typeof tracking.data.rider.lng === "number" ? { lat: tracking.data.rider.lat, lng: tracking.data.rider.lng } : null);
+  const routeDest: LatLng | null = tracking.data?.destination ?? (rank <= 2 ? fromGeo(storeProfile.data?.location) : null);
+  const [routeInfo, setRouteInfo] = useState<{ points: LatLng[]; km: number; etaMin: number } | null>(null);
+  const lastOriginKey = useRef("");
+  useEffect(() => {
+    if (!mapVisible || !loc || !routeDest) return;
+    const originKey = `${Math.round(loc.lat * 2000)}:${Math.round(loc.lng * 2000)}>${Math.round(routeDest.lat * 2000)}:${Math.round(routeDest.lng * 2000)}`;
+    if (lastOriginKey.current === originKey) return;
+    lastOriginKey.current = originKey;
+    let dead = false;
+    void (async () => {
+      try {
+        const token = await merchantAccessToken();
+        const res = await computeMerchantRoute({ data: { token, origin: loc, destination: routeDest } });
+        if (!dead && res.ok) {
+          setRouteInfo({ points: decodePolyline(res.encodedPolyline), km: Math.round((res.distanceMeters / 1000) * 10) / 10, etaMin: Math.max(1, Math.round(res.durationSeconds / 60)) });
+        }
+      } catch { /* map stays visible with rider marker even if route fails */ }
+    })();
+    return () => { dead = true; };
+  }, [mapVisible, loc, routeDest]);
   const trackNote = tracking.error;
   const run = async (f: () => Promise<unknown>, ok: string) => { setBusy(true); try { await f(); toast.success(ok); await load(); } catch (e) { toast.error(te((e as Error).message)); } finally { setBusy(false); } };
   const onPhoto = (f?: File) => f && run(async () => submitHandover(id, await uploadImage(f, "handover", id)), tx("صورة التسليم اترفعت. الطلب هيتعلّم مستلم بعد ما المندوب يأكد."));
@@ -102,9 +126,14 @@ function Page() {
                 {rider.phone && <a href={waLink(rider.phone, `${tx("بخصوص طلب")} ${o.orderNumber}`)} target="_blank" rel="noreferrer" aria-label={tx("واتساب المندوب")} className="grid size-11 place-items-center rounded-full bg-accent text-accent-foreground"><MessageCircle className="size-5" /></a>}
                 {rider.phone && <a href={`tel:${rider.phone}`} aria-label={tx("اتصل بالمندوب")} className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground"><Phone className="size-5" /></a>}
               </div>
-              {live && (loc ? mapVisible ? <div className="mt-3 h-56 w-full overflow-hidden rounded-xl border border-border"><MapView center={loc} interactive={false} pinLabel={tx("مكان المندوب")} /></div> : <div className="mt-3 space-y-2"><p className="text-sm text-muted-foreground">{tx("عرض الخريطة بيشارك موقع المندوب وعنوان اتصال جهازك مع خدمة الخرائط Mapbox.")}</p><Button variant="outline" onClick={() => setMapVisible(true)}><MapPin />{tx("عرض الخريطة")}</Button></div>
+              {live && (loc ? mapVisible ? <div className="mt-3 h-56 w-full overflow-hidden rounded-xl border border-border"><MapView center={loc} interactive={false} pinLabel={tx("مكان المندوب")} route={routeInfo?.points} destination={routeDest} /></div> : <div className="mt-3 space-y-2"><p className="text-sm text-muted-foreground">{tx("عرض الخريطة بيشارك موقع المندوب وعنوان اتصال جهازك مع خدمة خرائط Google (أو OpenStreetMap تلقائياً).")}</p><Button variant="outline" onClick={() => setMapVisible(true)}><MapPin />{tx("عرض الخريطة")}</Button></div>
                 : <p className="mt-3 flex items-center gap-2 rounded-xl bg-muted p-3 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" />{trackNote ? te(trackNote) : tx("بنجيب مكان المندوب...")}</p>)}
-              {o.etaMinutes && rank < 5 ? <p className="mt-2 text-sm">{tx("الوقت المتوقع للتوصيل:")}<b>{o.etaMinutes.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("دقيقة")}</b></p> : null}
+              {(routeInfo?.etaMin || o.etaMinutes) && rank < 5 ? (
+                <p className="mt-2 text-sm">
+                  {tx("الوقت المتوقع للتوصيل:")} <b>{(routeInfo?.etaMin ?? o.etaMinutes ?? 0).toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("دقيقة")}</b>
+                  {routeInfo ? <span className="ms-2 text-muted-foreground">({routeInfo.km.toLocaleString(lang === "ar" ? "ar-EG" : "en-US")} {tx("كم")})</span> : null}
+                </p>
+              ) : null}
             </>}
           </section>}
 

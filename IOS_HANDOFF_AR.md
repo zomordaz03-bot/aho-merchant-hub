@@ -1,16 +1,18 @@
 # تسليم AHO Partner لمبرمج الآيفون
 
-تحديث التسليم: 9 ديسمبر 2026.
+تحديث التسليم: 16 ديسمبر 2026.
 المستودع: https://github.com/zomordaz03-bot/aho-merchant-hub
 
 ## نطاق النسخة
-المصدر الحالي يطابق إصدار الواجهة **1.0.11** وآخر APK اختبار Android **1.0.11 / Build 12**، ويشمل أحدث تعديلات الدعم والعقود والخريطة والمحفظة والألوان. نجح **172 اختبارًا في 34 ملفًا** بتاريخ التسليم.
+المصدر الحالي يطابق إصدار الواجهة **1.0.13** وآخر APK اختبار Android **1.0.13 / Build 14**، ويشمل أحدث تعديلات الدعم والعقود والخريطة والمحفظة والألوان. نجح 177 اختبارًا وفحص TypeScript؛ الحزمة الأصلية تُراجع بشكل منفصل.
 
 هذا تسليم مصدر، وليس IPA أو مشروع Xcode مكتملًا؛ لا يوجد مجلد `ios` حتى الآن. نجاح الاختبارات وبناء Android لا يثبت عمل iPhone أو قبول Apple.
 
+تسجيل الدخول بجوجل وأبل ملغى نهائيًا؛ احتفظ بالدخول الحالي فقط.
+
 ### التعديلات المهمة للمبرمج
 - الاسم **AHO Partner** في اللغتين، والدخول مباشرة دون ترحيب أو قفل بصمة/Face ID.
-- Mapbox مع OpenStreetMap احتياطيًا ومحدد موقع المحل؛ اختبر النافذة دون تداخل مع الخريطة الخلفية.
+- Google Maps مع OpenStreetMap احتياطيًا ومحدد موقع المحل؛ اختبر النافذة دون تداخل مع الخريطة الخلفية.
 - عقد التعاون: اختيار حتى 20 صورة، تجهيزها وضغطها وجمعها في PDF واحد بحد نهائي 10 MiB، أو رفع PDF منفرد؛ مهلة طلب الرفع 90 ثانية، ونجاحه منفصل عن تحديث القائمة.
 - تنزيل PDF المضمّن: على iOS مشاركة/حفظ النظام، وليس فتح رابط المتصفح؛ راجع إضافة Filesystem وShare على الجهاز.
 - دعم حصري: اتصال وواتساب `01114300074` وبريد `support@aho-eg.com`.
@@ -27,7 +29,7 @@
 ## خطوات التجهيز على Mac
 1. جهّز Xcode 26 أو أحدث، Node.js 22 أو أحدث، وBun وفق `packageManager` في `package.json`، وحساب Apple Developer.
 2. نزّل أحدث فرع متزامن من المستودع وسجّل رقم commit المستخدم للتسليم.
-3. Mapbox اختياري: ضع المفتاح العام المصرح به، لا مفتاحًا سريًا، في `.env.local` تحت `VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN` قبل البناء. راجع قيود المفتاح مع أصل WKWebView الفعلي؛ من غيره تعمل OpenStreetMap. لا ترفع `.env.local` أو تنسخ `.env` من المشروع. لا تحتاج العمليات الأساسية إلى مفاتيح خادم خاصة، ولا تُضمّن ملفات أو خدمات الخادم في تطبيق iPhone.
+3. Google Maps هو الأساسي وOpenStreetMap بديل العرض التلقائي. مفتاح المتصفح العام يستخدم `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY` ومعرف التتبع `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID`. المفتاح المُدار في Lovable مقيّد لمواقع المعاينة والنشر؛ نجاح الربط أو تحميل السكربت لا يثبت السماح بأصل WKWebView أو Android `https://localhost`. لتشغيل Google داخل الحزمة الأصلية يلزم اعتماد إعداد مناسب لأصل التطبيق مع فريق الخرائط، واختباره على الجهاز؛ لا توسع قيود مفتاح خادم ولا تضمّنه داخل الحزمة. بدون صلاحية أصل صحيحة يتحول العرض إلى OpenStreetMap. حساب Routes يظل خادميًا؛ راجع U53 في الملف الموحد. لا تنسخ `.env` ولا أسرار الخدمات إلى المستودع.
 4. شغّل:
 
 ```sh
@@ -44,7 +46,7 @@ bunx cap sync ios
 bunx cap open ios
 ```
 
-7. اضبط Team وBundle Identifier وDisplay Name = `AHO Partner`، واجعل Marketing Version = `1.0.11` ليطابق `APP_CONFIG.version`. اختر Build Number غير مستخدم في App Store Connect بشكل مستقل عن Android Build 12، وراجع آخر نسخة مرفوعة قبل Archive.
+7. اضبط Team وBundle Identifier وDisplay Name = `AHO Partner`، واجعل Marketing Version = `1.0.13` ليطابق `APP_CONFIG.version`. اختر Build Number غير مستخدم في App Store Connect بشكل مستقل عن Android Build 14، وراجع آخر نسخة مرفوعة قبل Archive.
 8. جهّز AppIcon من `resources/icon.png`، بلا شفافية لأيقونة المتجر. لا تضف صورة تسويقية أو تأخير إلى Launch Screen؛ أول فتح لغير المسجل يعرض الدخول مباشرة، ولجلسة صالحة يعرض الرئيسية.
 
 ## الأذونات والدمج الأصلي
@@ -88,7 +90,7 @@ bunx cap open ios
 - [ ] حذف الحساب وإلغاء الطلب على حساب مخصص فقط، لا حساب متجر حقيقي.
 
 المتبقي من الخادم وأدلة التحقق في الملف الموحد دون إنشاء قائمة متطلبات موازية:
-[AHO-Backend-Unified-Requirements-2026-12-08-v3.md](docs/AHO-Backend-Unified-Requirements-2026-12-08-v3.md).
+[AHO-Backend-Unified-Requirements-2026-12-16-v6.md](docs/AHO-Backend-Unified-Requirements-2026-12-16-v6.md).
 
 ## TestFlight وApp Store
 1. Xcode → Product → Archive → Distribute App → App Store Connect.

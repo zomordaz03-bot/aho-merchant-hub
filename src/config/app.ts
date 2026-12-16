@@ -2,7 +2,7 @@
 export const APP_CONFIG = {
   appName: "AHO Partner",
   appNameAr: "AHO Partner",
-  version: "1.0.11",
+  version: "1.0.13",
   portalOrigin: "https://www.aho-eg.com",
   portal: {
     dashboard: "/dashboard/store",

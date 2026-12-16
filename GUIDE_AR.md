@@ -3,7 +3,9 @@
 ## المصدر المعتمد
 https://github.com/zomordaz03-bot/aho-merchant-hub
 
-آخر Android مبني: 1.0.11 / Build 12 (اختبار). إصدار الواجهة 1.0.11 أيضًا؛ لا يوجد IPA أو مشروع iOS في التسليم. تحديث المصدر: 9 ديسمبر 2026، ونجح 172 اختبارًا.
+آخر Android مبني: 1.0.13 / Build 14 (اختبار). إصدار الواجهة 1.0.13 أيضًا؛ لا يوجد IPA أو مشروع iOS في التسليم. تحديث المصدر: 16 ديسمبر 2026، ونجح 177 اختبارًا وفحص TypeScript.
+
+تسجيل الدخول بجوجل وأبل ملغى نهائيًا ولا يُضاف لأي نسخة.
 
 ## التجهيز
 - Node.js 22 أو أحدث وBun وفق `packageManager` في `package.json` وGit.
@@ -18,7 +20,7 @@ bun run test --maxWorkers=2
 bun run build
 ```
 
-لـMapbox ضع المفتاح العام المصرح به في `.env.local` تحت `VITE_LOVABLE_CONNECTOR_MAPBOX_PUBLIC_TOKEN` قبل البناء؛ من غيره تعمل OpenStreetMap. لا تنقل ملف بيئة المشروع أو أسرار الخدمات إلى المستودع.
+Google Maps أساسي وOpenStreetMap بديل تلقائي. إعدادات المتصفح العامة هي `VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY` و`VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID`. المفتاح المُدار مقيّد لمواقع Lovable؛ لا تعتبر ربطه إثبات عمله داخل Android/iOS. اختبر الأصل الفعلي على الجهاز واتفق على إعداد ملائم مع فريق الخرائط، دون تضمين مفتاح خادم أو توسيع قيوده. راجع دليل الآيفون وU53 لحساب المسارات على الخادم.
 
 الشاشات محلية من `dist/client`؛ تأكد من وجود `index.html` وassets والعقد القابل للطباعة. لا تضف عنوان خادم بعيد إلى Capacitor ولا تضمّن ملفات الخادم داخل التطبيق.
 
@@ -57,4 +59,4 @@ bunx cap open ios
 - لا تعلن إشعارات الخلفية أو اكتمال ميزات الخادم قبل اختبارها فعليًا.
 
 حالة الخادم والمتبقي دون تكرار:
-[الملف الموحد v3](docs/AHO-Backend-Unified-Requirements-2026-12-08-v3.md).
+[الملف الموحد v6](docs/AHO-Backend-Unified-Requirements-2026-12-16-v6.md).

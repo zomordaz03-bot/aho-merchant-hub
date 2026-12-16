@@ -5,36 +5,106 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { currentPosition, DEFAULT_CENTER, type LatLng } from "@/lib/store-location";
-import { mapTiles } from "@/lib/map-tiles";
+import { loadGoogleMaps, mapTiles, onGoogleMapsAuthFailure } from "@/lib/map-tiles";
 
-type LeafletMap = import("leaflet").Map;
+export type MapController = { setView: (lat: number, lng: number, zoom?: number) => void };
 
-/** Leaflet loads only in the browser, inside the effect, so SSR never touches window. */
-export function MapView({ center, interactive, onMove, mapRef, pinLabel }: { center: LatLng; interactive: boolean; pinLabel?: string; onMove?: (p: LatLng) => void; mapRef?: React.MutableRefObject<LeafletMap | null> }) {
+type MapViewProps = {
+  center: LatLng;
+  interactive: boolean;
+  pinLabel?: string | undefined;
+  onMove?: ((p: LatLng) => void) | undefined;
+  mapRef?: React.MutableRefObject<MapController | null> | undefined;
+  route?: LatLng[] | undefined;
+  destination?: LatLng | null | undefined;
+};
+
+/** Primary: Google Maps JS API (async, clickableIcons: false); automatic fallback: OpenStreetMap via Leaflet. */
+export function MapView({ center, interactive, onMove, mapRef, pinLabel, route, destination }: MapViewProps) {
+  const { lang } = useI18n();
   const el = useRef<HTMLDivElement>(null);
-  const map = useRef<LeafletMap | null>(null);
+  const [useOsm, setUseOsm] = useState(false);
+  const ctrl = useRef<MapController | null>(null);
   const move = useRef(onMove); move.current = onMove;
+  const routeKey = route && route.length > 1 ? `${route.length}:${route[0]?.lat.toFixed(4)}:${route[route.length - 1]?.lat.toFixed(4)}` : "";
+  const destKey = destination ? `${destination.lat.toFixed(5)},${destination.lng.toFixed(5)}` : "";
+
   useEffect(() => {
     let dead = false;
-    void (async () => {
+    let cleanup: (() => void) | undefined;
+    const stopAuthWatch = onGoogleMapsAuthFailure(() => { if (!dead) setUseOsm(true); });
+
+    const mountOsm = async () => {
       const L = (await import("leaflet")).default;
       await import("leaflet/dist/leaflet.css");
-      if (dead || !el.current || map.current) return;
+      if (dead || !el.current) return;
+      el.current.innerHTML = "";
       const m = L.map(el.current, { center: [center.lat, center.lng], zoom: 17, zoomControl: interactive, dragging: interactive, touchZoom: interactive, scrollWheelZoom: interactive, doubleClickZoom: interactive, boxZoom: false, keyboard: interactive, attributionControl: true, fadeAnimation: true, zoomAnimation: true, markerZoomAnimation: true });
-      const tiles = mapTiles(); L.tileLayer(tiles.url, tiles.options).addTo(m);
+      const tiles = mapTiles();
+      L.tileLayer(tiles.url, tiles.options).addTo(m);
+      if (route && route.length > 1) {
+        const line = L.polyline(route.map((p) => [p.lat, p.lng] as [number, number]), { color: "#1d4ed8", weight: 5, opacity: 0.9 }).addTo(m);
+        m.fitBounds(line.getBounds(), { padding: [24, 24] });
+      }
+      if (destination) L.circleMarker([destination.lat, destination.lng], { radius: 8, color: "#1d4ed8", fillColor: "#FF9500", fillOpacity: 1, weight: 2 }).addTo(m);
       m.on("moveend", () => { const c = m.getCenter(); move.current?.({ lat: c.lat, lng: c.lng }); });
-      map.current = m; if (mapRef) mapRef.current = m;
+      const c: MapController = { setView: (lat, lng, z = 17) => { m.setView([lat, lng], z); } };
+      ctrl.current = c; if (mapRef) mapRef.current = c;
       setTimeout(() => m.invalidateSize(), 50);
+      cleanup = () => { m.remove(); };
+    };
+
+    void (async () => {
+      if (useOsm) { await mountOsm(); return; }
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const gm = (await loadGoogleMaps(lang)) as any;
+        if (dead || !el.current) return;
+        el.current.innerHTML = "";
+        const gmap = new gm.Map(el.current, {
+          center: { lat: center.lat, lng: center.lng },
+          zoom: 17,
+          clickableIcons: false,
+          disableDefaultUI: !interactive,
+          zoomControl: interactive,
+          streetViewControl: false,
+          mapTypeControl: false,
+          fullscreenControl: false,
+          gestureHandling: interactive ? "greedy" : "none",
+          styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }],
+        });
+        if (!interactive) new gm.Marker({ position: { lat: center.lat, lng: center.lng }, map: gmap });
+        if (destination) new gm.Marker({ position: { lat: destination.lat, lng: destination.lng }, map: gmap });
+        if (route && route.length > 1) {
+          new gm.Polyline({ path: route, map: gmap, strokeColor: "#1d4ed8", strokeOpacity: 0.9, strokeWeight: 5 });
+          const bounds = new gm.LatLngBounds();
+          route.forEach((p) => bounds.extend(p));
+          if (destination) bounds.extend(destination);
+          gmap.fitBounds(bounds, 24);
+        }
+        const idleListener = gmap.addListener("idle", () => {
+          const pos = gmap.getCenter();
+          if (pos) move.current?.({ lat: pos.lat(), lng: pos.lng() });
+        });
+        const c: MapController = { setView: (lat, lng, z = 17) => { gmap.setCenter({ lat, lng }); gmap.setZoom(z); } };
+        ctrl.current = c; if (mapRef) mapRef.current = c;
+        cleanup = () => { idleListener?.remove?.(); };
+      } catch {
+        if (!dead) setUseOsm(true);
+      }
     })();
-    return () => { dead = true; map.current?.remove(); map.current = null; if (mapRef) mapRef.current = null; };
+
+    return () => { dead = true; stopAuthWatch(); cleanup?.(); ctrl.current = null; if (mapRef) mapRef.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  useEffect(() => { if (!interactive) map.current?.setView([center.lat, center.lng], 17); }, [center.lat, center.lng, interactive]);
+  }, [useOsm, lang, routeKey, destKey]);
+
+  useEffect(() => { if (!interactive && !routeKey) ctrl.current?.setView(center.lat, center.lng, 17); }, [center.lat, center.lng, interactive, routeKey]);
+
   return (
     <div className="relative size-full">
       <div ref={el} className="size-full" />
       {pinLabel && <span className="sr-only">{pinLabel}</span>}
-      <MapPin aria-hidden className="pointer-events-none absolute start-1/2 top-1/2 z-[500] size-10 -translate-x-1/2 -translate-y-full fill-brand-accent text-brand drop-shadow-lg rtl:translate-x-1/2" />
+      {(interactive || useOsm) && !routeKey && <MapPin aria-hidden className="pointer-events-none absolute start-1/2 top-1/2 z-[500] size-10 -translate-x-1/2 -translate-y-full fill-brand-accent text-brand drop-shadow-lg rtl:translate-x-1/2" />}
     </div>
   );
 }
@@ -44,13 +114,13 @@ export function StoreLocationPicker({ value, onChange }: { value: LatLng | null;
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [draft, setDraft] = useState<LatLng>(value ?? DEFAULT_CENTER);
-  const pickerMap = useRef<LeafletMap | null>(null);
+  const pickerMap = useRef<MapController | null>(null);
 
   const locate = async (into: "save" | "map") => {
     setLocating(true);
     try {
       const p = await currentPosition();
-      if (into === "map") { pickerMap.current?.setView([p.lat, p.lng], 18); setDraft(p); }
+      if (into === "map") { pickerMap.current?.setView(p.lat, p.lng, 18); setDraft(p); }
       else { onChange(p); toast.success(tx("حددنا موقع المحل. راجعه على الخريطة واضغط حفظ.")); }
       if (p.accuracy > 100) toast.message(tx("دقة الموقع ضعيفة. اتأكد بتحريك الخريطة على باب المحل."));
     } catch (e) { toast.error(te((e as Error).message)); } finally { setLocating(false); }
