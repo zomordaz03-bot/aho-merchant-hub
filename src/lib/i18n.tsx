@@ -2,7 +2,7 @@ import { translateInterface, translateError } from "./interface-language";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getItem, setItem } from "./storage";
 
-const dict = {
+export const dict = {
   ar: {
     revokeWarning: "تم تسجيل خروجك من الجهاز، لكن إلغاء الجلسة على السيرفر لم يتأكد.",
     sortFailed: "الترتيب ماتحفظش. رجعنا الترتيب السابق؛ حاول تاني لما الاتصال يرجع.",
@@ -27,7 +27,8 @@ const dict = {
     general: "عام", account: "الحساب", about: "عن التطبيق",
     idLabel: "رقم الموبايل أو الإيميل", password: "كلمة المرور", forgot: "نسيت كلمة المرور؟", or: "أو", togglePass: "إظهار/إخفاء كلمة المرور",
     fillAll: "من فضلك اكمل كل البيانات المطلوبة.", genericError: "حدث خطأ، حاول مرة أخرى.",
-    forgotTitle: "استعادة كلمة المرور", forgotDesc: "اكتب رقم موبايل أو إيميل حساب محلك وهنبعتلك كود تحقق.", codeSent: "لو الحساب موجود، هيوصلك كود من 6 أرقام.",
+    forgotTitle: "استعادة كلمة المرور", forgotDesc: "اكتب إيميل حساب محلك وهنبعتلك كود تحقق. لو حسابك برقم الموبايل بس، اكتب الرقم وهنوصلك بالدعم.",
+    supportResetTitle: "استعادة كلمة المرور من الدعم", supportResetDesc: "حسابات المحلات برقم الموبايل بيديرها فريق أهو. كلّم الدعم أو ابعت واتساب، والأدمن هيعملك كلمة مرور جديدة.", callSupport: "اتصل بالدعم", whatsappSupport: "واتساب الدعم", useEmailInstead: "عندي إيميل على الحساب", supportResetMsg: "محتاج أغيّر كلمة مرور حساب المحل. رقم الحساب:", codeSent: "لو الحساب موجود، هيوصلك كود من 6 أرقام.",
     badId: "اكتب رقم موبايل (01xxxxxxxxx) أو إيميل صحيح.", badCode: "اكتب كود التحقق المكوّن من 6 أرقام.", shortPass: "كلمة المرور لازم تكون 8 أحرف على الأقل.", passMismatch: "تأكيد كلمة المرور مش مطابق.",
     code: "كود التحقق", newPassword: "كلمة المرور الجديدة", confirmPassword: "تأكيد كلمة المرور", sendCode: "إرسال الكود", savePassword: "حفظ كلمة المرور",
     resend: "إعادة إرسال الكود", resendIn: "إعادة الإرسال بعد", changeId: "تغيير الرقم", resetDone: "تم تغيير كلمة المرور", resetDoneDesc: "سجّل دخولك دلوقتي بكلمة المرور الجديدة.",
@@ -61,7 +62,8 @@ const dict = {
     general: "General", account: "Account", about: "About",
     idLabel: "Phone or email", password: "Password", forgot: "Forgot password?", or: "or", togglePass: "Show/hide password",
     fillAll: "Please fill in all required fields.", genericError: "Something went wrong, try again.",
-    forgotTitle: "Reset password", forgotDesc: "Enter your store's phone or email and we'll send a verification code.", codeSent: "If the account exists, you'll get a 6-digit code.",
+    forgotTitle: "Reset password", forgotDesc: "Enter your store account email and we'll send a verification code. If your account uses a phone number only, enter it and we'll connect you to support.",
+    supportResetTitle: "Reset through support", supportResetDesc: "Phone-only store accounts are managed by the AHO team. Call or WhatsApp support and an admin will set a new password for you.", callSupport: "Call support", whatsappSupport: "WhatsApp support", useEmailInstead: "My account has an email", supportResetMsg: "I need to reset my store account password. Account number:", codeSent: "If the account exists, you'll get a 6-digit code.",
     badId: "Enter a valid phone (01xxxxxxxxx) or email.", badCode: "Enter the 6-digit code.", shortPass: "Password must be at least 8 characters.", passMismatch: "Passwords don't match.",
     code: "Verification code", newPassword: "New password", confirmPassword: "Confirm password", sendCode: "Send code", savePassword: "Save password",
     resend: "Resend code", resendIn: "Resend in", changeId: "Change number", resetDone: "Password changed", resetDoneDesc: "Sign in now with your new password.",

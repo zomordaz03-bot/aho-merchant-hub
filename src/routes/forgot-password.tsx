@@ -1,7 +1,9 @@
 import { PROMOS } from "@/lib/promo-images";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Headphones, Loader2, MessageCircle, Phone } from "lucide-react";
+import { APP_CONFIG } from "@/config/app";
+import { waLink } from "@/lib/merchant-extras";
 import { Button } from "@/components/ui/button";
 import { AuthShell, inputCls } from "@/components/AuthShell";
 import { useI18n } from "@/lib/i18n";
@@ -19,7 +21,7 @@ export const Route = createFileRoute("/forgot-password")({
 
 function Forgot() {
   const { t, te } = useI18n();
-  const [step, setStep] = useState<"id" | "code" | "done">("id");
+  const [step, setStep] = useState<"id" | "code" | "done" | "support">("id");
   const [id, setId] = useState("");
   const [code, setCode] = useState("");
   const [pass, setPass] = useState("");
@@ -38,6 +40,8 @@ function Forgot() {
   const send = async () => {
     const v = normalizeId(id);
     if (!isEmail(v) && !isPhone(v)) return setError(t("badId"));
+    // Owner decision: no code by phone for merchants; phone-only accounts are reset by an admin.
+    if (isPhone(v)) { setError(""); return setStep("support"); }
     setBusy(true); setError("");
     try { const r = await requestResetCode(v); setCooldown(r.resend); setStep("code"); }
     catch (e) { setError(e instanceof Error ? e.message : t("genericError")); }
@@ -57,8 +61,21 @@ function Forgot() {
   };
 
   return (
-    <AuthShell back title={step === "done" ? t("resetDone") : t("forgotTitle")} desc={step === "id" ? t("forgotDesc") : step === "code" ? t("codeSent") : undefined}>
-      {step === "done" ? (
+    <AuthShell back title={step === "done" ? t("resetDone") : step === "support" ? t("supportResetTitle") : t("forgotTitle")} desc={step === "id" ? t("forgotDesc") : step === "code" ? t("codeSent") : undefined}>
+      {step === "support" ? (
+        <div className="space-y-4 text-center">
+          <Headphones className="mx-auto size-14 text-primary" />
+          <p className="leading-7 text-muted-foreground">{t("supportResetDesc")}</p>
+          <p dir="ltr" className="text-sm font-bold text-primary">{normalizeId(id)}</p>
+          <Button asChild size="lg" className="h-12 w-full font-bold">
+            <a href={`tel:${APP_CONFIG.supportPhone}`}><Phone /> {t("callSupport")} <span dir="ltr">{APP_CONFIG.supportPhone}</span></a>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-12 w-full border-[#25D366] font-bold text-[#128C7E]">
+            <a href={waLink(APP_CONFIG.supportWhatsapp, `${t("supportResetMsg")} ${normalizeId(id)}`)} target="_blank" rel="noreferrer"><MessageCircle /> {t("whatsappSupport")}</a>
+          </Button>
+          <Button type="button" variant="link" onClick={() => { setStep("id"); setId(""); setError(""); }}>{t("useEmailInstead")}</Button>
+        </div>
+      ) : step === "done" ? (
         <div className="space-y-4 text-center">
           <CheckCircle2 className="mx-auto size-14 text-primary" />
           <p className="text-muted-foreground">{t("resetDoneDesc")}</p>
@@ -68,7 +85,7 @@ function Forgot() {
         <form onSubmit={submit} className="space-y-4" noValidate>
           {step === "id" ? (
             <label className="block text-sm font-semibold">{t("idLabel")}
-              <input className={inputCls} dir="ltr" inputMode="email" placeholder="01xxxxxxxxx" value={id} onChange={(e) => setId(e.target.value)} disabled={busy} />
+              <input className={inputCls} dir="ltr" inputMode="email" placeholder="name@example.com" value={id} onChange={(e) => setId(e.target.value)} disabled={busy} />
             </label>
           ) : (
             <>
