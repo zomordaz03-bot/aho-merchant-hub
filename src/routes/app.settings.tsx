@@ -1,7 +1,7 @@
 import { FeatureGate } from "@/components/FeatureGate";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronLeft, Globe, Volume2, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type } from "lucide-react";
+import { ChevronLeft, Globe, Volume2, BellRing, Shield, FileText, Headphones, Info, LogOut, Trash2, Store, Wallet, Star, Clock, ChefHat, TicketPercent, QrCode, BarChart3, MessageSquareWarning, Moon, Type, Boxes } from "lucide-react";
 import { applyAppearance, type FontScale, type Theme } from "@/lib/merchant-pro";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
@@ -94,6 +94,7 @@ function Settings() {
           <Link to="/app/kitchen"><Row icon={<ChefHat />} label={tx("شاشة المطبخ")}>{Chevron}</Row></Link>
           <FeatureGate path="/store/coupons"><Link to="/app/promos"><Row icon={<TicketPercent />} label={tx("العروض والكوبونات والكومبو")}>{Chevron}</Row></Link></FeatureGate>
           <Link to="/app/reports"><Row icon={<BarChart3 />} label={tx("التقارير والتحميل")}>{Chevron}</Row></Link>
+          <Link to="/app/inventory"><Row icon={<Boxes />} label={tx("المخزون والناقص والمبيعات")}>{Chevron}</Row></Link>
           <FeatureGate path="/store/complaints"><Link to="/app/complaints"><Row icon={<MessageSquareWarning />} label={tx("الشكاوى والمرتجعات")}>{Chevron}</Row></Link></FeatureGate>
           <Link to="/app/share"><Row icon={<QrCode />} label={tx("رابط المحل ورمز QR")}>{Chevron}</Row></Link>
         </Group>
