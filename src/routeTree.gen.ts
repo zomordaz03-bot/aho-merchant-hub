@@ -31,6 +31,7 @@ import { Route as AppOrdersRouteImport } from './routes/app.orders'
 import { Route as AppProductsRouteImport } from './routes/app.products'
 import { Route as AppPromosRouteImport } from './routes/app.promos'
 import { Route as AppReportsRouteImport } from './routes/app.reports'
+import { Route as AppInventoryRouteImport } from './routes/app.inventory'
 import { Route as AppReviewsRouteImport } from './routes/app.reviews'
 import { Route as AppSettingsRouteImport } from './routes/app.settings'
 import { Route as AppShareRouteImport } from './routes/app.share'
@@ -148,6 +149,11 @@ const AppReportsRoute = AppReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AppRoute,
 } as any)
+const AppInventoryRoute = AppInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppReviewsRoute = AppReviewsRouteImport.update({
   id: '/reviews',
   path: '/reviews',
@@ -202,6 +208,7 @@ export interface FileRoutesByFullPath {
   '/app/products': typeof AppProductsRoute
   '/app/promos': typeof AppPromosRoute
   '/app/reports': typeof AppReportsRoute
+  '/app/inventory': typeof AppInventoryRoute
   '/app/reviews': typeof AppReviewsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/share': typeof AppShareRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/app/products': typeof AppProductsRoute
   '/app/promos': typeof AppPromosRoute
   '/app/reports': typeof AppReportsRoute
+  '/app/inventory': typeof AppInventoryRoute
   '/app/reviews': typeof AppReviewsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/share': typeof AppShareRoute
@@ -263,6 +271,7 @@ export interface FileRoutesById {
   '/app/products': typeof AppProductsRoute
   '/app/promos': typeof AppPromosRoute
   '/app/reports': typeof AppReportsRoute
+  '/app/inventory': typeof AppInventoryRoute
   '/app/reviews': typeof AppReviewsRoute
   '/app/settings': typeof AppSettingsRoute
   '/app/share': typeof AppShareRoute
@@ -295,6 +304,7 @@ export interface FileRouteTypes {
     | '/app/products'
     | '/app/promos'
     | '/app/reports'
+    | '/app/inventory'
     | '/app/reviews'
     | '/app/settings'
     | '/app/share'
@@ -325,6 +335,7 @@ export interface FileRouteTypes {
     | '/app/products'
     | '/app/promos'
     | '/app/reports'
+    | '/app/inventory'
     | '/app/reviews'
     | '/app/settings'
     | '/app/share'
@@ -355,6 +366,7 @@ export interface FileRouteTypes {
     | '/app/products'
     | '/app/promos'
     | '/app/reports'
+    | '/app/inventory'
     | '/app/reviews'
     | '/app/settings'
     | '/app/share'
@@ -532,6 +544,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReportsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/inventory': {
+      id: '/app/inventory'
+      path: '/inventory'
+      fullPath: '/app/inventory'
+      preLoaderRoute: typeof AppInventoryRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/reviews': {
       id: '/app/reviews'
       path: '/reviews'
@@ -590,6 +609,7 @@ interface AppRouteChildren {
   AppProductsRoute: typeof AppProductsRoute
   AppPromosRoute: typeof AppPromosRoute
   AppReportsRoute: typeof AppReportsRoute
+  AppInventoryRoute: typeof AppInventoryRoute
   AppReviewsRoute: typeof AppReviewsRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppShareRoute: typeof AppShareRoute
@@ -611,6 +631,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppProductsRoute: AppProductsRoute,
   AppPromosRoute: AppPromosRoute,
   AppReportsRoute: AppReportsRoute,
+  AppInventoryRoute: AppInventoryRoute,
   AppReviewsRoute: AppReviewsRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppShareRoute: AppShareRoute,

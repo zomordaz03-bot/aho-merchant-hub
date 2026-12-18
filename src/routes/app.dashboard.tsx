@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Switch } from "@/components/ui/switch";
 import { changeStoreAvailability, storeAccepting } from "@/lib/availability";
 import { toast } from "sonner";
-import { ShoppingBag, Clock, Wallet, Package, PauseCircle, PlayCircle, Megaphone, Star, ChefHat, TicketPercent, BarChart3, QrCode } from "lucide-react";
+import { ShoppingBag, Clock, Wallet, Package, PauseCircle, PlayCircle, Megaphone, Star, ChefHat, TicketPercent, BarChart3, QrCode, Boxes } from "lucide-react";
 import { dailyReport, type ReportOrder } from "@/lib/merchant-pro";
 import { minutesLeft, pauseStore, PAUSE_OPTIONS, resumeStore, type Announcement } from "@/lib/merchant-extras";
 import { Button } from "@/components/ui/button";
@@ -103,6 +103,7 @@ function Page() {
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/kitchen"><ChefHat /> {tx("المطبخ")}</Link></Button>
         <FeatureGate path="/store/coupons"><Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/promos"><TicketPercent /> {tx("العروض")}</Link></Button></FeatureGate>
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/reports"><BarChart3 /> {tx("التقارير")}</Link></Button>
+        <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/inventory"><Boxes /> {tx("المخزون")}</Link></Button>
         <Button asChild variant="outline" className="h-14 font-bold"><Link to="/app/share"><QrCode /> {tx("شارك محلك")}</Link></Button>
       </div>
       <h2 className="mb-2 mt-6 font-bold">{tx("آخر الطلبات")}</h2>
